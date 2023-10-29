@@ -24,10 +24,6 @@
 		"3000": {
 			"label": "Next",
 			"onAutoForward": "openPreview"
-		},
-		"6006": {
-			"label": "StoryBook",
-			"onAutoForward": "openPreview"
 		}
 	},
 	"postAttachCommand": "npm run dev",
