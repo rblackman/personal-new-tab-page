@@ -29,7 +29,7 @@
 		"webpack": "^5.89.0"
 	},
 	"engines": {
-		"node": ">=21.1.0",
+		"node": ">=18.0.0",
 		"npm": ">=10.2.1"
 	},
 	"license": "apache-2.0",
