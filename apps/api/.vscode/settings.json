@@ -1,4 +1,9 @@
 {
+	"files.associations": {
+		".env": "env",
+		"*.env.development": "env",
+		"*.env.production": "env"
+	},
 	"[javascript]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	},

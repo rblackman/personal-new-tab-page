@@ -1,0 +1,219 @@
+{
+	"errors": [],
+	"get": "fixtures",
+	"paging": {
+		"current": 1,
+		"total": 1
+	},
+	"parameters": {
+		"last": "3",
+		"team": "47"
+	},
+	"response": [
+		{
+			"fixture": {
+				"date": "2023-10-27T19:00:00+00:00",
+				"id": 1035132,
+				"periods": {
+					"first": 1698433200,
+					"second": 1698436800
+				},
+				"referee": "Andy Madley, England",
+				"status": {
+					"elapsed": 90,
+					"long": "Match Finished",
+					"short": "FT"
+				},
+				"timestamp": 1698433200,
+				"timezone": "UTC",
+				"venue": {
+					"city": "London",
+					"id": 525,
+					"name": "Selhurst Park"
+				}
+			},
+			"goals": {
+				"away": 2,
+				"home": 1
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 10",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": 2,
+					"home": 1
+				},
+				"halftime": {
+					"away": 0,
+					"home": 0
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": true
+				},
+				"home": {
+					"id": 52,
+					"logo": "https://media-4.api-sports.io/football/teams/52.png",
+					"name": "Crystal Palace",
+					"winner": false
+				}
+			}
+		},
+		{
+			"fixture": {
+				"date": "2023-10-23T19:00:00+00:00",
+				"id": 1035126,
+				"periods": {
+					"first": 1698087600,
+					"second": 1698091200
+				},
+				"referee": "Anthony Taylor, England",
+				"status": {
+					"elapsed": 90,
+					"long": "Match Finished",
+					"short": "FT"
+				},
+				"timestamp": 1698087600,
+				"timezone": "UTC",
+				"venue": {
+					"city": "London",
+					"id": 593,
+					"name": "Tottenham Hotspur Stadium"
+				}
+			},
+			"goals": {
+				"away": 0,
+				"home": 2
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 9",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": 0,
+					"home": 2
+				},
+				"halftime": {
+					"away": 0,
+					"home": 1
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 36,
+					"logo": "https://media-4.api-sports.io/football/teams/36.png",
+					"name": "Fulham",
+					"winner": false
+				},
+				"home": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": true
+				}
+			}
+		},
+		{
+			"fixture": {
+				"date": "2023-10-07T11:30:00+00:00",
+				"id": 1035113,
+				"periods": {
+					"first": 1696678200,
+					"second": 1696681800
+				},
+				"referee": "John Brooks, England",
+				"status": {
+					"elapsed": 90,
+					"long": "Match Finished",
+					"short": "FT"
+				},
+				"timestamp": 1696678200,
+				"timezone": "UTC",
+				"venue": {
+					"city": "Luton, Bedfordshire",
+					"id": 551,
+					"name": "Kenilworth Road"
+				}
+			},
+			"goals": {
+				"away": 1,
+				"home": 0
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 8",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": 1,
+					"home": 0
+				},
+				"halftime": {
+					"away": 0,
+					"home": 0
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": true
+				},
+				"home": {
+					"id": 1359,
+					"logo": "https://media-4.api-sports.io/football/teams/1359.png",
+					"name": "Luton",
+					"winner": false
+				}
+			}
+		}
+	],
+	"results": 3
+}
