@@ -4,6 +4,7 @@ import Table from "./table";
 import Upcoming from "./upcoming";
 
 type ApiResponse = {
+	timestamp: string;
 	form: Form[];
 	previousMatches: Result[];
 	upcomingMatches: Upcoming[];
