@@ -1,19 +1,8 @@
-import Form from "./form";
-import Status from "./status";
+import Fixture from "./fixture";
+import Score from "./score";
 
-type Result = {
-	opponent: string;
-	venue: string;
-	wasHome: boolean;
-	score: number;
-	opponentScore: number;
-	result: Form;
-	date: string;
-	competition: string;
-	status: Status;
-	logo: string;
-	opponentLogo: string;
-	competitionLogo: string;
+type Result = Fixture & {
+	score: Score;
 }
 
 export default Result;

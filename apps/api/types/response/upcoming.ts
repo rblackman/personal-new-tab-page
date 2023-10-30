@@ -1,15 +1,5 @@
-import Status from "./status";
+import Fixture from "./fixture";
 
-type Upcoming = {
-	date: string;
-	isHome: boolean;
-	venue: string;
-	opponent: string;
-	competition: string;
-	status: Status;
-	logo: string;
-	opponentLogo: string;
-	competitionLogo: string;
-};
+type Upcoming = Fixture;
 
 export default Upcoming;
