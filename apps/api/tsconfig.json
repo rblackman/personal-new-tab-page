@@ -17,7 +17,8 @@
 			"@helpers/*": ["./helpers/*"],
 			"@hooks/*": ["./hooks/*"],
 			"@state/*": ["./state/*"],
-			"@t/*": ["./types/*"]
+			"@t/*": ["./types/*"],
+			"@api": ["./api/api.ts"]
 		},
 		"plugins": [
 			{

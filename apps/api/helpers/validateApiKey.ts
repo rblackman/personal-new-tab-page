@@ -1,4 +1,5 @@
-import throwError from "../throwError";
+import 'server-only';
+import throwError from "./throwError";
 
 const correctApiKey = process.env.API_KEY ?? throwError('Missing API_KEY');
 

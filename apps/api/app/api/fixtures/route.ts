@@ -1,6 +1,6 @@
 
-import getData from '@helpers/api/getData';
-import validateApiKey from '@helpers/api/validateApiKey';
+import api from '@api';
+import validateApiKey from '@helpers/validateApiKey';
 import 'server-only';
 
 export const revalidate = 3600;
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 	}
 
 	try {
-		const data = await getData();
+		const data = await api.getData();
 		return Response.json(data);
 	} catch (error) {
 		return Response.json({}, { status: 500, statusText: 'Internal Server Error' });

@@ -1,13 +1,12 @@
-import Match from "./match";
 import Paging from "./paging";
 import Parameters from "./parameters";
 
-type ThirdPartyResponse = {
+type ThirdPartyResponse<T> = {
 	errors: unknown[]
-	get: 'fixtures';
+	get: string;
 	paging: Paging;
 	parameters: Parameters;
-	response: Match[];
+	response: T[];
 	results: number;
 }
 export default ThirdPartyResponse;

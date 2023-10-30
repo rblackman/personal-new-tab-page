@@ -1,10 +1,13 @@
 import throwError from '@helpers/throwError';
 import previous from '@sample/previous.json';
+import standings from '@sample/standings.json';
 import upcoming from '@sample/upcoming.json';
+import LeagueTableLeague from '@t/thirdParty/leageTableLeague';
+import Match from '@t/thirdParty/match';
 import RequestError from '@t/thirdParty/requestError';
 import ThirdPartyResponse from '@t/thirdParty/thirdPartyResponse';
 import 'server-only';
-import buildUrl from './buildUrl';
+import { buildFixturesUrl, buildTableUrl } from './buildUrl';
 
 const apiKey = process.env.THIRD_PARTY_API_KEY ?? throwError('Missing THIRD_PARTY_API_KEY');
 const host = process.env.THIRD_PARTY_API_HOST ?? throwError('Missing THIRD_PARTY_API_HOST');
@@ -15,7 +18,7 @@ function isRequestError<T>(value: T | RequestError): value is RequestError {
 	return (value as RequestError).code !== undefined && (value as RequestError).message !== undefined;
 }
 
-async function makeRequest<T>(url: string): Promise<T | RequestError> {
+async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T> | RequestError> {
 	const options = {
 		method: 'GET',
 		headers: {
@@ -50,9 +53,9 @@ async function makeRequest<T>(url: string): Promise<T | RequestError> {
 	}
 
 	// parse response and deserialize json
-	let json: T | null | undefined = null;
+	let json: ThirdPartyResponse<T> | null | undefined = null;
 	try {
-		json = await response.json() as T;
+		json = await response.json() as ThirdPartyResponse<T>;
 	}
 	catch (exception) {
 		console.log('Failed to deserialize JSON', { exception });
@@ -72,13 +75,13 @@ async function makeRequest<T>(url: string): Promise<T | RequestError> {
 	return json;
 }
 
-export async function getUpcomingFixtures() {
+export async function getUpcomingFixtures(): Promise<ThirdPartyResponse<Match>> {
 	if (useSample) {
-		return upcoming as ThirdPartyResponse;
+		return upcoming as ThirdPartyResponse<Match>;
 	}
 
-	const url = buildUrl('next');
-	const result = await makeRequest<ThirdPartyResponse>(url);
+	const url = buildFixturesUrl('next');
+	const result = await makeRequest<Match>(url);
 
 	if (isRequestError(result)) {
 		throwError(result.message);
@@ -87,13 +90,28 @@ export async function getUpcomingFixtures() {
 	return result;
 }
 
-export async function getRecentFixtures() {
+export async function getRecentFixtures(): Promise<ThirdPartyResponse<Match>> {
 	if (useSample) {
-		return previous as ThirdPartyResponse;
+		return previous as ThirdPartyResponse<Match>;
 	}
 
-	const url = buildUrl('last');
-	const result = await makeRequest<ThirdPartyResponse>(url);
+	const url = buildFixturesUrl('last');
+	const result = await makeRequest<Match>(url);
+
+	if (isRequestError(result)) {
+		throwError(result.message);
+	}
+
+	return result;
+}
+
+export async function getTable(): Promise<ThirdPartyResponse<LeagueTableLeague>> {
+	if (useSample) {
+		return standings;
+	}
+
+	const url = buildTableUrl();
+	const result = await makeRequest<LeagueTableLeague>(url);
 
 	if (isRequestError(result)) {
 		throwError(result.message);

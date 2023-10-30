@@ -1,0 +1,929 @@
+{
+	"errors": [],
+	"get": "standings",
+	"paging": {
+		"current": 1,
+		"total": 1
+	},
+	"parameters": {
+		"league": "39",
+		"season": "2020"
+	},
+	"response": [
+		{
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"season": 2020,
+				"standings": [
+					[
+						{
+							"all": {
+								"draw": 5,
+								"goals": {
+									"against": 32,
+									"for": 83
+								},
+								"lose": 6,
+								"played": 38,
+								"win": 27
+							},
+							"away": {
+								"draw": 3,
+								"goals": {
+									"against": 15,
+									"for": 40
+								},
+								"lose": 2,
+								"played": 19,
+								"win": 14
+							},
+							"description": "Promotion - Champions League (Group Stage)",
+							"form": "WLWLW",
+							"goalsDiff": 51,
+							"group": "Premier League",
+							"home": {
+								"draw": 2,
+								"goals": {
+									"against": 17,
+									"for": 43
+								},
+								"lose": 4,
+								"played": 19,
+								"win": 13
+							},
+							"points": 86,
+							"rank": 1,
+							"status": "same",
+							"team": {
+								"id": 50,
+								"logo": "https://media-4.api-sports.io/football/teams/50.png",
+								"name": "Manchester City"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 11,
+								"goals": {
+									"against": 44,
+									"for": 73
+								},
+								"lose": 6,
+								"played": 38,
+								"win": 21
+							},
+							"away": {
+								"draw": 7,
+								"goals": {
+									"against": 16,
+									"for": 35
+								},
+								"lose": 0,
+								"played": 19,
+								"win": 12
+							},
+							"description": "Promotion - Champions League (Group Stage)",
+							"form": "WDLLW",
+							"goalsDiff": 29,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 28,
+									"for": 38
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 9
+							},
+							"points": 74,
+							"rank": 2,
+							"status": "same",
+							"team": {
+								"id": 33,
+								"logo": "https://media-4.api-sports.io/football/teams/33.png",
+								"name": "Manchester United"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 9,
+								"goals": {
+									"against": 42,
+									"for": 68
+								},
+								"lose": 9,
+								"played": 38,
+								"win": 20
+							},
+							"away": {
+								"draw": 6,
+								"goals": {
+									"against": 22,
+									"for": 39
+								},
+								"lose": 3,
+								"played": 19,
+								"win": 10
+							},
+							"description": "Promotion - Champions League (Group Stage)",
+							"form": "WWWWW",
+							"goalsDiff": 26,
+							"group": "Premier League",
+							"home": {
+								"draw": 3,
+								"goals": {
+									"against": 20,
+									"for": 29
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 10
+							},
+							"points": 69,
+							"rank": 3,
+							"status": "same",
+							"team": {
+								"id": 40,
+								"logo": "https://media-4.api-sports.io/football/teams/40.png",
+								"name": "Liverpool"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 10,
+								"goals": {
+									"against": 36,
+									"for": 58
+								},
+								"lose": 9,
+								"played": 38,
+								"win": 19
+							},
+							"away": {
+								"draw": 4,
+								"goals": {
+									"against": 18,
+									"for": 27
+								},
+								"lose": 5,
+								"played": 19,
+								"win": 10
+							},
+							"description": "Promotion - Champions League (Group Stage)",
+							"form": "LWLWW",
+							"goalsDiff": 22,
+							"group": "Premier League",
+							"home": {
+								"draw": 6,
+								"goals": {
+									"against": 18,
+									"for": 31
+								},
+								"lose": 4,
+								"played": 19,
+								"win": 9
+							},
+							"points": 67,
+							"rank": 4,
+							"status": "same",
+							"team": {
+								"id": 49,
+								"logo": "https://media-4.api-sports.io/football/teams/49.png",
+								"name": "Chelsea"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 6,
+								"goals": {
+									"against": 50,
+									"for": 68
+								},
+								"lose": 12,
+								"played": 38,
+								"win": 20
+							},
+							"away": {
+								"draw": 5,
+								"goals": {
+									"against": 20,
+									"for": 34
+								},
+								"lose": 3,
+								"played": 19,
+								"win": 11
+							},
+							"description": "Promotion - Europa League (Group Stage)",
+							"form": "LLWLD",
+							"goalsDiff": 18,
+							"group": "Premier League",
+							"home": {
+								"draw": 1,
+								"goals": {
+									"against": 30,
+									"for": 34
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 9
+							},
+							"points": 66,
+							"rank": 5,
+							"status": "same",
+							"team": {
+								"id": 46,
+								"logo": "https://media-4.api-sports.io/football/teams/46.png",
+								"name": "Leicester"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 8,
+								"goals": {
+									"against": 47,
+									"for": 62
+								},
+								"lose": 11,
+								"played": 38,
+								"win": 19
+							},
+							"away": {
+								"draw": 4,
+								"goals": {
+									"against": 25,
+									"for": 30
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 9
+							},
+							"description": "Promotion - Europa League (Group Stage)",
+							"form": "WWDLW",
+							"goalsDiff": 15,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 22,
+									"for": 32
+								},
+								"lose": 5,
+								"played": 19,
+								"win": 10
+							},
+							"points": 65,
+							"rank": 6,
+							"status": "same",
+							"team": {
+								"id": 48,
+								"logo": "https://media-4.api-sports.io/football/teams/48.png",
+								"name": "West Ham"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 8,
+								"goals": {
+									"against": 45,
+									"for": 68
+								},
+								"lose": 12,
+								"played": 38,
+								"win": 18
+							},
+							"away": {
+								"draw": 5,
+								"goals": {
+									"against": 25,
+									"for": 33
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 8
+							},
+							"description": "Promotion - Europa Conference League (Qualification)",
+							"form": "WLWLW",
+							"goalsDiff": 23,
+							"group": "Premier League",
+							"home": {
+								"draw": 3,
+								"goals": {
+									"against": 20,
+									"for": 35
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 10
+							},
+							"points": 62,
+							"rank": 7,
+							"status": "same",
+							"team": {
+								"id": 47,
+								"logo": "https://media-4.api-sports.io/football/teams/47.png",
+								"name": "Tottenham"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 7,
+								"goals": {
+									"against": 39,
+									"for": 55
+								},
+								"lose": 13,
+								"played": 38,
+								"win": 18
+							},
+							"away": {
+								"draw": 3,
+								"goals": {
+									"against": 18,
+									"for": 31
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 10
+							},
+							"description": null,
+							"form": "WWWWW",
+							"goalsDiff": 16,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 21,
+									"for": 24
+								},
+								"lose": 7,
+								"played": 19,
+								"win": 8
+							},
+							"points": 61,
+							"rank": 8,
+							"status": "same",
+							"team": {
+								"id": 42,
+								"logo": "https://media-4.api-sports.io/football/teams/42.png",
+								"name": "Arsenal"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 5,
+								"goals": {
+									"against": 54,
+									"for": 62
+								},
+								"lose": 15,
+								"played": 38,
+								"win": 18
+							},
+							"away": {
+								"draw": 0,
+								"goals": {
+									"against": 33,
+									"for": 34
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 10
+							},
+							"description": null,
+							"form": "WWWWL",
+							"goalsDiff": 8,
+							"group": "Premier League",
+							"home": {
+								"draw": 5,
+								"goals": {
+									"against": 21,
+									"for": 28
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 8
+							},
+							"points": 59,
+							"rank": 9,
+							"status": "same",
+							"team": {
+								"id": 63,
+								"logo": "https://media-4.api-sports.io/football/teams/63.png",
+								"name": "Leeds"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 8,
+								"goals": {
+									"against": 48,
+									"for": 47
+								},
+								"lose": 13,
+								"played": 38,
+								"win": 17
+							},
+							"away": {
+								"draw": 4,
+								"goals": {
+									"against": 20,
+									"for": 23
+								},
+								"lose": 4,
+								"played": 19,
+								"win": 11
+							},
+							"description": null,
+							"form": "LWLDW",
+							"goalsDiff": -1,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 28,
+									"for": 24
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 6
+							},
+							"points": 59,
+							"rank": 10,
+							"status": "same",
+							"team": {
+								"id": 45,
+								"logo": "https://media-4.api-sports.io/football/teams/45.png",
+								"name": "Everton"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 7,
+								"goals": {
+									"against": 46,
+									"for": 55
+								},
+								"lose": 15,
+								"played": 38,
+								"win": 16
+							},
+							"away": {
+								"draw": 3,
+								"goals": {
+									"against": 19,
+									"for": 26
+								},
+								"lose": 7,
+								"played": 19,
+								"win": 9
+							},
+							"description": null,
+							"form": "WWLDL",
+							"goalsDiff": 9,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 27,
+									"for": 29
+								},
+								"lose": 8,
+								"played": 19,
+								"win": 7
+							},
+							"points": 55,
+							"rank": 11,
+							"status": "same",
+							"team": {
+								"id": 66,
+								"logo": "https://media-4.api-sports.io/football/teams/66.png",
+								"name": "Aston Villa"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 9,
+								"goals": {
+									"against": 62,
+									"for": 46
+								},
+								"lose": 17,
+								"played": 38,
+								"win": 12
+							},
+							"away": {
+								"draw": 4,
+								"goals": {
+									"against": 29,
+									"for": 20
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 6
+							},
+							"description": null,
+							"form": "WWLWL",
+							"goalsDiff": -16,
+							"group": "Premier League",
+							"home": {
+								"draw": 5,
+								"goals": {
+									"against": 33,
+									"for": 26
+								},
+								"lose": 8,
+								"played": 19,
+								"win": 6
+							},
+							"points": 45,
+							"rank": 12,
+							"status": "same",
+							"team": {
+								"id": 34,
+								"logo": "https://media-4.api-sports.io/football/teams/34.png",
+								"name": "Newcastle"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 9,
+								"goals": {
+									"against": 52,
+									"for": 36
+								},
+								"lose": 17,
+								"played": 38,
+								"win": 12
+							},
+							"away": {
+								"draw": 5,
+								"goals": {
+									"against": 27,
+									"for": 15
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 5
+							},
+							"description": null,
+							"form": "LLLWD",
+							"goalsDiff": -16,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 25,
+									"for": 21
+								},
+								"lose": 8,
+								"played": 19,
+								"win": 7
+							},
+							"points": 45,
+							"rank": 13,
+							"status": "same",
+							"team": {
+								"id": 39,
+								"logo": "https://media-4.api-sports.io/football/teams/39.png",
+								"name": "Wolves"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 8,
+								"goals": {
+									"against": 66,
+									"for": 41
+								},
+								"lose": 18,
+								"played": 38,
+								"win": 12
+							},
+							"away": {
+								"draw": 3,
+								"goals": {
+									"against": 34,
+									"for": 21
+								},
+								"lose": 10,
+								"played": 19,
+								"win": 6
+							},
+							"description": null,
+							"form": "LLWLW",
+							"goalsDiff": -25,
+							"group": "Premier League",
+							"home": {
+								"draw": 5,
+								"goals": {
+									"against": 32,
+									"for": 20
+								},
+								"lose": 8,
+								"played": 19,
+								"win": 6
+							},
+							"points": 44,
+							"rank": 14,
+							"status": "same",
+							"team": {
+								"id": 52,
+								"logo": "https://media-4.api-sports.io/football/teams/52.png",
+								"name": "Crystal Palace"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 7,
+								"goals": {
+									"against": 68,
+									"for": 47
+								},
+								"lose": 19,
+								"played": 38,
+								"win": 12
+							},
+							"away": {
+								"draw": 4,
+								"goals": {
+									"against": 43,
+									"for": 19
+								},
+								"lose": 11,
+								"played": 19,
+								"win": 4
+							},
+							"description": null,
+							"form": "LLWWL",
+							"goalsDiff": -21,
+							"group": "Premier League",
+							"home": {
+								"draw": 3,
+								"goals": {
+									"against": 25,
+									"for": 28
+								},
+								"lose": 8,
+								"played": 19,
+								"win": 8
+							},
+							"points": 43,
+							"rank": 15,
+							"status": "same",
+							"team": {
+								"id": 41,
+								"logo": "https://media-4.api-sports.io/football/teams/41.png",
+								"name": "Southampton"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 14,
+								"goals": {
+									"against": 46,
+									"for": 40
+								},
+								"lose": 15,
+								"played": 38,
+								"win": 9
+							},
+							"away": {
+								"draw": 5,
+								"goals": {
+									"against": 24,
+									"for": 18
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 5
+							},
+							"description": null,
+							"form": "LWDLW",
+							"goalsDiff": -6,
+							"group": "Premier League",
+							"home": {
+								"draw": 9,
+								"goals": {
+									"against": 22,
+									"for": 22
+								},
+								"lose": 6,
+								"played": 19,
+								"win": 4
+							},
+							"points": 41,
+							"rank": 16,
+							"status": "same",
+							"team": {
+								"id": 51,
+								"logo": "https://media-4.api-sports.io/football/teams/51.png",
+								"name": "Brighton"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 9,
+								"goals": {
+									"against": 55,
+									"for": 33
+								},
+								"lose": 19,
+								"played": 38,
+								"win": 10
+							},
+							"away": {
+								"draw": 3,
+								"goals": {
+									"against": 28,
+									"for": 19
+								},
+								"lose": 10,
+								"played": 19,
+								"win": 6
+							},
+							"description": null,
+							"form": "LLLWL",
+							"goalsDiff": -22,
+							"group": "Premier League",
+							"home": {
+								"draw": 6,
+								"goals": {
+									"against": 27,
+									"for": 14
+								},
+								"lose": 9,
+								"played": 19,
+								"win": 4
+							},
+							"points": 39,
+							"rank": 17,
+							"status": "same",
+							"team": {
+								"id": 44,
+								"logo": "https://media-4.api-sports.io/football/teams/44.png",
+								"name": "Burnley"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 13,
+								"goals": {
+									"against": 53,
+									"for": 27
+								},
+								"lose": 20,
+								"played": 38,
+								"win": 5
+							},
+							"away": {
+								"draw": 9,
+								"goals": {
+									"against": 25,
+									"for": 18
+								},
+								"lose": 7,
+								"played": 19,
+								"win": 3
+							},
+							"description": "Relegation - Championship",
+							"form": "LDLLL",
+							"goalsDiff": -26,
+							"group": "Premier League",
+							"home": {
+								"draw": 4,
+								"goals": {
+									"against": 28,
+									"for": 9
+								},
+								"lose": 13,
+								"played": 19,
+								"win": 2
+							},
+							"points": 28,
+							"rank": 18,
+							"status": "same",
+							"team": {
+								"id": 36,
+								"logo": "https://media-4.api-sports.io/football/teams/36.png",
+								"name": "Fulham"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 11,
+								"goals": {
+									"against": 76,
+									"for": 35
+								},
+								"lose": 22,
+								"played": 38,
+								"win": 5
+							},
+							"away": {
+								"draw": 5,
+								"goals": {
+									"against": 37,
+									"for": 20
+								},
+								"lose": 12,
+								"played": 19,
+								"win": 2
+							},
+							"description": "Relegation - Championship",
+							"form": "LLLLD",
+							"goalsDiff": -41,
+							"group": "Premier League",
+							"home": {
+								"draw": 6,
+								"goals": {
+									"against": 39,
+									"for": 15
+								},
+								"lose": 10,
+								"played": 19,
+								"win": 3
+							},
+							"points": 26,
+							"rank": 19,
+							"status": "same",
+							"team": {
+								"id": 60,
+								"logo": "https://media-4.api-sports.io/football/teams/60.png",
+								"name": "West Brom"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						},
+						{
+							"all": {
+								"draw": 2,
+								"goals": {
+									"against": 63,
+									"for": 20
+								},
+								"lose": 29,
+								"played": 38,
+								"win": 7
+							},
+							"away": {
+								"draw": 1,
+								"goals": {
+									"against": 36,
+									"for": 8
+								},
+								"lose": 16,
+								"played": 19,
+								"win": 2
+							},
+							"description": "Relegation - Championship",
+							"form": "WLWLL",
+							"goalsDiff": -43,
+							"group": "Premier League",
+							"home": {
+								"draw": 1,
+								"goals": {
+									"against": 27,
+									"for": 12
+								},
+								"lose": 13,
+								"played": 19,
+								"win": 5
+							},
+							"points": 23,
+							"rank": 20,
+							"status": "same",
+							"team": {
+								"id": 62,
+								"logo": "https://media-4.api-sports.io/football/teams/62.png",
+								"name": "Sheffield Utd"
+							},
+							"update": "2021-05-23T00:00:00+00:00"
+						}
+					]
+				]
+			}
+		}
+	],
+	"results": 1
+}
