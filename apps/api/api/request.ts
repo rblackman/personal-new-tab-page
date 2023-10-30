@@ -2,7 +2,7 @@ import throwError from '@helpers/throwError';
 import previous from '@sample/previous.json';
 import standings from '@sample/standings.json';
 import upcoming from '@sample/upcoming.json';
-import LeagueTableLeague from '@t/thirdParty/leageTableLeague';
+import LeagueTableLeague from '@t/thirdParty/leagueTableLeague';
 import Match from '@t/thirdParty/match';
 import RequestError from '@t/thirdParty/requestError';
 import ThirdPartyResponse from '@t/thirdParty/thirdPartyResponse';

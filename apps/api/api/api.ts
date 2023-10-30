@@ -2,6 +2,7 @@ import ApiResponse from "@t/response/apiResponse";
 import 'server-only';
 import { parseForm } from "./parseForm";
 import { parsePreviousMatches, parseUpcomingMatches } from "./parseMatches";
+import parseTable from "./parseTable";
 import { getRecentFixtures, getTable, getUpcomingFixtures } from "./request";
 
 async function getData(): Promise<ApiResponse> {
@@ -9,18 +10,18 @@ async function getData(): Promise<ApiResponse> {
 	const upcomingFixturesPromise = getUpcomingFixtures();
 	const tablePromise = getTable();
 
-	const [pastFixtures, upcomingFixtures, table] = await Promise.all([pastFixturesPromise, upcomingFixturesPromise, tablePromise]);
+	const [pastFixturesResponse, upcomingFixturesResponse, tableResponse] = await Promise.all([pastFixturesPromise, upcomingFixturesPromise, tablePromise]);
 
-	console.log('data', { pastFixtures, upcomingFixtures, table });
-
-	const form = parseForm(pastFixtures);
-	const previousMatches = parsePreviousMatches(pastFixtures);
-	const upcomingMatches = parseUpcomingMatches(upcomingFixtures)
+	const form = parseForm(pastFixturesResponse);
+	const previousMatches = parsePreviousMatches(pastFixturesResponse);
+	const upcomingMatches = parseUpcomingMatches(upcomingFixturesResponse)
+	const table = parseTable(tableResponse);
 
 	return {
 		form,
 		previousMatches,
-		upcomingMatches
+		upcomingMatches,
+		table
 	};
 }
 

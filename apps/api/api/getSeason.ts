@@ -5,9 +5,8 @@ export default function getSeason(date: Date | null = null): number {
 	const year = dayJsDate.year();
 	const month = dayJsDate.month();
 
-	if (month > 5) {
-		return year + 1;
+	if (month <= 5) {
+		return year - 1;
 	}
-
 	return year;
 }

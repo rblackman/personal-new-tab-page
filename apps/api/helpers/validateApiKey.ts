@@ -5,7 +5,7 @@ const correctApiKey = process.env.API_KEY ?? throwError('Missing API_KEY');
 
 export default function validateApiKey(request: Request): boolean {
 	if (process.env.NODE_ENV === 'development') {
-		console.log('Skipping API key validation in development mode');
+		console.info('Skipping API key validation in development mode');
 		return true;
 	}
 
