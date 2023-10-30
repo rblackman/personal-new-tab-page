@@ -1,4 +1,5 @@
 import ApiResponse from "@t/response/apiResponse";
+import dayjs from "dayjs";
 import 'server-only';
 import { parseForm } from "./parseForm";
 import { parsePreviousMatches, parseUpcomingMatches } from "./parseMatches";
@@ -21,7 +22,8 @@ async function getData(): Promise<ApiResponse> {
 		form,
 		previousMatches,
 		upcomingMatches,
-		table
+		table,
+		timestamp: dayjs().format()
 	};
 }
 
