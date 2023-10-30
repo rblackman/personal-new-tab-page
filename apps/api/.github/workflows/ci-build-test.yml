@@ -10,6 +10,19 @@ on:
     branches: ['main']
   workflow_dispatch:
 
+env:
+  ABBREVIATED_ITEMS_COUNT: ${{ vars.ABBREVIATED_ITEMS_COUNT}}
+  NEXT_COUNT: ${{ vars.NEXT_COUNT}}
+  PREVIOUS_COUNT: ${{ vars.PREVIOUS_COUNT}}
+  REVALIDATE: ${{ vars.REVALIDATE}}
+  THIRD_PARTY_API_ENDPOINT: ${{ vars.THIRD_PARTY_API_ENDPOINT}}
+  THIRD_PARTY_API_HOST: ${{ vars.THIRD_PARTY_API_HOST}}
+  THIRD_PARTY_API_KEY_TEAM_ID: ${{ vars.THIRD_PARTY_API_KEY_TEAM_ID}}
+  THIRD_PARTY_API_LEAGUE_ID: ${{ vars.THIRD_PARTY_API_LEAGUE_ID}}
+  USE_SAMPLE_DATA: ${{ vars.USE_SAMPLE_DATA}}
+  API_KEY: ${{ secrets.API_KEY}}
+  THIRD_PARTY_API_KEY: ${{ secrets.THIRD_PARTY_API_KEY}}
+
 jobs:
   build:
     name: 'Build'
