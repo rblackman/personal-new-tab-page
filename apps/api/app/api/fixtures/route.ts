@@ -1,10 +1,34 @@
 
 import api from '@api';
 import validateApiKey from '@helpers/validateApiKey';
+import ApiResponse from '@t/response/apiResponse';
+import NodeCache from 'node-cache';
 import 'server-only';
+
+const key = 'cached-api-response';
+const cache = new NodeCache({
+	stdTTL: 3600,
+	useClones: false,
+	deleteOnExpire: true,
+});
 
 export const revalidate = 3600;
 
+function getDataFromCache(): ApiResponse | null {
+	const value = cache.get<ApiResponse>(key);
+	if (value) {
+		console.debug('cache hit');
+		return value;
+	}
+
+	console.debug('cache miss');
+	return null;
+}
+
+function cacheData(apiResponse: ApiResponse): void {
+	console.debug('Caching data');
+	cache.set(key, apiResponse);
+}
 
 export async function GET(request: Request) {
 
@@ -13,11 +37,18 @@ export async function GET(request: Request) {
 		return Response.json({}, { status: 401, statusText: 'Unauthorized' });
 	}
 
-	try {
-		const data = await api.getData();
+	let data: ApiResponse | null = getDataFromCache();
+
+	if (data !== null) {
 		return Response.json(data);
+	}
+
+	try {
+		data = await api.getData();
 	} catch (error) {
 		return Response.json({}, { status: 500, statusText: 'Internal Server Error' });
 	}
 
+	cacheData(data);
+	return Response.json(data);
 }
