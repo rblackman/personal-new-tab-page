@@ -1,7 +1,8 @@
+import ResponseStatus from '../response/status';
 type Status = {
 	elapsed: number | null;
 	long: string
-	short: string
+	short: ResponseStatus;
 }
 
 export default Status;
