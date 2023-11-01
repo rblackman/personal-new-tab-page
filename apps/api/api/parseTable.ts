@@ -1,4 +1,5 @@
 import throwError from "@helpers/throwError";
+import StandingModifier from "@t/response/standingModifier";
 import Table, { Standing, TableStats, TeamInfo } from "@t/response/table";
 import LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
 import TablePosition from "@t/thirdParty/tablePosition";
@@ -30,6 +31,31 @@ function getAbbreviatedStartIndex(standings: Standing[], currentPosition: number
 	return startPosition;
 }
 
+function parseStandingModifier(description: string | null | undefined): StandingModifier {
+	if (description === null || description === undefined || description.length === 0) {
+		return null;
+	}
+
+	if (description.indexOf("Promotion - Champions League") !== -1) {
+		return "Champion's League";
+	}
+
+	if (description.indexOf("Promotion - Europa League") !== -1) {
+		return "Europa League";
+	}
+
+	if (description.indexOf("Promotion - Europa Conference League") !== -1) {
+		return "Europa Conference League";
+	}
+
+	if (description.indexOf("Relegation") !== -1) {
+		return "Relegation";
+	}
+
+	return null;
+}
+
+
 function parseStanding(tablePosition: TablePosition): Standing {
 	const { team: { id, logo, name } } = tablePosition;
 	const team: TeamInfo = {
@@ -46,7 +72,7 @@ function parseStanding(tablePosition: TablePosition): Standing {
 		goalsAgainst,
 		goalDifference: goalsFor - goalsAgainst,
 		points,
-		description,
+		standingModifier: parseStandingModifier(description),
 		currentPosition,
 		form,
 		win,
