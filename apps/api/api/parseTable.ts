@@ -3,6 +3,8 @@ import Table, { Standing, TableStats, TeamInfo } from "@t/response/table";
 import LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
 import TablePosition from "@t/thirdParty/tablePosition";
 import ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
+import abbreviateTeamName from "./abbreviateTeamName";
+import shortenTeamName from "./shortenTeamName";
 
 const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError('Missing THIRD_PARTY_API_KEY_TEAM_ID'));
 const abbreviatedItemsCount = parseInt(process.env.ABBREVIATED_ITEMS_COUNT ?? throwError('Missing ABBREVIATED_ITEMS_COUNT'));
@@ -29,11 +31,13 @@ function getAbbreviatedStartIndex(standings: Standing[], currentPosition: number
 }
 
 function parseStanding(tablePosition: TablePosition): Standing {
-	const { team: teamPosition } = tablePosition;
+	const { team: { id, logo, name } } = tablePosition;
 	const team: TeamInfo = {
-		id: teamPosition.id,
-		logo: teamPosition.logo,
-		name: teamPosition.name
+		id,
+		logo,
+		name,
+		shortName: shortenTeamName(name),
+		abbreviation: abbreviateTeamName(name)
 	};
 
 	const { all: { goals: { for: goalsFor, against: goalsAgainst } }, points, rank: currentPosition, description, form } = tablePosition;
