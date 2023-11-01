@@ -3,7 +3,6 @@ import Form from "@t/response/form";
 import Match from "@t/thirdParty/match";
 import ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import dayjs from "dayjs";
-import 'server-only';
 import teamIsHome from "./teamIsHome";
 
 function parseFormFixture(match: Match): Form {

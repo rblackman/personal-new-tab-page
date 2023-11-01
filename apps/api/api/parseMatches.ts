@@ -9,7 +9,6 @@ import Match from "@t/thirdParty/match";
 import { StatusTypeMap } from '@t/thirdParty/status';
 import ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import dayjs from "dayjs";
-import 'server-only';
 import teamIsHome from "./teamIsHome";
 
 function parseFixture(match: Match): Fixture {
