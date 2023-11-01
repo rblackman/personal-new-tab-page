@@ -40,7 +40,7 @@ function parseStanding(tablePosition: TablePosition): Standing {
 		abbreviation: abbreviateTeamName(name)
 	};
 
-	const { all: { goals: { for: goalsFor, against: goalsAgainst } }, points, rank: currentPosition, description, form } = tablePosition;
+	const { all: { goals: { for: goalsFor, against: goalsAgainst }, lose: loss, win, played: gamesPlayed }, points, rank: currentPosition, description, form } = tablePosition;
 	const stats: TableStats = {
 		goalsFor,
 		goalsAgainst,
@@ -48,7 +48,11 @@ function parseStanding(tablePosition: TablePosition): Standing {
 		points,
 		description,
 		currentPosition,
-		form
+		form,
+		win,
+		draw: gamesPlayed - win - loss,
+		loss,
+		gamesPlayed
 	};
 
 	return {
