@@ -1,5 +1,6 @@
 
 import api from '@api';
+import throwError from '@helpers/throwError';
 import validateApiKey from '@helpers/validateApiKey';
 import ApiResponse from '@t/response/apiResponse';
 import NodeCache from 'node-cache';
@@ -7,12 +8,11 @@ import 'server-only';
 
 const key = 'cached-api-response';
 const cache = new NodeCache({
-	stdTTL: 3600,
+	stdTTL: parseInt(process.env.REVALIDATE ?? throwError('REVALIDATE not set')),
 	useClones: false,
 	deleteOnExpire: true,
 });
 
-export const revalidate = 3600;
 
 function getDataFromCache(): ApiResponse | null {
 	const value = cache.get<ApiResponse>(key);
