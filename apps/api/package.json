@@ -36,7 +36,7 @@
 	},
 	"license": "apache-2.0",
 	"name": "tottenham-api",
-	"nextBundleAnanplysis": {
+	"nextBundleAnalysis": {
 		"budget": 204800,
 		"budgetPercentIncreaseRed": 10,
 		"minimumChangeThreshold": 100,
@@ -53,5 +53,5 @@
 		"prepare": "husky install",
 		"start": "next start"
 	},
-	"version": "1.0.0"
+	"version": "1.0.1"
 }
