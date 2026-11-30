@@ -1,0 +1,43 @@
+{
+	"name": "spurs-new-tab",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
+	"engines": {
+		"node": "^26.0.0"
+	},
+	"author": {
+		"name": "Ryan Blackman",
+		"url": "https://github.com/rblackman"
+	},
+	"license": "apache-2.0",
+	"repository": {
+		"type": "github",
+		"url": "https://github.com/rblackman/personal-new-tab-page"
+	},
+	"scripts": {
+		"preinstall": "corepack enable",
+		"prepare": "husky",
+		"build": "pnpm -r build",
+		"build:api": "pnpm --filter api build",
+		"build:extension": "pnpm --filter extension build",
+		"dev:api": "pnpm --filter api dev",
+		"dev:extension": "pnpm --filter extension dev",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
+		"typecheck": "pnpm -r typecheck",
+		"typecheck:api": "pnpm --filter api typecheck",
+		"typecheck:extension": "pnpm --filter extension typecheck",
+		"ci:verify": "biome ci . && pnpm -r typecheck"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"@commitlint/cli": "^21.2.4",
+		"@commitlint/config-conventional": "^21.2.4",
+		"@types/node": "^26.6.11",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.6.2",
+		"typescript": "^6.0.3"
+	}
+}

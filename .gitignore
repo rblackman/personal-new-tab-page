@@ -1,0 +1,39 @@
+# dependencies
+**/node_modules
+/.pnp
+.pnp.js
+
+# testing
+**/coverage
+
+# next.js
+**/.next/
+**/out/
+next-env.d.ts
+
+# production
+**/build
+**/dist
+*.zip
+
+# misc
+.DS_Store
+*.pem
+*.afdesign~lock~
+data.json
+
+# debug
+npm-debug.log*
+.pnpm-debug.log*
+
+# local env files
+.env*
+!.env*.example
+**/.env*
+!**/.env*.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo

@@ -1,59 +1,27 @@
 {
-	"author": {
-		"name": "Ryan Blackman",
-		"url": "https://github.com/rblackman"
+	"name": "api",
+	"version": "1.0.1",
+	"private": true,
+	"license": "apache-2.0",
+	"scripts": {
+		"build": "next build",
+		"dev": "next dev",
+		"start": "next start",
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"client-only": "^0.0.1",
-		"dayjs": "^1.11.11",
-		"next": "^14.2.4",
+		"dayjs": "^1.11.23",
+		"next": "^14.2.35",
 		"node-cache": "^5.1.2",
 		"react": "^18.3.1",
 		"react-dom": "^18.3.1",
 		"server-only": "^0.0.1"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^19.3.0",
-		"@commitlint/config-conventional": "^19.2.2",
-		"@types/node": "^20.14.9",
-		"@types/react": "^18.3.3",
-		"@types/react-dom": "^18.3.0",
-		"ajv": "^8.16.0",
-		"cross-env": "^7.0.3",
-		"eslint": "^8.57.0",
-		"eslint-config-next": "^14.2.4",
-		"eslint-config-prettier": "^9.1.0",
-		"eslint-plugin-prettier": "^5.1.3",
-		"husky": "^9.0.11",
-		"json-schema-traverse": "^1.0.0",
-		"lint-staged": "^15.2.7",
-		"prettier": "^3.3.2",
-		"ts-node": "^10.9.2",
-		"typescript": "^5.5.2",
-		"webpack": "^5.92.1"
-	},
-	"engines": {
-		"node": ">=18.0.0",
-		"npm": ">=9.6.7"
-	},
-	"license": "apache-2.0",
-	"name": "tottenham-api",
-	"nextBundleAnalysis": {
-		"budget": 204800,
-		"budgetPercentIncreaseRed": 10,
-		"minimumChangeThreshold": 100,
-		"showDetails": true
-	},
-	"private": true,
-	"repository": "github:rblackman/tottenham-api",
-	"scripts": {
-		"build": "next build",
-		"dev": "cross-env NODE_OPTIONS='--inspect' next dev",
-		"lint": "next lint",
-		"lint:prettier": "prettier --write .",
-		"lint:type": "tsc --noEmit",
-		"prepare": "husky install",
-		"start": "next start"
-	},
-	"version": "1.0.1"
+		"@types/node": "^26.6.11",
+		"@types/react": "^18.3.32",
+		"@types/react-dom": "^18.3.7",
+		"typescript": "^6.0.3"
+	}
 }

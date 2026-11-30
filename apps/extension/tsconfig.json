@@ -1,33 +1,20 @@
 {
+	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
-		"allowJs": true,
-		"allowSyntheticDefaultImports": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"isolatedModules": true,
-		"jsx": "react-jsx",
-		"lib": ["dom", "dom.iterable", "esnext"],
-		"module": "esnext",
-		"moduleResolution": "node",
-		"noEmit": true,
 		"noFallthroughCasesInSwitch": true,
 		"plugins": [
 			{
 				"name": "typescript-plugin-css-modules"
 			}
 		],
-		"resolveJsonModule": true,
-		"skipLibCheck": true,
-		"strict": true,
-		"target": "es5"
+		"types": [
+			"node",
+			"chrome"
+		]
 	},
-	"include": ["src", "**/*.ts", "**/*.tsx"],
-	"paths": {
-		"@/*": ["./src/*"],
-		"@components/*": ["./src/components/*"],
-		"@helpers/*": ["./src/helpers/*"],
-		"@hooks/*": ["./src/hooks/*"],
-		"@t/*": ["./src/types/*"]
-	},
-	"types": ["node", "chrome"]
+	"include": [
+		"src",
+		"types",
+		"typings.d.ts"
+	]
 }

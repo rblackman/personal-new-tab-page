@@ -1,0 +1,56 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"command": "pnpm dev",
+			"name": "API: debug server-side",
+			"request": "launch",
+			"type": "node-terminal",
+			"cwd": "${workspaceFolder}/apps/api"
+		},
+		{
+			"name": "API: debug client-side",
+			"request": "launch",
+			"type": "chrome",
+			"url": "http://localhost:3000"
+		},
+		{
+			"command": "pnpm dev",
+			"console": "integratedTerminal",
+			"name": "API: debug full stack",
+			"request": "launch",
+			"serverReadyAction": {
+				"action": "debugWithChrome",
+				"pattern": "started server on .+, url: (https?://.+)",
+				"uriFormat": "%s"
+			},
+			"type": "node-terminal",
+			"cwd": "${workspaceFolder}/apps/api"
+		},
+		{
+			"command": "pnpm dev",
+			"name": "Extension: Debug server-side",
+			"request": "launch",
+			"type": "node-terminal",
+			"cwd": "${workspaceFolder}/apps/extension"
+		},
+		{
+			"name": "Extension: Debug client-side",
+			"request": "launch",
+			"type": "chrome",
+			"url": "http://localhost:3000"
+		},
+		{
+			"command": "pnpm dev",
+			"name": "Extension: Debug full stack",
+			"request": "launch",
+			"serverReadyAction": {
+				"action": "debugWithChrome",
+				"pattern": "started server on .+, url: (https?://.+)",
+				"uriFormat": "%s"
+			},
+			"type": "node-terminal",
+			"cwd": "${workspaceFolder}/apps/extension"
+		}
+	]
+}

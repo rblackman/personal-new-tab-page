@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# One lockfile for the whole workspace, and local packages only link through
+# explicit "workspace:" ranges.
+sharedWorkspaceLockfile: true
+linkWorkspacePackages: false
+
+# Install scripts are off unless listed here. @parcel/watcher (via sass) ships
+# prebuilt binaries, so its native build fallback isn't needed.
+allowBuilds:
+  "@parcel/watcher": false

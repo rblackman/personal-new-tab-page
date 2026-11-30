@@ -1,18 +1,22 @@
 const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const ESLintPlugin = require('eslint-webpack-plugin');
 
-const mode = process.env.production ? 'production' : 'development';
-const isProd = mode === 'production';
+// Mode comes from the CLI (`webpack --mode production`), so store builds are minified
+// and ship without inline source maps.
+module.exports = (_env, argv) => {
+	const mode = argv.mode ?? 'development';
+	const isProd = mode === 'production';
 
-module.exports = {
+	return {
 	entry: {
 		index: './src/pages/newTab/index.tsx',
 		options: './src/pages/options/index.tsx',
 		sw: './src/sw/service-worker.ts'
 	},
 	mode,
+	// The bundle loads from disk inside the extension, so web bundle size hints don't apply.
+	performance: { hints: false },
 	devtool: isProd ? 'source-map' : 'inline-source-map',
 	devServer: {
 		static: {
@@ -83,8 +87,7 @@ module.exports = {
 			minify: isProd,
 			chunks: ['options'],
 			template: 'src/template.html'
-		}),
-		new ESLintPlugin()
+		})
 	],
 	resolve: {
 		extensions: ['.tsx', '.ts', '.js', '.css']
@@ -94,4 +97,5 @@ module.exports = {
 		filename: '[name].js',
 		clean: true
 	}
+};
 };
