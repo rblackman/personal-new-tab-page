@@ -29,7 +29,8 @@
 		"typecheck": "pnpm -r typecheck",
 		"typecheck:api": "pnpm --filter api typecheck",
 		"typecheck:extension": "pnpm --filter extension typecheck",
-		"ci:verify": "biome ci . && pnpm -r typecheck"
+		"ci:verify": "biome ci . && pnpm -r typecheck && pnpm -r --if-present test",
+		"test": "pnpm -r --if-present test"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

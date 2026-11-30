@@ -4,117 +4,94 @@ import standings from "@sample/standings.json";
 import upcoming from "@sample/upcoming.json";
 import type LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
 import type Match from "@t/thirdParty/match";
-import type RequestError from "@t/thirdParty/requestError";
 import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import "server-only";
-import { buildFixturesUrl, buildTableUrl } from "./buildUrl";
+import { buildSeasonFixturesUrl, buildTableUrl } from "./buildUrl";
+import { recordQuota } from "./quota";
 
 const apiKey = process.env.THIRD_PARTY_API_KEY ?? throwError("Missing THIRD_PARTY_API_KEY");
 const host = process.env.THIRD_PARTY_API_HOST ?? throwError("Missing THIRD_PARTY_API_HOST");
-const revalidate = parseInt(process.env.REVALIDATE ?? "3600", 10);
-const useSample = process.env.USE_SAMPLE_DATA === "true";
+export const useSample = process.env.USE_SAMPLE_DATA === "true";
+const timeoutMs = 10_000;
 
-function isRequestError<T>(value: T | RequestError): value is RequestError {
-	return (value as RequestError).code !== undefined && (value as RequestError).message !== undefined;
+/** The sample files are from early November 2023; pretend it's then when using them. */
+export const sampleNow = new Date("2023-11-01T12:00:00Z");
+const sampleSeason = 2023;
+
+export class UpstreamError extends Error {
+	readonly status: number;
+
+	constructor(message: string, status: number) {
+		super(message);
+		this.name = "UpstreamError";
+		this.status = status;
+	}
 }
 
-async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T> | RequestError> {
-	const options = {
-		method: "GET",
-		headers: {
-			"X-RapidAPI-Key": apiKey,
-			"X-RapidAPI-Host": host,
-			Accept: "application/json",
-		},
-		next: {
-			revalidate,
-		},
-	};
+function hasErrors(errors: ThirdPartyResponse<unknown>["errors"]): boolean {
+	if (Array.isArray(errors)) {
+		return errors.length > 0;
+	}
+	return Object.keys(errors).length > 0;
+}
 
-	// make http request
-	let response: Response | null = null;
+async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T>> {
+	let response: Response;
 	try {
-		response = await fetch(url, options);
-	} catch (exception) {
-		console.error("Error fetching data", { exception });
-		return {
-			code: 500,
-			message: `Error fetching data at: ${url}`,
-		};
+		response = await fetch(url, {
+			method: "GET",
+			headers: {
+				"X-RapidAPI-Key": apiKey,
+				"X-RapidAPI-Host": host,
+				Accept: "application/json",
+			},
+			// Caching happens in cache.ts, where freshness follows the match schedule.
+			cache: "no-store",
+			signal: AbortSignal.timeout(timeoutMs),
+		});
+	} catch (error) {
+		throw new UpstreamError(`Request failed: ${String(error)}`, 502);
 	}
 
-	// validate http response
+	await recordQuota(response.headers);
+
 	if (!response.ok) {
-		console.error("Error fetching data", { response });
-		return {
-			code: response.status,
-			message: `Error fetching data at: ${url}\nMessage: ${response.statusText}`,
-		};
+		throw new UpstreamError(`Upstream returned ${response.status} ${response.statusText}`, response.status);
 	}
 
-	// parse response and deserialize json
-	let json: ThirdPartyResponse<T> | null | undefined = null;
+	let json: ThirdPartyResponse<T>;
 	try {
 		json = (await response.json()) as ThirdPartyResponse<T>;
-	} catch (exception) {
-		console.log("Failed to deserialize JSON", { exception });
-		return {
-			code: 500,
-			message: `Exception when deserializing JSON at: ${url}`,
-		};
+	} catch {
+		throw new UpstreamError("Upstream returned invalid JSON", 502);
 	}
 
-	if (json === null || json === undefined) {
-		return {
-			code: 500,
-			message: `Failed to deserialize JSON at: ${url}`,
-		};
+	// API-Football reports plan limits and bad parameters with a 200 and an `errors` field.
+	// Caching that as "no fixtures" would hide the problem for hours.
+	if (hasErrors(json.errors)) {
+		throw new UpstreamError(`Upstream reported errors: ${JSON.stringify(json.errors)}`, 502);
 	}
 
 	return json;
 }
 
-export async function getUpcomingFixtures(): Promise<ThirdPartyResponse<Match>> {
+export async function getSeasonFixtures(season: number): Promise<Match[]> {
 	if (useSample) {
-		return upcoming as ThirdPartyResponse<Match>;
+		if (season !== sampleSeason) {
+			return [];
+		}
+		const sample = [previous, upcoming] as ThirdPartyResponse<Match>[];
+		return sample.flatMap(({ response }) => response);
 	}
 
-	const url = buildFixturesUrl("next");
-	const result = await makeRequest<Match>(url);
-
-	if (isRequestError(result)) {
-		throwError(result.message);
-	}
-
-	return result;
+	const { response } = await makeRequest<Match>(buildSeasonFixturesUrl(season));
+	return response;
 }
 
-export async function getRecentFixtures(): Promise<ThirdPartyResponse<Match>> {
+export async function getTable(season: number): Promise<ThirdPartyResponse<LeagueTableLeague>> {
 	if (useSample) {
-		return previous as ThirdPartyResponse<Match>;
+		return standings as ThirdPartyResponse<LeagueTableLeague>;
 	}
 
-	const url = buildFixturesUrl("last");
-	const result = await makeRequest<Match>(url);
-
-	if (isRequestError(result)) {
-		throwError(result.message);
-	}
-
-	return result;
-}
-
-export async function getTable(): Promise<ThirdPartyResponse<LeagueTableLeague>> {
-	if (useSample) {
-		return standings;
-	}
-
-	const url = buildTableUrl();
-	const result = await makeRequest<LeagueTableLeague>(url);
-
-	if (isRequestError(result)) {
-		throwError(result.message);
-	}
-
-	return result;
+	return makeRequest<LeagueTableLeague>(buildTableUrl(season));
 }

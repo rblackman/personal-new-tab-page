@@ -34,4 +34,5 @@ type Status = {
 	short: StatusCode;
 };
 
-export default Status;
+// Type-only export, so Node can strip it when tests load this file.
+export type { Status as default };

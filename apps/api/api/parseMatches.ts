@@ -5,7 +5,6 @@ import type Status from "@spurs-new-tab/api-types/status";
 import type Upcoming from "@spurs-new-tab/api-types/upcoming";
 import type Match from "@t/thirdParty/match";
 import { StatusTypeMap } from "@t/thirdParty/status";
-import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import dayjs from "dayjs";
 import abbreviateTeamName from "./abbreviateTeamName";
 import shortenTeamName from "./shortenTeamName";
@@ -68,16 +67,14 @@ function parsePreviousMatch(match: Match): Result | null {
 	};
 }
 
-export function parsePreviousMatches(data: ThirdPartyResponse<Match>): Result[] {
-	const { response } = data;
-	return response.map(parsePreviousMatch).filter((result) => result !== null) as Result[];
+export function parsePreviousMatches(matches: Match[]): Result[] {
+	return matches.map(parsePreviousMatch).filter((result) => result !== null);
 }
 
 function parseUpcomingMatch(match: Match): Upcoming {
 	return parseFixture(match);
 }
 
-export function parseUpcomingMatches(data: ThirdPartyResponse<Match>): Upcoming[] {
-	const { response } = data;
-	return response.map(parseUpcomingMatch);
+export function parseUpcomingMatches(matches: Match[]): Upcoming[] {
+	return matches.map(parseUpcomingMatch);
 }

@@ -1,7 +1,6 @@
 import throwError from "@helpers/throwError";
 import type Form from "@spurs-new-tab/api-types/form";
 import type Match from "@t/thirdParty/match";
-import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import dayjs from "dayjs";
 import teamIsHome from "./teamIsHome";
 
@@ -27,10 +26,8 @@ function parseFormFixture(match: Match): Form {
 	}
 }
 
-export function parseForm(data: ThirdPartyResponse<Match>): Form[] {
-	const { response } = data;
-
-	return response
+export function parseForm(matches: Match[]): Form[] {
+	return matches
 		.map((match) => ({
 			date: dayjs(match.fixture.date),
 			form: parseFormFixture(match),
