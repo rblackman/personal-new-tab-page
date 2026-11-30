@@ -2,8 +2,11 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"jsx": "preserve",
+		// Lets tests import sibling .ts files the way Node runs them.
+		"allowImportingTsExtensions": true,
 		"paths": {
-			"@api": ["./api/api.ts"],
+			"@api": ["./lib/api.ts"],
+			"@lib/*": ["./lib/*"],
 			"@app/*": ["./app/*"],
 			"@helpers/*": ["./helpers/*"],
 			"@sample/*": ["./sampleData/*"],

@@ -17,12 +17,13 @@ other agents read it directly.
 
 ```bash
 corepack enable && pnpm install   # setup (Node 26; `npm i -g corepack` first, Node 25+ dropped it)
-pnpm ci:verify                    # what CI's Verify job runs: biome ci + tsc in every workspace
+pnpm ci:verify                    # what CI's Verify job runs: biome ci, tsc and tests everywhere
 pnpm build                        # build both apps (the API needs apps/api/.env.local)
 pnpm dev:api                      # Next.js dev server for the proxy
 pnpm dev:extension                # webpack dev server for the extension pages
 pnpm typecheck:api                # fast type check while iterating
 pnpm typecheck:extension
+pnpm test                         # unit tests (node --test, no extra tooling)
 pnpm -w exec biome check --write <paths>   # format and lint specific files
 ```
 
@@ -54,6 +55,13 @@ CI is the arbiter. Never weaken a check to get green: fix the types or the code.
 API-Football's free plan allows 100 requests a day. Anything that can call the upstream API
 (new endpoints, cache changes, polling in the extension) must say how many upstream calls a day it
 adds. Local development and CI use `USE_SAMPLE_DATA=true`.
+
+- Every upstream call goes through `cachedLoad` in `apps/api/lib/cache.ts` (Vercel Runtime Cache,
+  shared across instances, with stale data served and a 15 minute backoff when upstream fails).
+- How long data stays fresh is decided in `apps/api/lib/schedule.ts` from the match schedule. Change
+  it with tests in `schedule.test.ts`.
+- Today's budget: about 10 calls on a day without a match and about 60 on a match day.
+  `/api/health` shows the quota upstream last reported.
 
 ### Environment
 
