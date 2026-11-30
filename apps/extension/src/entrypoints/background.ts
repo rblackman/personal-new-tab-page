@@ -67,8 +67,9 @@ async function ensureScheduled(): Promise<void> {
 	}
 }
 
+// A classic worker bundles everything into background.js, so Chrome has no imports to fetch
+// when it registers the worker. The module build failed to register in Edge with status 10.
 export default defineBackground({
-	type: "module",
 	main() {
 		browser.alarms.onAlarm.addListener(({ name }) => {
 			if (name === alarmName) {
