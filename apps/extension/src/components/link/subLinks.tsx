@@ -1,9 +1,9 @@
-import type { SubLinkItem } from "../../../types/linkListType";
+import type { SubLink } from "../../storage/settings";
 import SubMenuItem from "./subLink";
 import styles from "./subLinks.module.css";
 
 export interface SubLinksProps {
-	subLinks?: SubLinkItem[];
+	subLinks?: SubLink[] | undefined;
 }
 
 export default function SubLinks({ subLinks }: SubLinksProps) {
@@ -19,7 +19,3 @@ export default function SubLinks({ subLinks }: SubLinksProps) {
 		</ul>
 	);
 }
-
-SubLinks.defaultProps = {
-	subLinks: undefined,
-};

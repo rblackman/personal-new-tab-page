@@ -1,25 +1,31 @@
-import type Status from "./status";
+import { z } from "zod";
+import { statusSchema } from "./status";
 
-export type Team = {
-	id: number;
-	name: string;
-	shortName: string;
-	abbreviation: string;
-	logo: string;
-};
+export const teamSchema = z.object({
+	id: z.number(),
+	name: z.string(),
+	shortName: z.string(),
+	abbreviation: z.string(),
+	logo: z.string(),
+});
+export type Team = z.infer<typeof teamSchema>;
 
-export type Competition = {
-	name: string;
-	logo: string;
-};
+export const competitionSchema = z.object({
+	name: z.string(),
+	logo: z.string(),
+});
+export type Competition = z.infer<typeof competitionSchema>;
 
-type Fixture = {
-	date: string;
-	home: Team;
-	away: Team;
-	venue: string;
-	competition: Competition;
-	status: Status;
-};
+export const fixtureSchema = z.object({
+	/** Kickoff (ISO 8601). */
+	date: z.string(),
+	home: teamSchema,
+	away: teamSchema,
+	venue: z.string(),
+	competition: competitionSchema,
+	status: statusSchema,
+});
 
-export default Fixture;
+type Fixture = z.infer<typeof fixtureSchema>;
+
+export type { Fixture as default };

@@ -8,10 +8,7 @@ interface Props {
 }
 
 export default function Team({ name, logo, team }: Props) {
-	const classes = clsx({
-		[styles.home]: team === "home",
-		[styles.away]: team === "away",
-	});
+	const classes = clsx(team === "home" && styles.home, team === "away" && styles.away);
 
 	return (
 		<div className={classes}>

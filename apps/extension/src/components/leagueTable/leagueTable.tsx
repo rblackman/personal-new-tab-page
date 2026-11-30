@@ -12,10 +12,7 @@ interface Props {
 }
 
 export default function LeagueTable({ standings, small, form, noHeader, noHighlight }: Props) {
-	const theadClass = clsx({
-		[styles.thead]: true,
-		[styles.sr]: !!noHeader,
-	});
+	const theadClass = clsx(styles.thead, !!noHeader && styles.sr);
 
 	return (
 		<table className={styles.table}>
@@ -50,10 +47,3 @@ export default function LeagueTable({ standings, small, form, noHeader, noHighli
 		</table>
 	);
 }
-
-LeagueTable.defaultProps = {
-	small: undefined,
-	form: undefined,
-	noHeader: undefined,
-	noHighlight: undefined,
-};

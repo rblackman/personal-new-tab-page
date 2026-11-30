@@ -12,16 +12,16 @@ export interface BgProps {
 }
 
 export default function Bg({ bg, children }: BgProps) {
-	const classes = clsx({
-		[styles.bg]: true,
-		[styles.clock]: bg === "clock",
-		[styles.dots]: bg === "dots",
-		[styles.og]: bg === "og",
-		[styles.prism]: bg === "prism",
-		[styles.scales]: bg === "scales",
-		[styles.cheese]: bg === "cheese",
-		[styles.noBg]: bg === "none",
-	});
+	const classes = clsx(
+		styles.bg,
+		bg === "clock" && styles.clock,
+		bg === "dots" && styles.dots,
+		bg === "og" && styles.og,
+		bg === "prism" && styles.prism,
+		bg === "scales" && styles.scales,
+		bg === "cheese" && styles.cheese,
+		bg === "none" && styles.noBg,
+	);
 
 	return <div className={classes}>{children}</div>;
 }

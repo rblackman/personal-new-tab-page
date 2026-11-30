@@ -1,3 +1,9 @@
-type StandingModifier = "Champion's League" | "Europa League" | "Europa Conference League" | "Relegation" | null;
+import { z } from "zod";
 
-export default StandingModifier;
+export const standingModifierSchema = z
+	.enum(["Champion's League", "Europa League", "Europa Conference League", "Relegation"])
+	.nullable();
+
+type StandingModifier = z.infer<typeof standingModifierSchema>;
+
+export type { StandingModifier as default };

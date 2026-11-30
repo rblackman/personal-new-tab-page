@@ -1,0 +1,11 @@
+.status {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.status p {
+	margin: 0;
+	flex: 1 1 16rem;
+}

@@ -1,5 +1,3 @@
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/button-has-type */
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import styles from "./button.module.css";
@@ -9,23 +7,23 @@ interface ButtonProps {
 	outline?: boolean;
 	variant?: "default" | "red" | "blue" | "green" | "teal";
 	buttonType: "button" | "submit" | "reset";
-	callback: () => void;
+	callback?: () => void;
+	disabled?: boolean;
 }
-export default function Button(props: ButtonProps): ReactNode {
-	const { children, variant, outline } = props;
-	const variantClass = styles[variant ?? "default"];
-	const classes = clsx({ [styles.button]: true, [styles.outline]: outline ?? false, [variantClass]: true });
 
-	// is <button>
-	const { buttonType, callback, ...buttonProps } = props;
+export default function Button({
+	children,
+	outline = false,
+	variant = "default",
+	buttonType,
+	callback,
+	disabled = false,
+}: ButtonProps) {
+	const classes = clsx(styles.button, styles[variant], outline && styles.outline);
+
 	return (
-		<button type={buttonType} {...buttonProps} className={classes} onClick={callback}>
+		<button type={buttonType} className={classes} onClick={callback} disabled={disabled}>
 			{children}
 		</button>
 	);
 }
-
-Button.defaultProps = {
-	outline: false,
-	variant: "default",
-};

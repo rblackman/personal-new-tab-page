@@ -1,47 +1,56 @@
-import { useRecoilValue } from "recoil";
+import { useAtomValue } from "jotai";
+import { Suspense } from "react";
 import Card from "../../components/card/card";
-import ErrorBoundary from "../../components/errorBoundry";
+import CardBoundary from "../../components/cardBoundary/cardBoundary";
 import GridItem from "../../components/grid/gridItem";
 import LeagueTable from "../../components/leagueTable/leagueTable";
-import { ApiDataState, HasErrorSelector, LastNFixtureSelectorFamily, NextNFixtureSelector } from "../../state";
+import SkeletonCard from "../../components/skeleton/skeletonCard";
+import { lastResultAtom, matchDataAtom, nextFixturesAtom } from "../../state/atoms";
 import Fixture from "./fixture";
+import MatchDataStatus from "./matchDataStatus";
 import styles from "./spurs.module.css";
 
-export default function Spurs() {
-	const data = useRecoilValue(ApiDataState);
-	const hasError = useRecoilValue(HasErrorSelector);
-	const lastFixture = useRecoilValue(LastNFixtureSelectorFamily(1));
-	const next2Fixtures = useRecoilValue(NextNFixtureSelector(2));
-
-	if (hasError || !data) {
-		return null;
+function TableCard() {
+	const data = useAtomValue(matchDataAtom);
+	if (!data) {
+		// Nothing fetched yet; the status card says why if it failed.
+		return <SkeletonCard label="league table" lines={6} />;
 	}
+	return (
+		<Card>
+			<LeagueTable standings={data.table.abbreviatedTable} />
+		</Card>
+	);
+}
 
-	const {
-		table: { abbreviatedTable },
-	} = data;
+function LastResult() {
+	const result = useAtomValue(lastResultAtom);
+	return result ? <Fixture fixture={result} /> : null;
+}
 
+function NextFixtures() {
+	const fixtures = useAtomValue(nextFixturesAtom);
+	return fixtures.map((fixture) => <Fixture key={`${fixture.date}-${fixture.home.id}`} fixture={fixture} />);
+}
+
+export default function Spurs() {
 	return (
 		<GridItem location="bottom">
 			<div className={styles.infoGrid}>
-				<Card>
-					<LeagueTable standings={abbreviatedTable} />
-				</Card>
-				{lastFixture && lastFixture.length > 0 && (
-					<ErrorBoundary>
-						<Fixture fixture={lastFixture[0]} />
-					</ErrorBoundary>
-				)}
-				{next2Fixtures && next2Fixtures.length > 0 && (
-					<ErrorBoundary>
-						<Fixture fixture={next2Fixtures[0]} />
-					</ErrorBoundary>
-				)}
-				{next2Fixtures && next2Fixtures.length > 1 && (
-					<ErrorBoundary>
-						<Fixture fixture={next2Fixtures[1]} />
-					</ErrorBoundary>
-				)}
+				<div className={styles.status}>
+					<Suspense fallback={null}>
+						<MatchDataStatus />
+					</Suspense>
+				</div>
+				<CardBoundary label="league table" lines={6}>
+					<TableCard />
+				</CardBoundary>
+				<CardBoundary label="last result">
+					<LastResult />
+				</CardBoundary>
+				<CardBoundary label="next fixtures">
+					<NextFixtures />
+				</CardBoundary>
 			</div>
 		</GridItem>
 	);

@@ -1,46 +1,48 @@
-import type ApiError from "@spurs-new-tab/api-types/apiError";
 import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
+import { apiResponseSchema } from "@spurs-new-tab/api-types/apiResponse";
+import { z } from "zod";
 
 const url = "https://tottenham-api.vercel.app/api/fixtures";
 const apiKey =
 	"Lantern-Kiln-Headroom-Trading-Dork-Bonfire-Flying-Gout-Activity4-Diabolic-Wanting-Playing-Trombone-Undaunted-Truffle-Uncut-Gloss-Yin-Bazooka-Pushchair";
 
-function isErrorResponse(data: ApiResponse | ApiError): data is ApiError {
-	return (data as ApiError).code !== undefined;
-}
+export type FetchResult = { ok: true; data: ApiResponse } | { ok: false; message: string };
 
-async function fetchData(): Promise<ApiResponse | ApiError> {
-	const options: RequestInit = {
-		headers: {
-			"X-ApiKey": apiKey,
-			Accept: "application/json",
-		},
-		method: "GET",
-		cache: "no-cache",
-	};
-
-	let response: Response | null = null;
+/** Fetches match data and checks its shape, so a bad response never reaches storage. */
+export async function fetchMatchData(): Promise<FetchResult> {
+	let response: Response;
 	try {
-		response = await fetch(url, options);
+		response = await fetch(url, {
+			headers: {
+				"X-ApiKey": apiKey,
+				Accept: "application/json",
+			},
+			method: "GET",
+			cache: "no-cache",
+			signal: AbortSignal.timeout(15_000),
+		});
 	} catch (error) {
-		console.error(error);
-		return { code: 500, message: "Failed to fetch upstream data" };
+		console.error("Couldn't reach the API", error);
+		return { ok: false, message: "Couldn't reach the match data service." };
 	}
 
 	if (!response.ok) {
-		console.error("Fetch returned an error response", { response });
-		return { code: response.status, message: response.statusText };
+		console.error("The API returned an error", response.status, response.statusText);
+		return { ok: false, message: `The match data service returned ${response.status}.` };
 	}
 
-	let data: ApiResponse | null = null;
+	let json: unknown;
 	try {
-		data = (await response.json()) as ApiResponse;
+		json = await response.json();
 	} catch (error) {
-		console.error("error parsing data", error);
-		return { code: 500, message: "Failed to parse upstream data" };
+		console.error("The API returned invalid JSON", error);
+		return { ok: false, message: "The match data service returned invalid data." };
 	}
-	return data;
-}
 
-const api = { fetchData, isErrorResponse };
-export default api;
+	const parsed = apiResponseSchema.safeParse(json);
+	if (!parsed.success) {
+		console.error("The API response doesn't match the schema", z.prettifyError(parsed.error));
+		return { ok: false, message: "The match data service returned data in an unexpected shape." };
+	}
+	return { ok: true, data: parsed.data };
+}

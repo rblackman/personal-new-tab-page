@@ -1,5 +1,4 @@
-/* eslint-disable react/jsx-props-no-spreading */
-import type LinkListType from "../../../types/linkListType";
+import type { LinkList as LinkListType } from "../../storage/settings";
 import Card from "../card/card";
 import GridItem from "../grid/gridItem";
 import Link from "../link/link";

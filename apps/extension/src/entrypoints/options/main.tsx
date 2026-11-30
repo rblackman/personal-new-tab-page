@@ -1,14 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./app";
+import "../../global.css";
+import App from "../../pages/options/app";
 
 const element = document.getElementById("app");
 if (!element) {
-	throw new Error("Missing #app element in the page template");
+	throw new Error("Missing #app element in the page");
 }
-const root = createRoot(element);
 
-root.render(
+createRoot(element).render(
 	<StrictMode>
 		<App />
 	</StrictMode>,

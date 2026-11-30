@@ -1,13 +1,9 @@
 {
-	"extends": "../../tsconfig.base.json",
+	// WXT's generated config sets the module options, path aliases and the files to check.
+	// Run `pnpm --filter extension typecheck` (or install) to generate .wxt/ first.
+	"extends": ["../../tsconfig.base.json", "./.wxt/tsconfig.json"],
 	"compilerOptions": {
-		"noFallthroughCasesInSwitch": true,
-		"plugins": [
-			{
-				"name": "typescript-plugin-css-modules"
-			}
-		],
-		"types": ["node", "chrome"]
-	},
-	"include": ["src", "types", "typings.d.ts"]
+		"jsx": "react-jsx",
+		"types": []
+	}
 }

@@ -6,12 +6,12 @@ interface Props {
 }
 
 function FormItem({ form }: { form: string }) {
-	const classes = clsx({
-		[styles.win]: form === "W",
-		[styles.draw]: form === "D",
-		[styles.loss]: form === "L",
-		[styles.form]: true,
-	});
+	const classes = clsx(
+		form === "W" && styles.win,
+		form === "D" && styles.draw,
+		form === "L" && styles.loss,
+		styles.form,
+	);
 
 	return <span className={classes}>{form}</span>;
 }
