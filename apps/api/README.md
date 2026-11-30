@@ -16,3 +16,17 @@ pnpm dev                      # or `pnpm dev:api` from the repo root
 Every variable the app reads is listed in [`.env.example`](./.env.example). Set
 `USE_SAMPLE_DATA=false` and add a real key only when you need live data, since each cache miss
 spends requests from the daily quota.
+
+## Caching and the request quota
+
+Each refresh costs two upstream requests: every fixture of the season in one call, plus the league
+table. Results are kept in Vercel's Runtime Cache, shared by every function instance, for as long as
+the match schedule says nothing will change:
+
+- During a match, fixtures refresh every 5 minutes and the table every 30.
+- For a few hours after full time, both refresh every 30 minutes.
+- Otherwise both wait until the next kick-off, up to `REVALIDATE` seconds (6 hours by default).
+
+If API-Football fails or the quota runs out, the last good data is served and upstream is retried
+after 15 minutes. The response's `refreshAfter` tells the extension when to poll next (between 5
+and 60 minutes). `GET /api/health` returns the daily quota from the last upstream response.
