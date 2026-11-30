@@ -1,5 +1,8 @@
 # Personal New Tab Page
 
+The new tab extension for Chrome and Edge. Build it with `pnpm build:extension` from the repo root and
+load `dist/` as an unpacked extension. See the [root README](../../README.md) for setup.
+
 ## Options Format
 
 There are two columns available to contain custom links. Use the following JSON format to specify the links:

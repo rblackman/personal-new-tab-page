@@ -1,0 +1,122 @@
+# AGENTS.md
+
+How humans and AI coding agents work in this repository. This file is authoritative for
+conventions, guardrails and how to verify a change. Claude Code reads it through `CLAUDE.md`;
+other agents read it directly.
+
+---
+
+## Orientation
+
+- **What it is:** a personal Chrome/Edge new tab page (`apps/extension`) that shows Tottenham
+  fixtures, results and the league table from a small Next.js proxy (`apps/api`) in front of
+  API-Football. Response types shared by both live in `packages/api-types`. pnpm monorepo, Node 26.
+- **Read next, as needed:** [`README.md`](./README.md) for setup, commands and deployment.
+
+## Commands
+
+```bash
+corepack enable && pnpm install   # setup (Node 26; `npm i -g corepack` first, Node 25+ dropped it)
+pnpm ci:verify                    # what CI's Verify job runs: biome ci + tsc in every workspace
+pnpm build                        # build both apps (the API needs apps/api/.env.local)
+pnpm dev:api                      # Next.js dev server for the proxy
+pnpm dev:extension                # webpack dev server for the extension pages
+pnpm typecheck:api                # fast type check while iterating
+pnpm typecheck:extension
+pnpm -w exec biome check --write <paths>   # format and lint specific files
+```
+
+Copy `apps/api/.env.example` to `apps/api/.env.local` before `pnpm build` or `pnpm dev:api`. It
+defaults to the bundled sample data, so local work never spends the API's daily request quota.
+
+## Definition of done
+
+1. `pnpm ci:verify` passes.
+2. `pnpm build` passes if you touched a route, env handling, `next.config.mjs`, the webpack config or
+   the extension manifest.
+3. Docs match the code: update `README.md` or this file in the same change when you add a command,
+   env var or convention.
+4. The commit message passes commitlint (see [Commits](#commits)).
+
+CI is the arbiter. Never weaken a check to get green: fix the types or the code.
+
+---
+
+## Core rules
+
+### One shape for the API response
+
+- The proxy's response types come only from `@spurs-new-tab/api-types`. Never copy them into an app.
+- A change to the response shape changes the package, and both apps must still typecheck.
+
+### Protect the request quota
+
+API-Football's free plan allows 100 requests a day. Anything that can call the upstream API
+(new endpoints, cache changes, polling in the extension) must say how many upstream calls a day it
+adds. Local development and CI use `USE_SAMPLE_DATA=true`.
+
+### Environment
+
+- Server-only modules import `"server-only"`. Env values are read on the server, never shipped to the
+  extension.
+- New variables go in `apps/api/.env.example` with a safe placeholder, never a real value.
+
+---
+
+## Code conventions
+
+### TypeScript
+
+- Strict mode with `exactOptionalPropertyTypes: true`. Do not loosen `tsconfig`.
+  - An optional prop that may receive `undefined` explicitly is typed `prop?: T | undefined`.
+  - Otherwise omit the key, e.g. with a conditional spread: `...(url ? { url } : {})`.
+- No `any` and no non-null assertions (`!`). Prefer narrowing over `as` casts.
+
+### Braces, always
+
+Every `if`, `else if`, `else`, `for` and `while` body uses braces, even for one statement.
+
+### Zod v4
+
+Where Zod is used, write the current Zod 4 API: top-level formats (`z.url()`), `{ error: "..." }`
+for messages, `z.strictObject()` and `z.looseObject()`, and two-argument `z.record()`.
+
+### Formatting
+
+Biome formats and lints everything (tabs, width 120). Do not add Prettier or ESLint config.
+`.editorconfig` covers file types Biome does not.
+
+### GitHub Actions
+
+- Use `actions/checkout@v5` and `actions/setup-node@v6`, Node `26`, pnpm through Corepack, and
+  `pnpm install --frozen-lockfile`. Reuse the `.github/actions/setup` composite action.
+- Keep Verify before Build, and keep CI free of secrets so fork and Dependabot PRs run in full.
+- Give every workflow `permissions: contents: read` by default, and pass untrusted values (PR
+  titles, inputs) to scripts through `env:`, never `${{ }}` inside `run:`.
+
+---
+
+## Commits
+
+Conventional Commits, enforced by commitlint (`commitlint.config.mjs`):
+
+- Types: `build`, `add`, `feature`, `bug`, `chore`, `docs`, `refactor`, `revert`, `test`, `style`,
+  `perf`, `package`.
+- Lower-case subject, no trailing period, header and body lines at most 100 characters.
+- Add a body that explains what changed and why.
+
+The pre-commit hook runs Biome and `tsc` on staged files. Do not skip hooks with `--no-verify`.
+
+---
+
+## Guardrails
+
+Do not, unless the person you are working for explicitly asks in this task:
+
+- Commit `.env` files or write a secret or API key anywhere (code, docs, logs, PR text). Names only.
+- Edit `pnpm-lock.yaml` by hand, or add, remove or upgrade dependencies as a side effect.
+- Trigger a production deployment or publish the extension to a store.
+- Disable lint rules, loosen `tsconfig`, skip CI steps or mark tests as skipped.
+- Merge pull requests or enable auto-merge.
+
+When unsure, choose the most explicit and safest option, and say what you assumed.
