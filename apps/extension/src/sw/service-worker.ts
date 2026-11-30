@@ -1,66 +1,73 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* global chrome */
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import type TabMessage from "../../types/tabMessage";
 import Api from "../api/api";
 import { saveSpursData } from "../helpers/storage";
 
 const alarmName = "updateAlarm";
+/** Never poll more often than this, even during a match. */
+const minimumMinutes = 5;
+/** Never wait longer than this between polls. */
+const maximumMinutes = 60;
+/** Wait this long after a failed poll. */
+const errorRetryMinutes = 15;
 
 function messageTabs(message: TabMessage): void {
 	chrome.tabs.query({ title: "| New Tab |" }, (tabs) => {
-		if (tabs) {
-			for (let i = 0; i < tabs.length; i++) {
-				const tab = tabs[i];
-				if (tab) {
-					const { id } = tab;
-					if (id) {
-						chrome.tabs.sendMessage(id, message);
-					}
-				}
+		for (const { id } of tabs) {
+			if (id !== undefined) {
+				chrome.tabs.sendMessage(id, message);
 			}
-			tabs.forEach((tab) => {
-				if (tab) {
-					const { id } = tab;
-					if (id) {
-						chrome.tabs.sendMessage(id, message);
-						return;
-					}
-				}
-				console.warn("Failed to message tab", { tab });
-			});
 		}
 	});
 }
 
+/** Minutes until the API expects newer data: a few during a match, up to an hour otherwise. */
+function minutesUntilRefresh(data: ApiResponse): number {
+	const refreshAfter = Date.parse(data.refreshAfter);
+	if (Number.isNaN(refreshAfter)) {
+		// An older API that doesn't say.
+		return maximumMinutes;
+	}
+
+	// One extra minute so the server's cache has expired when we ask.
+	const minutes = (refreshAfter - Date.now()) / 60_000 + 1;
+	return Math.min(maximumMinutes, Math.max(minimumMinutes, minutes));
+}
+
+async function schedule(delayInMinutes: number): Promise<void> {
+	await chrome.alarms.create(alarmName, { delayInMinutes });
+}
+
 async function updateData(): Promise<void> {
+	// Keeps polling alive if the service worker stops before this finishes.
+	await schedule(maximumMinutes);
+
 	const data = await Api.fetchData();
-	console.log("fetched data", { data });
 	if (Api.isErrorResponse(data)) {
-		console.error(data);
+		console.error("Couldn't update match data", data);
 		messageTabs({ message: "Error" });
+		await schedule(errorRetryMinutes);
 		return;
 	}
 
-	saveSpursData(data);
-
+	await saveSpursData(data);
 	messageTabs({ message: "Success" });
-}
-
-async function startAlarm() {
-	await chrome.alarms.create(alarmName, { delayInMinutes: 5 });
+	await schedule(minutesUntilRefresh(data));
 }
 
 chrome.alarms.onAlarm.addListener(({ name }) => {
 	if (name === alarmName) {
-		console.log("alarm fired");
 		updateData();
 	} else {
 		console.error("Unknown alarm name", { name });
 	}
-	startAlarm();
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-	startAlarm();
+	updateData();
+});
+
+chrome.runtime.onStartup.addListener(() => {
 	updateData();
 });
