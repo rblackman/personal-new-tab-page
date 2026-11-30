@@ -1,0 +1,125 @@
+name: CI
+
+# Runs on every PR and every push to main, docs-only changes included, so
+# required checks never sit pending on a docs-only PR.
+# If a ruleset on main requires these checks, keep the job names in step with it.
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Superseded PR runs are cancelled; runs on main always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify (biome, tsc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Same checks as `pnpm run ci:verify`, split into steps so a failure names
+    # its stage. Needs no env vars or secrets, so it also runs on fork and
+    # Dependabot PRs.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node + pnpm
+        uses: ./.github/actions/setup
+
+      - name: Biome (lint + format)
+        run: pnpm -w exec biome ci .
+
+      - name: Type check shared packages
+        run: pnpm --filter "./packages/**" typecheck
+
+      - name: Type check API
+        run: pnpm run typecheck:api
+
+      - name: Type check extension
+        run: pnpm run typecheck:extension
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+
+    # The API builds against its sample data, so this needs no secrets and
+    # runs on fork and Dependabot PRs too. Production env lives in Vercel.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node + pnpm
+        uses: ./.github/actions/setup
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: apps/api/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/**/*.ts', 'apps/api/**/*.tsx', 'apps/api/**/*.css', 'apps/api/next.config.mjs', 'packages/**/*.ts') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Write API .env (sample data)
+        run: cp apps/api/.env.example apps/api/.env.local
+
+      - name: Build all workspaces
+        run: pnpm run build
+
+      - name: Package extension
+        working-directory: apps/extension/dist
+        run: zip -qr "$GITHUB_WORKSPACE/extension.zip" .
+
+      - name: Upload extension package
+        uses: actions/upload-artifact@v5
+        with:
+          name: extension-${{ github.sha }}
+          path: extension.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ github.event_name == 'pull_request' }}
+
+    # Blocks PRs that add a dependency with a known high or critical
+    # vulnerability. Results show in the job summary.
+    steps:
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  workflow-lint:
+    name: Lint workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    # Catches workflow syntax errors, bad expressions and shell bugs in run
+    # steps before they break CI. Pinned by tag and digest; Dependabot's
+    # github-actions updates don't cover docker:// images, so bump by hand.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color
