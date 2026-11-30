@@ -1,0 +1,51 @@
+{
+	"files.associations": {
+		".env": "env",
+		"*.env.development": "env",
+		"*.env.production": "env"
+	},
+	"[javascript]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+	"[json]": {
+		"editor.defaultFormatter": "vscode.json-language-features"
+	},
+	"cSpell.words": [
+		"autodocs",
+		"Brentford",
+		"Brom",
+		"clsx",
+		"commitlint",
+		"Crewe",
+		"Everton",
+		"Fulham",
+		"Gillingham",
+		"nextjs",
+		"Parens",
+		"Rulesets",
+		"SUSP",
+		"Tottenham",
+		"unoptimized",
+		"Viewports"
+	],
+	"editor.codeActionsOnSave": {
+		"source.fixAll": "explicit",
+		"source.organizeImports": "explicit"
+	},
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"editor.formatOnSave": true,
+	"files.exclude": {
+		"**/.DS_Store": true,
+		"**/.git": true,
+		"**/.hg": true,
+		"**/.next": true,
+		"**/.svn": true,
+		"**/CVS": true,
+		"**/Thumbs.db": true,
+		"**/coverage": true,
+		"**/next-env.d.ts": true,
+		"**/node_modules": true,
+		"**/package-lock.json": true,
+		"**/tsconfig.tsbuildinfo": true
+	}
+}
