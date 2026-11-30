@@ -56,9 +56,9 @@ API-Football's free plan allows 100 requests a day. Anything that can call the u
 (new endpoints, cache changes, polling in the extension) must say how many upstream calls a day it
 adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 
-- Every upstream call goes through `cachedLoad` in `apps/api/api/cache.ts` (Vercel Runtime Cache,
+- Every upstream call goes through `cachedLoad` in `apps/api/lib/cache.ts` (Vercel Runtime Cache,
   shared across instances, with stale data served and a 15 minute backoff when upstream fails).
-- How long data stays fresh is decided in `apps/api/api/schedule.ts` from the match schedule. Change
+- How long data stays fresh is decided in `apps/api/lib/schedule.ts` from the match schedule. Change
   it with tests in `schedule.test.ts`.
 - Today's budget: about 10 calls on a day without a match and about 60 on a match day.
   `/api/health` shows the quota upstream last reported.

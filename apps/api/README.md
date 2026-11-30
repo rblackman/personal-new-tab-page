@@ -17,6 +17,11 @@ Every variable the app reads is listed in [`.env.example`](./.env.example). Set
 `USE_SAMPLE_DATA=false` and add a real key only when you need live data, since each cache miss
 spends requests from the daily quota.
 
+## Layout
+
+Server code lives in `lib/`, not `api/`: Vercel turns every file in a root `api/` folder into its
+own serverless function, and the Hobby plan allows 12 per deployment.
+
 ## Caching and the request quota
 
 Each refresh costs two upstream requests: every fixture of the season in one call, plus the league

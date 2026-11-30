@@ -10,7 +10,7 @@ export async function GET(request: Request) {
 	}
 
 	try {
-		// Upstream caching lives in api/cache.ts, so every request here is cheap.
+		// Upstream caching lives in lib/cache.ts, so every request here is cheap.
 		return Response.json(await api.getData());
 	} catch (exception) {
 		console.error("Couldn't build the fixtures response", { exception });

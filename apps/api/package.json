@@ -8,7 +8,7 @@
 		"dev": "next dev",
 		"start": "next start",
 		"typecheck": "tsc --noEmit",
-		"test": "node --test \"api/**/*.test.ts\""
+		"test": "node --test \"lib/**/*.test.ts\""
 	},
 	"dependencies": {
 		"@spurs-new-tab/api-types": "workspace:*",

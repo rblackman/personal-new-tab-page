@@ -1,4 +1,4 @@
-import { readQuota } from "../../../api/quota";
+import { readQuota } from "@lib/quota";
 import "server-only";
 
 // Never prerendered: the quota changes with every upstream request.
