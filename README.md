@@ -1,54 +1,49 @@
-# Personal New Tab Page
+# Spurs new tab
 
-## Options Format
+A personal Chrome/Edge new tab page with Tottenham fixtures, results and the league table, and the
+small API that feeds it.
 
-There are two columns available to contain custom links. Use the following JSON format to specify the links:
+| Path | What it is |
+| --- | --- |
+| [`apps/extension`](./apps/extension) | The browser extension (React, webpack) |
+| [`apps/api`](./apps/api) | Next.js proxy and cache in front of API-Football, deployed on Vercel |
+| [`packages/api-types`](./packages/api-types) | Response types shared by both apps |
 
-```json
-[
-  {
-    "links": [
-      {
-        "href": "https://facebook.com/",
-        "icon": "fb",
-        "text": "Facebook"
-      },
-      {
-        "href": "https://www.reddit.com/",
-        "icon": "reddit",
-        "subLinks": [
-          {
-            "href": "https://www.reddit.com/r/coys/",
-            "text": "COYS"
-          },
-          {
-            "href": "https://www.reddit.com/r/PremierLeague",
-            "text": "PL"
-          },
-          {
-            "href": "https://www.reddit.com/r/soccer/",
-            "text": "soccer"
-          }
-        ],
-        "text": "Reddit"
-      }
-    ],
-    "title": "Left"
-  },
-  {
-    "links": [
-      {
-        "href": "https://www.tottenhamhotspur.com/",
-        "icon": "spurs",
-        "text": "Spurs"
-      },
-      {
-        "href": "http://www.spurscommunity.co.uk/index.php?forums/transfer-rumours.46/",
-        "icon": "sc",
-        "text": "Spurs Community"
-      }
-    ],
-    "title": "Right"
-  }
-]
+## Setup
+
+Node 26 and pnpm through Corepack. Node 25 and later no longer bundle Corepack, so install it first.
+
+```bash
+npm install --global corepack
+corepack enable
+pnpm install
+cp apps/api/.env.example apps/api/.env.local   # sample data, no API key needed
 ```
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev:api` | Run the API locally |
+| `pnpm dev:extension` | Run the extension pages in a dev server |
+| `pnpm build` | Build both apps; the extension lands in `apps/extension/dist` |
+| `pnpm ci:verify` | Biome plus type checks, as CI runs them |
+| `pnpm lint:fix` | Format and apply safe lint fixes |
+
+To try the extension, build it and load `apps/extension/dist` as an unpacked extension from
+`chrome://extensions` or `edge://extensions` with developer mode on.
+
+## Deployment
+
+The API deploys to Vercel from this repository. The project settings it needs:
+
+- Root directory `apps/api`
+- Node.js version 26.x
+- `ENABLE_EXPERIMENTAL_COREPACK=1`, so Vercel installs the pnpm version pinned in `package.json`
+- The variables listed in `apps/api/.env.example`, with real values and `USE_SAMPLE_DATA` unset
+
+CI builds the extension on every push and keeps the zip as a workflow artifact.
+
+## Contributing
+
+See [`AGENTS.md`](./AGENTS.md) for conventions, commit rules and the definition of done.

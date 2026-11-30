@@ -1,17 +1,74 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-
 version: 2
 updates:
-  - package-ecosystem: 'npm' # See documentation for possible values
-    directory: '/' # Location of package manifests
+  # One entry at the root covers the whole pnpm workspace (apps/* and packages/*).
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
-      interval: 'weekly'
-    assignees:
-      - 'rblackman'
-    pull-request-branch-name:
-      # Separate sections of the branch name with a hyphen
-      # for example, `dependabot-npm_and_yarn-next_js-acorn-6.4.1`
-      separator: '-'
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Chicago"
+
+    open-pull-requests-limit: 10
+    versioning-strategy: "increase"
+
+    # Wait a few days after a release before proposing it, so a compromised or
+    # broken publish is usually caught and pulled first. Security updates skip this.
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+
+    # Squash merges use the PR title, so keep it in commitlint's format,
+    # e.g. "build(deps): bump the production-deps group ...".
+    commit-message:
+      prefix: "build"
+      prefix-development: "build"
+      include: "scope"
+
+    labels:
+      - "dependencies"
+      - "dependabot"
+
+    groups:
+      production-deps:
+        dependency-type: "production"
+      development-deps:
+        dependency-type: "development"
+
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+
+  # Keeps the actions used in .github/workflows and .github/actions current.
+  # docker:// images (actionlint) aren't covered and are bumped by hand.
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Chicago"
+
+    open-pull-requests-limit: 5
+
+    cooldown:
+      default-days: 3
+
+    commit-message:
+      prefix: "build"
+      include: "scope"
+
+    labels:
+      - "dependencies"
+      - "dependabot"
+
+    groups:
+      github-actions:
+        patterns:
+          - "*"

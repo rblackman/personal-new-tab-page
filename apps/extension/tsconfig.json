@@ -1,0 +1,13 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"noFallthroughCasesInSwitch": true,
+		"plugins": [
+			{
+				"name": "typescript-plugin-css-modules"
+			}
+		],
+		"types": ["node", "chrome"]
+	},
+	"include": ["src", "types", "typings.d.ts"]
+}

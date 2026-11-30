@@ -1,0 +1,80 @@
+name: Dependabot auto-merge
+
+# Turns on squash auto-merge for Dependabot patch and minor updates, so they
+# land once every required check passes. Major updates are left for a person
+# to review, as AGENTS.md asks. Update the repository check below if the repo is renamed. No approval step: the main ruleset requires
+# zero approvals, so auto-merge alone is enough.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  automerge:
+    name: Enable auto-merge (patch/minor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    # Check the PR author, not github.actor: github.actor is whoever triggered
+    # this run, so a person re-running it on a Dependabot PR would also match.
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'rblackman/personal-new-tab-page' }}
+
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        # Pinned to a commit because this step gets a token that can merge.
+        # Dependabot's github-actions updates keep the SHA and comment current.
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Decide once, from every dependency in the PR, not from update-type:
+      # update-type is the largest *known* bump, so a group with a minor update
+      # and an unknown one would still read as minor. fetch-metadata also reads
+      # only the PR's first commit, so a PR with extra commits pushed on top is
+      # left for review. Dependabot's own rebases keep a single commit.
+      - name: Check eligibility
+        id: eligible
+        if: ${{ !cancelled() }}
+        env:
+          COMMITS: ${{ github.event.pull_request.commits }}
+          UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          eligible=false
+          if [ "$COMMITS" = "1" ]; then
+            if printf '%s' "${UPDATES:-[]}" | jq -e 'length > 0 and all(.[]; .updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor")' > /dev/null 2>&1; then
+              eligible=true
+            fi
+          fi
+          echo "result=$eligible" >> "$GITHUB_OUTPUT"
+
+      - name: Enable auto-merge (squash)
+        if: ${{ steps.eligible.outputs.result == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR_URL"
+
+      # Also runs when an earlier step failed, so the run says why nothing
+      # merged. Turns off auto-merge if an earlier run had turned it on, so a
+      # PR that stopped qualifying (a new commit, a bigger bump) can't merge
+      # on the old decision. Note this also clears auto-merge a person turned
+      # on by hand for an ineligible Dependabot PR when Dependabot rebases it.
+      - name: Leave for review
+        if: ${{ !cancelled() && steps.eligible.outputs.result != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          COMMITS: ${{ github.event.pull_request.commits }}
+          DEPS: ${{ steps.metadata.outputs.dependency-names }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          # Fails harmlessly when auto-merge is already off.
+          gh pr merge --disable-auto "$PR_URL" 2> /dev/null || echo "Auto-merge was not on."
+          echo "::notice title=Needs review::Not auto-merged (${UPDATE_TYPE:-unknown update type}, ${COMMITS} commit(s)). Updates $DEPS"

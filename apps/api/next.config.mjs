@@ -1,0 +1,7 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+	// Shared workspace package that ships TypeScript source.
+	transpilePackages: ["@spurs-new-tab/api-types"],
+};
+
+export default nextConfig;

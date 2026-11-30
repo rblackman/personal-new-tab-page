@@ -1,0 +1,25 @@
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	padding: 5vh clamp(1rem, 5vw, 3rem) 1rem;
+	line-height: 1.5;
+	color: #002156;
+}
+
+body > * {
+	--layout-spacing: max(8vh, 3rem);
+	--max-width: 70ch;
+	width: min(100%, var(--max-width));
+	margin-left: auto;
+	margin-right: auto;
+}
+
+main {
+	margin-top: var(--layout-spacing);
+}

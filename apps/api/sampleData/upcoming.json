@@ -1,0 +1,355 @@
+{
+	"errors": [],
+	"get": "fixtures",
+	"paging": {
+		"current": 1,
+		"total": 1
+	},
+	"parameters": {
+		"next": "5",
+		"team": "47"
+	},
+	"response": [
+		{
+			"fixture": {
+				"date": "2023-11-06T20:00:00+00:00",
+				"id": 1035146,
+				"periods": {
+					"first": null,
+					"second": null
+				},
+				"referee": null,
+				"status": {
+					"elapsed": null,
+					"long": "Not Started",
+					"short": "NS"
+				},
+				"timestamp": 1699300800,
+				"timezone": "UTC",
+				"venue": {
+					"city": "London",
+					"id": 593,
+					"name": "Tottenham Hotspur Stadium"
+				}
+			},
+			"goals": {
+				"away": null,
+				"home": null
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 11",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": null,
+					"home": null
+				},
+				"halftime": {
+					"away": null,
+					"home": null
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 49,
+					"logo": "https://media-4.api-sports.io/football/teams/49.png",
+					"name": "Chelsea",
+					"winner": null
+				},
+				"home": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": null
+				}
+			}
+		},
+		{
+			"fixture": {
+				"date": "2023-11-11T12:30:00+00:00",
+				"id": 1035156,
+				"periods": {
+					"first": null,
+					"second": null
+				},
+				"referee": null,
+				"status": {
+					"elapsed": null,
+					"long": "Not Started",
+					"short": "NS"
+				},
+				"timestamp": 1699705800,
+				"timezone": "UTC",
+				"venue": {
+					"city": "Wolverhampton, West Midlands",
+					"id": 600,
+					"name": "Molineux Stadium"
+				}
+			},
+			"goals": {
+				"away": null,
+				"home": null
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 12",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": null,
+					"home": null
+				},
+				"halftime": {
+					"away": null,
+					"home": null
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": null
+				},
+				"home": {
+					"id": 39,
+					"logo": "https://media-4.api-sports.io/football/teams/39.png",
+					"name": "Wolves",
+					"winner": null
+				}
+			}
+		},
+		{
+			"fixture": {
+				"date": "2023-11-26T14:00:00+00:00",
+				"id": 1035303,
+				"periods": {
+					"first": null,
+					"second": null
+				},
+				"referee": null,
+				"status": {
+					"elapsed": null,
+					"long": "Not Started",
+					"short": "NS"
+				},
+				"timestamp": 1701007200,
+				"timezone": "UTC",
+				"venue": {
+					"city": "London",
+					"id": 593,
+					"name": "Tottenham Hotspur Stadium"
+				}
+			},
+			"goals": {
+				"away": null,
+				"home": null
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 13",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": null,
+					"home": null
+				},
+				"halftime": {
+					"away": null,
+					"home": null
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 66,
+					"logo": "https://media-4.api-sports.io/football/teams/66.png",
+					"name": "Aston Villa",
+					"winner": null
+				},
+				"home": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": null
+				}
+			}
+		},
+		{
+			"fixture": {
+				"date": "2023-12-03T16:30:00+00:00",
+				"id": 1035310,
+				"periods": {
+					"first": null,
+					"second": null
+				},
+				"referee": null,
+				"status": {
+					"elapsed": null,
+					"long": "Not Started",
+					"short": "NS"
+				},
+				"timestamp": 1701621000,
+				"timezone": "UTC",
+				"venue": {
+					"city": "Manchester",
+					"id": 555,
+					"name": "Etihad Stadium"
+				}
+			},
+			"goals": {
+				"away": null,
+				"home": null
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 14",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": null,
+					"home": null
+				},
+				"halftime": {
+					"away": null,
+					"home": null
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": null
+				},
+				"home": {
+					"id": 50,
+					"logo": "https://media-4.api-sports.io/football/teams/50.png",
+					"name": "Manchester City",
+					"winner": null
+				}
+			}
+		},
+		{
+			"fixture": {
+				"date": "2023-12-07T20:15:00+00:00",
+				"id": 1035320,
+				"periods": {
+					"first": null,
+					"second": null
+				},
+				"referee": null,
+				"status": {
+					"elapsed": null,
+					"long": "Not Started",
+					"short": "NS"
+				},
+				"timestamp": 1701980100,
+				"timezone": "UTC",
+				"venue": {
+					"city": "London",
+					"id": 593,
+					"name": "Tottenham Hotspur Stadium"
+				}
+			},
+			"goals": {
+				"away": null,
+				"home": null
+			},
+			"league": {
+				"country": "England",
+				"flag": "https://media-4.api-sports.io/flags/gb.svg",
+				"id": 39,
+				"logo": "https://media-4.api-sports.io/football/leagues/39.png",
+				"name": "Premier League",
+				"round": "Regular Season - 15",
+				"season": 2023
+			},
+			"score": {
+				"extratime": {
+					"away": null,
+					"home": null
+				},
+				"fulltime": {
+					"away": null,
+					"home": null
+				},
+				"halftime": {
+					"away": null,
+					"home": null
+				},
+				"penalty": {
+					"away": null,
+					"home": null
+				}
+			},
+			"teams": {
+				"away": {
+					"id": 48,
+					"logo": "https://media-4.api-sports.io/football/teams/48.png",
+					"name": "West Ham",
+					"winner": null
+				},
+				"home": {
+					"id": 47,
+					"logo": "https://media-4.api-sports.io/football/teams/47.png",
+					"name": "Tottenham",
+					"winner": null
+				}
+			}
+		}
+	],
+	"results": 5
+}

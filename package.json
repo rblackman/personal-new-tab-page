@@ -1,67 +1,43 @@
 {
+	"name": "spurs-new-tab",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
+	"engines": {
+		"node": "^26.0.0"
+	},
 	"author": {
 		"name": "Ryan Blackman",
 		"url": "https://github.com/rblackman"
 	},
-	"dependencies": {
-		"clsx": "^2.0.0",
-		"dayjs": "^1.11.10",
-		"react": "^18.2.0",
-		"react-dom": "^18.2.0",
-		"recoil": "^0.7.7"
+	"license": "apache-2.0",
+	"repository": {
+		"type": "github",
+		"url": "https://github.com/rblackman/personal-new-tab-page"
+	},
+	"scripts": {
+		"preinstall": "corepack enable",
+		"prepare": "husky",
+		"build": "pnpm -r build",
+		"build:api": "pnpm --filter api build",
+		"build:extension": "pnpm --filter extension build",
+		"dev:api": "pnpm --filter api dev",
+		"dev:extension": "pnpm --filter extension dev",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
+		"typecheck": "pnpm -r typecheck",
+		"typecheck:api": "pnpm --filter api typecheck",
+		"typecheck:extension": "pnpm --filter extension typecheck",
+		"ci:verify": "biome ci . && pnpm -r typecheck"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^18.0.0",
-		"@commitlint/config-conventional": "^18.0.0",
-		"@types/chrome": "^0.0.248",
-		"@types/node": "^20.8.7",
-		"@types/react": "^18.2.31",
-		"@types/react-dom": "^18.2.14",
-		"@typescript-eslint/eslint-plugin": "^6.9.1",
-		"@typescript-eslint/parser": "^6.9.1",
-		"babel-eslint": "^10.1.0",
-		"copy-webpack-plugin": "^11.0.0",
-		"cross-env": "^7.0.3",
-		"css-loader": "^6.8.1",
-		"eslint": "^8.52.0",
-		"eslint-config-prettier": "^9.0.0",
-		"eslint-config-react": "^1.1.7",
-		"eslint-plugin-import": "^2.28.1",
-		"eslint-plugin-jsx-a11y": "^6.7.1",
-		"eslint-plugin-prettier": "^5.0.1",
-		"eslint-plugin-react": "^7.33.2",
-		"eslint-plugin-react-hooks": "^4.6.0",
-		"eslint-webpack-plugin": "^4.0.1",
-		"html-webpack-plugin": "^5.5.3",
-		"husky": "^8.0.3",
-		"lint-staged": "^15.0.2",
-		"prettier": "^3.3.2",
-		"style-loader": "^3.3.3",
-		"ts-loader": "^9.5.0",
-		"typescript": "^5.2.2",
-		"typescript-plugin-css-modules": "^5.0.2",
-		"webpack": "^5.89.0",
-		"webpack-cli": "^5.1.4",
-		"webpack-dev-server": "^4.15.1"
-	},
-	"engines": {
-		"node": ">=20.10.0",
-		"npm": ">=10.2.3"
-	},
-	"license": "apache-2.0",
-	"version": "0.3.18",
-	"name": "spurs-new-tab-page",
-	"private": true,
-	"repository": "github:rblackman/personal-new-tab-page",
-	"scripts": {
-		"build": "webpack --config webpack.config.js",
-		"dev": "cross-env NODE_OPTIONS='--inspect' webpack serve --config webpack.config.js",
-		"lint": "npm run lint:type && npm run lint:prettier && npm run lint:eslint",
-		"lint:eslint": "eslint --fix --ext .js,.jsx,.ts,.tsx .",
-		"lint:prettier": "prettier --write .",
-		"lint:type": "tsc --noEmit",
-		"prepare": "husky install",
-		"version": "node bump-version.mjs && git add manifest.json",
-		"watch": "webpack -w --config webpack.config.js"
+		"@biomejs/biome": "2.6.9",
+		"@commitlint/cli": "^21.2.4",
+		"@commitlint/config-conventional": "^21.2.4",
+		"@types/node": "^26.6.11",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.6.2",
+		"typescript": "^6.0.3"
 	}
 }

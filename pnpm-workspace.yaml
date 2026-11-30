@@ -1,0 +1,24 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# One lockfile for the whole workspace, and local packages only link through
+# explicit "workspace:" ranges.
+sharedWorkspaceLockfile: true
+linkWorkspacePackages: false
+
+# Install scripts are off unless listed here. @parcel/watcher (via sass) ships
+# prebuilt binaries, so its native build fallback isn't needed.
+allowBuilds:
+  "@parcel/watcher": false
+
+# Recoil's types import "react" but it doesn't declare @types/react, so they
+# fell back to whichever @types/react pnpm hoisted (React 19, from the API).
+# Declaring it as a peer links the extension's own React 18 types instead.
+packageExtensions:
+  recoil:
+    peerDependencies:
+      "@types/react": "*"
+    peerDependenciesMeta:
+      "@types/react":
+        optional: true

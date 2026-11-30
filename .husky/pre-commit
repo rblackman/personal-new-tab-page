@@ -1,6 +1,1 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
-npm version patch --commit-hooks=false --no-git-tag-version
-git add package.json package-lock.json
-npx lint-staged
+pnpm exec lint-staged
