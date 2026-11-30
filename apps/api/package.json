@@ -10,6 +10,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@spurs-new-tab/api-types": "workspace:*",
 		"client-only": "^0.0.1",
 		"dayjs": "^1.11.23",
 		"next": "^14.2.35",

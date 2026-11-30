@@ -1,8 +1,8 @@
+import type Result from "@spurs-new-tab/api-types/result";
+import { isResult } from "@spurs-new-tab/api-types/result";
+import type Upcoming from "@spurs-new-tab/api-types/upcoming";
 import clsx from "clsx";
 import { useRecoilValue } from "recoil";
-import type Result from "../../../types/api/result";
-import { isResult } from "../../../types/api/result";
-import type Upcoming from "../../../types/api/upcoming";
 import Card from "../../components/card/card";
 import MatchDate from "../../components/fixture/matchInfo";
 import Matchup from "../../components/fixture/matchup";

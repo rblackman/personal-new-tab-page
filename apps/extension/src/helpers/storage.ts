@@ -1,7 +1,7 @@
 /* global chrome */
 
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import dayjs from "dayjs";
-import type ApiResponse from "../../types/api/apiResponse";
 import type LinkListType from "../../types/linkListType";
 
 export async function loadOptionsAsString(): Promise<string> {

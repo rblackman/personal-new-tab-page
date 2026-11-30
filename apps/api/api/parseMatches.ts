@@ -1,8 +1,8 @@
-import type Fixture from "@t/response/fixture";
-import type Result from "@t/response/result";
-import type Score from "@t/response/score";
-import type Status from "@t/response/status";
-import type Upcoming from "@t/response/upcoming";
+import type Fixture from "@spurs-new-tab/api-types/fixture";
+import type Result from "@spurs-new-tab/api-types/result";
+import type Score from "@spurs-new-tab/api-types/score";
+import type Status from "@spurs-new-tab/api-types/status";
+import type Upcoming from "@spurs-new-tab/api-types/upcoming";
 import type Match from "@t/thirdParty/match";
 import { StatusTypeMap } from "@t/thirdParty/status";
 import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";

@@ -1,7 +1,7 @@
+import type Result from "@spurs-new-tab/api-types/result";
+import { isResult } from "@spurs-new-tab/api-types/result";
+import type Upcoming from "@spurs-new-tab/api-types/upcoming";
 import { useMemo } from "react";
-import type Result from "../../../types/api/result";
-import { isResult } from "../../../types/api/result";
-import type Upcoming from "../../../types/api/upcoming";
 import highlightTeam from "../../consts/highlightTeam";
 import MatchScore from "./matchScore";
 import styles from "./matchup.module.css";

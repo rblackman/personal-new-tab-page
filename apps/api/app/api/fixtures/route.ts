@@ -1,7 +1,7 @@
 import api from "@api";
 import throwError from "@helpers/throwError";
 import validateApiKey from "@helpers/validateApiKey";
-import type ApiResponse from "@t/response/apiResponse";
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import NodeCache from "node-cache";
 import "server-only";
 

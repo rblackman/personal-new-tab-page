@@ -1,43 +1,6 @@
-export type StatusCode =
-	| "TBD"
-	| "NS"
-	| "1H"
-	| "HT"
-	| "2H"
-	| "ET"
-	| "BT"
-	| "P"
-	| "SUSP"
-	| "INT"
-	| "FT"
-	| "AET"
-	| "PEN"
-	| "PST"
-	| "CANC"
-	| "ABD"
-	| "AWD"
-	| "WO"
-	| "LIVE";
-export type StatusText =
-	| "Time To Be Defined"
-	| "Not Started"
-	| "First Half, Kick Off"
-	| "Halftime"
-	| "Second Half, 2nd Half Started"
-	| "Extra Time"
-	| "Break Time"
-	| "Penalty In Progress"
-	| "Match Suspended"
-	| "Match Interrupted"
-	| "Match Finished"
-	| "Match Postponed"
-	| "Match Cancelled"
-	| "Match Abandoned"
-	| "Technical Loss"
-	| "WalkOver"
-	| "In Progress";
+import type { StatusCode, StatusText, StatusType } from "@spurs-new-tab/api-types/status";
 
-export type StatusType = "Scheduled" | "In Play" | "Finished" | "Postponed" | "Cancelled" | "Abandoned" | "Not Played";
+export type { StatusCode, StatusText, StatusType };
 
 interface StatusTypeMapType {
 	[key: string]: StatusType;

@@ -12,6 +12,7 @@
 		"version": "node bump-version.mjs && git add manifest.json"
 	},
 	"dependencies": {
+		"@spurs-new-tab/api-types": "workspace:*",
 		"clsx": "^2.1.1",
 		"dayjs": "^1.11.23",
 		"react": "^18.3.1",

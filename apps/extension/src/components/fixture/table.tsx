@@ -1,4 +1,4 @@
-import type { Standing } from "../../../types/api/table";
+import type { Standing } from "@spurs-new-tab/api-types/table";
 import LeagueTable from "../leagueTable/leagueTable";
 
 interface Props {

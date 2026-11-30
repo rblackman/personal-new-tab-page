@@ -1,7 +1,7 @@
 import throwError from "@helpers/throwError";
-import type StandingModifier from "@t/response/standingModifier";
-import type Table from "@t/response/table";
-import type { Standing, TableStats, TeamInfo } from "@t/response/table";
+import type StandingModifier from "@spurs-new-tab/api-types/standingModifier";
+import type Table from "@spurs-new-tab/api-types/table";
+import type { Standing, TableStats, TeamInfo } from "@spurs-new-tab/api-types/table";
 import type LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
 import type TablePosition from "@t/thirdParty/tablePosition";
 import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";

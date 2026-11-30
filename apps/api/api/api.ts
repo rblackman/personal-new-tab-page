@@ -1,4 +1,4 @@
-import type ApiResponse from "@t/response/apiResponse";
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import dayjs from "dayjs";
 import "server-only";
 import { parseForm } from "./parseForm";

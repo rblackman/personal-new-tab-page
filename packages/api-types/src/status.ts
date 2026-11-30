@@ -18,7 +18,6 @@ export type StatusCode =
 	| "AWD"
 	| "WO"
 	| "LIVE";
-
 export type StatusText =
 	| "Time To Be Defined"
 	| "Not Started"
@@ -40,36 +39,9 @@ export type StatusText =
 
 export type StatusType = "Scheduled" | "In Play" | "Finished" | "Postponed" | "Cancelled" | "Abandoned" | "Not Played";
 
-interface StatusTypeMapType {
-	[key: string]: StatusType;
-}
-
-export const StatusTypeMap: StatusTypeMapType = {
-	TBD: "Scheduled",
-	NS: "Scheduled",
-	"1H": "In Play",
-	HT: "In Play",
-	"2H": "In Play",
-	ET: "In Play",
-	BT: "In Play",
-	P: "In Play",
-	SUSP: "In Play",
-	INT: "In Play",
-	FT: "Finished",
-	AET: "Finished",
-	PEN: "Finished",
-	PST: "Postponed",
-	CANC: "Cancelled",
-	ABD: "Abandoned",
-	AWD: "Not Played",
-	WO: "Not Played",
-	LIVE: "In Play",
-};
-
 type Status = {
 	code: StatusCode;
 	text: StatusText;
 	type: StatusType;
 };
-
 export default Status;

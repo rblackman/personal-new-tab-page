@@ -1,6 +1,6 @@
+import type Result from "@spurs-new-tab/api-types/result";
 import clsx from "clsx";
 import { useMemo } from "react";
-import type Result from "../../../types/api/result";
 import styles from "./matchScore.module.css";
 
 interface ScoreProps {

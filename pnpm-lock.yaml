@@ -209,6 +209,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@spurs-new-tab/api-types':
+        specifier: workspace:*
+        version: link:../../packages/api-types
       client-only:
         specifier: ^0.0.1
         version: 0.0.1
@@ -246,6 +249,9 @@ importers:
 
   apps/extension:
     dependencies:
+      '@spurs-new-tab/api-types':
+        specifier: workspace:*
+        version: link:../../packages/api-types
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -304,6 +310,12 @@ importers:
       webpack-dev-server:
         specifier: ^6.1.0
         version: 6.1.0(supports-color@8.1.1)(webpack-cli@7.3.1)(webpack@5.113.0)
+
+  packages/api-types:
+    devDependencies:
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
 
 packages:
 

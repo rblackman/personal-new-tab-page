@@ -1,9 +1,9 @@
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
+import type Fixture from "@spurs-new-tab/api-types/fixture";
+import type Result from "@spurs-new-tab/api-types/result";
+import type { Standing } from "@spurs-new-tab/api-types/table";
+import type Upcoming from "@spurs-new-tab/api-types/upcoming";
 import { atom, selector, selectorFamily } from "recoil";
-import type ApiResponse from "../types/api/apiResponse";
-import type Fixture from "../types/api/fixture";
-import type Result from "../types/api/result";
-import type { Standing } from "../types/api/table";
-import type Upcoming from "../types/api/upcoming";
 import type LinkListType from "../types/linkListType";
 import type { BgOptionsType } from "./components/bg/bg";
 import highlightTeam from "./consts/highlightTeam";

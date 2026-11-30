@@ -1,5 +1,5 @@
-import type ApiError from "../../types/api/apiError";
-import type ApiResponse from "../../types/api/apiResponse";
+import type ApiError from "@spurs-new-tab/api-types/apiError";
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 
 const url = "https://tottenham-api.vercel.app/api/fixtures";
 const apiKey =

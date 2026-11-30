@@ -1,5 +1,5 @@
 import throwError from "@helpers/throwError";
-import type Form from "@t/response/form";
+import type Form from "@spurs-new-tab/api-types/form";
 import type Match from "@t/thirdParty/match";
 import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import dayjs from "dayjs";

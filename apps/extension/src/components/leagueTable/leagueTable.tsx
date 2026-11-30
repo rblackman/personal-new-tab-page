@@ -1,5 +1,5 @@
+import type { Standing } from "@spurs-new-tab/api-types/table";
 import clsx from "clsx";
-import type { Standing } from "../../../types/api/table";
 import styles from "./leagueTable.module.css";
 import LeagueTableRow from "./leagueTableRow";
 
