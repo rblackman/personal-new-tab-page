@@ -1,6 +1,6 @@
-import dayjs from 'dayjs';
-import { useMemo } from 'react';
-import styles from './matchInfo.module.css';
+import dayjs from "dayjs";
+import { useMemo } from "react";
+import styles from "./matchInfo.module.css";
 
 interface Props {
 	date: string;
@@ -9,17 +9,17 @@ interface Props {
 }
 
 export default function MatchDate({ date: dateString, venue, inPast }: Props) {
-	const today = dayjs().format('YYYY-MM-DD');
+	const today = dayjs().format("YYYY-MM-DD");
 	const { date, time, weekDay } = useMemo(() => {
 		const day = dayjs(dateString);
-		const dateStr = day.format('YYYY-MM-DD');
-		const weekDay = dateStr === today ? 'Today' : day.format('dddd');
-		const date = day.format('MMMM D');
-		const time = day.format('h:mm A');
+		const dateStr = day.format("YYYY-MM-DD");
+		const weekDay = dateStr === today ? "Today" : day.format("dddd");
+		const date = day.format("MMMM D");
+		const time = day.format("h:mm A");
 		return {
 			date,
 			time,
-			weekDay
+			weekDay,
 		};
 	}, [dateString, today]);
 

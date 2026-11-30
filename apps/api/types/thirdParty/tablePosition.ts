@@ -2,21 +2,20 @@ export type TablePositionTeam = {
 	id: number;
 	name: string;
 	logo: string;
-}
+};
 
 export type TablePositionGoals = {
-	'for': number;
+	for: number;
 	against: number;
-}
-
+};
 
 export type TablePositionGrouping = {
-	played: number
-	win: number
-	draw: number
-	lose: number
-	goals: TablePositionGoals
-}
+	played: number;
+	win: number;
+	draw: number;
+	lose: number;
+	goals: TablePositionGoals;
+};
 
 type TablePosition = {
 	rank: number;
@@ -31,6 +30,6 @@ type TablePosition = {
 	home: TablePositionGrouping;
 	away: TablePositionGrouping;
 	update: string;
-}
+};
 
 export default TablePosition;

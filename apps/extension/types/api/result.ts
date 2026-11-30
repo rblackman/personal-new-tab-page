@@ -1,5 +1,5 @@
-import Fixture from './fixture';
-import Score from './score';
+import type Fixture from "./fixture";
+import type Score from "./score";
 
 export function isResult(item: Fixture | Result): item is Result {
 	return (item as Result).score !== undefined;

@@ -1,4 +1,4 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface ErrorBoundaryProps {
 	children: ReactNode;
@@ -36,5 +36,5 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
 function logErrorToMyService(error: Error, errorInfo: ErrorInfo) {
 	// Placeholder function to simulate error logging
-	console.error('Logging error to service:', error, errorInfo);
+	console.error("Logging error to service:", error, errorInfo);
 }

@@ -1,6 +1,6 @@
-import LeagueTable from "./leagueTable";
+import type LeagueTable from "./leagueTable";
 
 type LeagueTableLeague = {
 	league: LeagueTable;
-}
+};
 export default LeagueTableLeague;

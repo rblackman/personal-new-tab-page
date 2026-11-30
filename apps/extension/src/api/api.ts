@@ -1,9 +1,9 @@
-import ApiError from '../../types/api/apiError';
-import ApiResponse from '../../types/api/apiResponse';
+import type ApiError from "../../types/api/apiError";
+import type ApiResponse from "../../types/api/apiResponse";
 
-const url = 'https://tottenham-api.vercel.app/api/fixtures';
+const url = "https://tottenham-api.vercel.app/api/fixtures";
 const apiKey =
-	'Lantern-Kiln-Headroom-Trading-Dork-Bonfire-Flying-Gout-Activity4-Diabolic-Wanting-Playing-Trombone-Undaunted-Truffle-Uncut-Gloss-Yin-Bazooka-Pushchair';
+	"Lantern-Kiln-Headroom-Trading-Dork-Bonfire-Flying-Gout-Activity4-Diabolic-Wanting-Playing-Trombone-Undaunted-Truffle-Uncut-Gloss-Yin-Bazooka-Pushchair";
 
 function isErrorResponse(data: ApiResponse | ApiError): data is ApiError {
 	return (data as ApiError).code !== undefined;
@@ -12,11 +12,11 @@ function isErrorResponse(data: ApiResponse | ApiError): data is ApiError {
 async function fetchData(): Promise<ApiResponse | ApiError> {
 	const options: RequestInit = {
 		headers: {
-			'X-ApiKey': apiKey,
-			'Accept': 'application/json'
+			"X-ApiKey": apiKey,
+			Accept: "application/json",
 		},
-		method: 'GET',
-		cache: 'no-cache'
+		method: "GET",
+		cache: "no-cache",
 	};
 
 	let response: Response | null = null;
@@ -24,11 +24,11 @@ async function fetchData(): Promise<ApiResponse | ApiError> {
 		response = await fetch(url, options);
 	} catch (error) {
 		console.error(error);
-		return { code: 500, message: 'Failed to fetch upstream data' };
+		return { code: 500, message: "Failed to fetch upstream data" };
 	}
 
 	if (!response.ok) {
-		console.error('Fetch returned an error response', { response });
+		console.error("Fetch returned an error response", { response });
 		return { code: response.status, message: response.statusText };
 	}
 
@@ -36,8 +36,8 @@ async function fetchData(): Promise<ApiResponse | ApiError> {
 	try {
 		data = (await response.json()) as ApiResponse;
 	} catch (error) {
-		console.error('error parsing data', error);
-		return { code: 500, message: 'Failed to parse upstream data' };
+		console.error("error parsing data", error);
+		return { code: 500, message: "Failed to parse upstream data" };
 	}
 	return data;
 }

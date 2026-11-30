@@ -1,7 +1,7 @@
-import Form from './form';
-import Result from './result';
-import Table from './table';
-import Upcoming from './upcoming';
+import type Form from "./form";
+import type Result from "./result";
+import type Table from "./table";
+import type Upcoming from "./upcoming";
 
 type ApiResponse = {
 	timestamp: string;

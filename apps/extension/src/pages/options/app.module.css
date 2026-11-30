@@ -5,7 +5,7 @@
 	grid-gap: 1rem;
 	grid-template-columns: 1fr;
 	grid-template-rows: auto 1fr auto;
-	grid-template-areas: 'title' 'input' 'actions';
+	grid-template-areas: "title" "input" "actions";
 }
 
 .title {

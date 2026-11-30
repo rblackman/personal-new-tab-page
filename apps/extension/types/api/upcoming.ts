@@ -1,4 +1,4 @@
-import Fixture from './fixture';
+import type Fixture from "./fixture";
 
 type Upcoming = Fixture;
 

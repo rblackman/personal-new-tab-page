@@ -1,11 +1,11 @@
-import { useRecoilValue } from 'recoil';
-import Card from '../../components/card/card';
-import ErrorBoundary from '../../components/errorBoundry';
-import GridItem from '../../components/grid/gridItem';
-import LeagueTable from '../../components/leagueTable/leagueTable';
-import { ApiDataState, HasErrorSelector, LastNFixtureSelectorFamily, NextNFixtureSelector } from '../../state';
-import Fixture from './fixture';
-import styles from './spurs.module.css';
+import { useRecoilValue } from "recoil";
+import Card from "../../components/card/card";
+import ErrorBoundary from "../../components/errorBoundry";
+import GridItem from "../../components/grid/gridItem";
+import LeagueTable from "../../components/leagueTable/leagueTable";
+import { ApiDataState, HasErrorSelector, LastNFixtureSelectorFamily, NextNFixtureSelector } from "../../state";
+import Fixture from "./fixture";
+import styles from "./spurs.module.css";
 
 export default function Spurs() {
 	const data = useRecoilValue(ApiDataState);
@@ -18,7 +18,7 @@ export default function Spurs() {
 	}
 
 	const {
-		table: { abbreviatedTable }
+		table: { abbreviatedTable },
 	} = data;
 
 	return (

@@ -1,6 +1,6 @@
-import ApiResponse from "@t/response/apiResponse";
+import type ApiResponse from "@t/response/apiResponse";
 import dayjs from "dayjs";
-import 'server-only';
+import "server-only";
 import { parseForm } from "./parseForm";
 import { parsePreviousMatches, parseUpcomingMatches } from "./parseMatches";
 import parseTable from "./parseTable";
@@ -11,11 +11,15 @@ async function getData(): Promise<ApiResponse> {
 	const upcomingFixturesPromise = getUpcomingFixtures();
 	const tablePromise = getTable();
 
-	const [pastFixturesResponse, upcomingFixturesResponse, tableResponse] = await Promise.all([pastFixturesPromise, upcomingFixturesPromise, tablePromise]);
+	const [pastFixturesResponse, upcomingFixturesResponse, tableResponse] = await Promise.all([
+		pastFixturesPromise,
+		upcomingFixturesPromise,
+		tablePromise,
+	]);
 
 	const form = parseForm(pastFixturesResponse);
 	const previousMatches = parsePreviousMatches(pastFixturesResponse);
-	const upcomingMatches = parseUpcomingMatches(upcomingFixturesResponse)
+	const upcomingMatches = parseUpcomingMatches(upcomingFixturesResponse);
 	const table = parseTable(tableResponse);
 
 	return {
@@ -23,12 +27,12 @@ async function getData(): Promise<ApiResponse> {
 		previousMatches,
 		upcomingMatches,
 		table,
-		timestamp: dayjs().format()
+		timestamp: dayjs().format(),
 	};
 }
 
 const api = {
-	getData
-}
+	getData,
+};
 
 export default api;

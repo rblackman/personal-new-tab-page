@@ -1,5 +1,5 @@
-import { SubLinkItem } from '../../../types/linkListType';
-import styles from './subLink.module.css';
+import type { SubLinkItem } from "../../../types/linkListType";
+import styles from "./subLink.module.css";
 
 export default function SubLink({ text, href }: SubLinkItem) {
 	return (

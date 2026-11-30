@@ -1,19 +1,19 @@
-import { ChangeEvent, useCallback } from 'react';
-import styles from './optionsInput.module.css';
+import { type ChangeEvent, useCallback } from "react";
+import styles from "./optionsInput.module.css";
 
 interface Props {
 	value: string;
 	onChange: (value: string) => void;
 }
 
-const id = 'option-input';
+const id = "option-input";
 
 export default function OptionInput({ value, onChange }: Props) {
 	const change = useCallback(
 		({ target: { value: newVal } }: ChangeEvent<HTMLTextAreaElement>) => {
 			onChange(newVal);
 		},
-		[onChange]
+		[onChange],
 	);
 
 	return (

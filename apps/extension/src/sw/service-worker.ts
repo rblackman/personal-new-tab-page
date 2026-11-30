@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* global chrome */
-import TabMessage from '../../types/tabMessage';
-import Api from '../api/api';
-import { saveSpursData } from '../helpers/storage';
+import type TabMessage from "../../types/tabMessage";
+import Api from "../api/api";
+import { saveSpursData } from "../helpers/storage";
 
-const alarmName = 'updateAlarm';
+const alarmName = "updateAlarm";
 
 function messageTabs(message: TabMessage): void {
-	chrome.tabs.query({ title: '| New Tab |' }, (tabs) => {
+	chrome.tabs.query({ title: "| New Tab |" }, (tabs) => {
 		if (tabs) {
 			for (let i = 0; i < tabs.length; i++) {
 				const tab = tabs[i];
@@ -26,7 +26,7 @@ function messageTabs(message: TabMessage): void {
 						return;
 					}
 				}
-				console.warn('Failed to message tab', { tab });
+				console.warn("Failed to message tab", { tab });
 			});
 		}
 	});
@@ -34,16 +34,16 @@ function messageTabs(message: TabMessage): void {
 
 async function updateData(): Promise<void> {
 	const data = await Api.fetchData();
-	console.log('fetched data', { data });
+	console.log("fetched data", { data });
 	if (Api.isErrorResponse(data)) {
 		console.error(data);
-		messageTabs({ message: 'Error' });
+		messageTabs({ message: "Error" });
 		return;
 	}
 
 	saveSpursData(data);
 
-	messageTabs({ message: 'Success' });
+	messageTabs({ message: "Success" });
 }
 
 async function startAlarm() {
@@ -52,10 +52,10 @@ async function startAlarm() {
 
 chrome.alarms.onAlarm.addListener(({ name }) => {
 	if (name === alarmName) {
-		console.log('alarm fired');
+		console.log("alarm fired");
 		updateData();
 	} else {
-		console.error('Unknown alarm name', { name });
+		console.error("Unknown alarm name", { name });
 	}
 	startAlarm();
 });

@@ -1,2 +1,2 @@
-type Form = 'W' | 'D' | 'L';
+type Form = "W" | "D" | "L";
 export default Form;

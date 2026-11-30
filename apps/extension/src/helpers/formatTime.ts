@@ -1,23 +1,38 @@
-const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthNames = [
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
+];
 
 function datesAreSameYear(first: Date, second: Date): boolean {
 	return first.getFullYear() === second.getFullYear();
 }
 
 function datesAreOnSameDay(first: Date, second: Date): boolean {
-	return datesAreSameYear(first, second) && first.getMonth() === second.getMonth() && first.getDate() === second.getDate();
+	return (
+		datesAreSameYear(first, second) && first.getMonth() === second.getMonth() && first.getDate() === second.getDate()
+	);
 }
 
 function getClockTime(date: Date): string {
 	let hours = date.getHours();
-	const minutes = date.getMinutes().toString().padStart(2, '0');
-	let ap: 'AM' | 'PM' = 'AM';
+	const minutes = date.getMinutes().toString().padStart(2, "0");
+	let ap: "AM" | "PM" = "AM";
 
 	if (hours === 0) {
 		hours = 12;
 	} else if (hours > 12) {
 		hours -= 12;
-		ap = 'PM';
+		ap = "PM";
 	}
 	return `${hours}:${minutes} ${ap}`;
 }
@@ -36,7 +51,7 @@ function getFriendlyDate(date: Date, now: Date): string {
 
 export default function formatTime(date?: Date | string | number): string {
 	if (!date) {
-		return '';
+		return "";
 	}
 
 	const now = new Date();

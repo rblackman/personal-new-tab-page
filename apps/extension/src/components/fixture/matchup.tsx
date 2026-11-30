@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
-import Result, { isResult } from '../../../types/api/result';
-import Upcoming from '../../../types/api/upcoming';
-import highlightTeam from '../../consts/highlightTeam';
-import MatchScore from './matchScore';
-import styles from './matchup.module.css';
-import Team from './team';
+import { useMemo } from "react";
+import type Result from "../../../types/api/result";
+import { isResult } from "../../../types/api/result";
+import type Upcoming from "../../../types/api/upcoming";
+import highlightTeam from "../../consts/highlightTeam";
+import MatchScore from "./matchScore";
+import styles from "./matchup.module.css";
+import Team from "./team";
 
 interface Props {
 	fixture: Result | Upcoming;
@@ -14,7 +15,7 @@ export default function Matchup({ fixture }: Props) {
 	const hasScore = isResult(fixture);
 	const {
 		home: { shortName: homeName, logo: homeLogo, id: homeId },
-		away: { shortName: awayName, logo: awayLogo }
+		away: { shortName: awayName, logo: awayLogo },
 	} = fixture;
 
 	const isHome = useMemo(() => homeId === highlightTeam, [homeId]);

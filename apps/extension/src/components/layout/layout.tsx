@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
-import Bg, { BgOptionsType } from '../bg/bg';
-import styles from './layout.module.css';
+import type { ReactNode } from "react";
+import Bg, { type BgOptionsType } from "../bg/bg";
+import styles from "./layout.module.css";
 
 export interface LayoutProps {
 	children: ReactNode;
-	bg: BgOptionsType | 'none';
+	bg: BgOptionsType | "none";
 }
 
 export default function Layout({ children, bg }: LayoutProps) {

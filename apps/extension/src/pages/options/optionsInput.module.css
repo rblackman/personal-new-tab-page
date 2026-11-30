@@ -4,7 +4,7 @@
 	grid-template-columns: 1fr;
 	grid-template-rows: auto 1fr;
 	grid-gap: 0.25rem;
-	grid-template-areas: 'label' 'input';
+	grid-template-areas: "label" "input";
 	justify-content: flex-start;
 	align-items: flex-start;
 }

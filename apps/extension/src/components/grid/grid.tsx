@@ -1,5 +1,5 @@
-import { ReactNode } from 'react';
-import styles from './grid.module.css';
+import type { ReactNode } from "react";
+import styles from "./grid.module.css";
 
 export interface GridProps {
 	children: ReactNode;

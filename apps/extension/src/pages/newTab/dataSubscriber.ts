@@ -1,11 +1,11 @@
 /* global chrome */
 /* eslint-disable react/jsx-props-no-spreading */
-import { useCallback, useEffect } from 'react';
-import { useSetRecoilState } from 'recoil';
-import TabMessage from '../../../types/tabMessage';
-import '../../global.css';
-import { loadOptionsObject, loadSpursData } from '../../helpers/storage';
-import { ApiDataState, ApiErrorState, LastUpdatedState, OptionsState } from '../../state';
+import { useCallback, useEffect } from "react";
+import { useSetRecoilState } from "recoil";
+import type TabMessage from "../../../types/tabMessage";
+import "../../global.css";
+import { loadOptionsObject, loadSpursData } from "../../helpers/storage";
+import { ApiDataState, ApiErrorState, LastUpdatedState, OptionsState } from "../../state";
 
 export default function DataSubscriber() {
 	const setOptions = useSetRecoilState(OptionsState);
@@ -21,7 +21,7 @@ export default function DataSubscriber() {
 			setApiDataState(rest);
 			setLastUpdatedState(updated);
 		} else {
-			setApiErrorState('Error');
+			setApiErrorState("Error");
 		}
 	}, [setApiDataState, setApiErrorState, setLastUpdatedState]);
 
@@ -38,18 +38,18 @@ export default function DataSubscriber() {
 	// chrome message listener
 	useEffect(() => {
 		function handleChromeMessage(message: unknown, sender: chrome.runtime.MessageSender) {
-			console.debug('Message handled.', { message, sender });
+			console.debug("Message handled.", { message, sender });
 
 			const { message: text } = message as TabMessage;
 			switch (text) {
-				case 'Success':
+				case "Success":
 					updateData();
 					break;
-				case 'Error':
-					setApiErrorState('Error updating data');
+				case "Error":
+					setApiErrorState("Error updating data");
 					break;
 				default:
-					console.warn('Unknown message', { message, sender });
+					console.warn("Unknown message", { message, sender });
 			}
 		}
 

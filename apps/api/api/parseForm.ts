@@ -1,29 +1,30 @@
 import throwError from "@helpers/throwError";
-import Form from "@t/response/form";
-import Match from "@t/thirdParty/match";
-import ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
+import type Form from "@t/response/form";
+import type Match from "@t/thirdParty/match";
+import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import dayjs from "dayjs";
 import teamIsHome from "./teamIsHome";
 
 function parseFormFixture(match: Match): Form {
-	const { goals: { home, away } } = match;
+	const {
+		goals: { home, away },
+	} = match;
 
 	if (home === null || away === null) {
-		throwError('Missing goals');
+		throwError("Missing goals");
 	}
 
 	if (home === away) {
-		return 'D';
+		return "D";
 	}
 
 	const homeTeam = teamIsHome(match);
 
 	if (homeTeam) {
-		return (home > away) ? 'W' : 'L';
+		return home > away ? "W" : "L";
 	} else {
-		return (away > home) ? 'W' : 'L';
+		return away > home ? "W" : "L";
 	}
-
 }
 
 export function parseForm(data: ThirdPartyResponse<Match>): Form[] {
@@ -32,8 +33,8 @@ export function parseForm(data: ThirdPartyResponse<Match>): Form[] {
 	return response
 		.map((match) => ({
 			date: dayjs(match.fixture.date),
-			form: parseFormFixture(match)
+			form: parseFormFixture(match),
 		}))
-		.sort((a, b) => a.date.isBefore(b.date) ? 1 : -1)
+		.sort((a, b) => (a.date.isBefore(b.date) ? 1 : -1))
 		.map(({ form }) => form);
 }

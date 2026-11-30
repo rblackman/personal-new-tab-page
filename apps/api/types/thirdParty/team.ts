@@ -1,7 +1,7 @@
 type Team = {
-	id: number
-	logo: string
-	name: string
+	id: number;
+	logo: string;
+	name: string;
 	winner: boolean | null;
 };
 

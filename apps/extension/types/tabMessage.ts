@@ -1,5 +1,5 @@
 type TabMessage = {
-	message: 'Success' | 'Error';
+	message: "Success" | "Error";
 };
 
 export default TabMessage;

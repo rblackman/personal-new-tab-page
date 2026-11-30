@@ -1,5 +1,5 @@
-import formatTime from '../../helpers/formatTime';
-import styles from './time.module.css';
+import formatTime from "../../helpers/formatTime";
+import styles from "./time.module.css";
 
 export interface TimeProps {
 	time: Date;

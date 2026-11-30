@@ -1,13 +1,14 @@
-import clsx from 'clsx';
-import { useRecoilValue } from 'recoil';
-import Result, { isResult } from '../../../types/api/result';
-import Upcoming from '../../../types/api/upcoming';
-import Card from '../../components/card/card';
-import MatchDate from '../../components/fixture/matchInfo';
-import Matchup from '../../components/fixture/matchup';
-import Table from '../../components/fixture/table';
-import { OpponentFromFixtureSelector, RelevantStandingsForTeamSelectorFamily } from '../../state';
-import styles from './fixture.module.css';
+import clsx from "clsx";
+import { useRecoilValue } from "recoil";
+import type Result from "../../../types/api/result";
+import { isResult } from "../../../types/api/result";
+import type Upcoming from "../../../types/api/upcoming";
+import Card from "../../components/card/card";
+import MatchDate from "../../components/fixture/matchInfo";
+import Matchup from "../../components/fixture/matchup";
+import Table from "../../components/fixture/table";
+import { OpponentFromFixtureSelector, RelevantStandingsForTeamSelectorFamily } from "../../state";
+import styles from "./fixture.module.css";
 
 interface Props {
 	fixture: Result | Upcoming;
@@ -22,7 +23,7 @@ export default function Fixture({ fixture }: Props) {
 
 	const wrapClasses = clsx({
 		[styles.fixtureWrap]: true,
-		[styles.past]: hasScore
+		[styles.past]: hasScore,
 	});
 
 	return (

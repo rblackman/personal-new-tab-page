@@ -1,12 +1,12 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import LinkListType from '../../../types/linkListType';
-import Card from '../card/card';
-import GridItem from '../grid/gridItem';
-import Link from '../link/link';
-import styles from './linkList.module.css';
+import type LinkListType from "../../../types/linkListType";
+import Card from "../card/card";
+import GridItem from "../grid/gridItem";
+import Link from "../link/link";
+import styles from "./linkList.module.css";
 
 interface LinkListProps extends LinkListType {
-	placement: 'left' | 'right';
+	placement: "left" | "right";
 }
 export default function LinkList({ title, links, placement }: LinkListProps) {
 	return (

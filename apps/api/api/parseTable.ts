@@ -1,19 +1,22 @@
 import throwError from "@helpers/throwError";
-import StandingModifier from "@t/response/standingModifier";
-import Table, { Standing, TableStats, TeamInfo } from "@t/response/table";
-import LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
-import TablePosition from "@t/thirdParty/tablePosition";
-import ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
-import 'server-only';
+import type StandingModifier from "@t/response/standingModifier";
+import type Table from "@t/response/table";
+import type { Standing, TableStats, TeamInfo } from "@t/response/table";
+import type LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
+import type TablePosition from "@t/thirdParty/tablePosition";
+import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
+import "server-only";
 import abbreviateTeamName from "./abbreviateTeamName";
 import shortenTeamName from "./shortenTeamName";
 
-const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError('Missing THIRD_PARTY_API_KEY_TEAM_ID'));
-const abbreviatedItemsCount = parseInt(process.env.ABBREVIATED_ITEMS_COUNT ?? throwError('Missing ABBREVIATED_ITEMS_COUNT'));
+const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError("Missing THIRD_PARTY_API_KEY_TEAM_ID"));
+const abbreviatedItemsCount = parseInt(
+	process.env.ABBREVIATED_ITEMS_COUNT ?? throwError("Missing ABBREVIATED_ITEMS_COUNT"),
+);
 
 function getCurrentPositionIndex(standings: Standing[]): number {
-	const currentPosition = standings.findIndex(standing => standing.team.id === teamId);
-	console.log('currentPositionIndex', currentPosition);
+	const currentPosition = standings.findIndex((standing) => standing.team.id === teamId);
+	console.log("currentPositionIndex", currentPosition);
 	if (currentPosition === -1) {
 		throwError(`Cannot find team ${teamId} in standings`);
 	}
@@ -56,19 +59,30 @@ function parseStandingModifier(description: string | null | undefined): Standing
 	return null;
 }
 
-
-
 function parseStanding(tablePosition: TablePosition): Standing {
-	const { team: { id, logo, name } } = tablePosition;
+	const {
+		team: { id, logo, name },
+	} = tablePosition;
 	const team: TeamInfo = {
 		id,
 		logo,
 		name,
 		shortName: shortenTeamName(name),
-		abbreviation: abbreviateTeamName(name)
+		abbreviation: abbreviateTeamName(name),
 	};
 
-	const { all: { goals: { for: goalsFor, against: goalsAgainst }, lose: loss, win, played: gamesPlayed }, points, rank: currentPosition, description, form } = tablePosition;
+	const {
+		all: {
+			goals: { for: goalsFor, against: goalsAgainst },
+			lose: loss,
+			win,
+			played: gamesPlayed,
+		},
+		points,
+		rank: currentPosition,
+		description,
+		form,
+	} = tablePosition;
 	const stats: TableStats = {
 		goalsFor,
 		goalsAgainst,
@@ -80,27 +94,29 @@ function parseStanding(tablePosition: TablePosition): Standing {
 		win,
 		draw: gamesPlayed - win - loss,
 		loss,
-		gamesPlayed
+		gamesPlayed,
 	};
 
 	return {
 		team,
-		stats
+		stats,
 	};
 }
 
 export default function parseTable({ response: leagues }: ThirdPartyResponse<LeagueTableLeague>): Table {
 	if (leagues.length === 0) {
-		throwError('No leagues found');
+		throwError("No leagues found");
 	}
 	if (leagues.length !== 1) {
 		console.warn(`Expected 1 league, got ${leagues.length}`);
 	}
 
-	const { league: { standings } } = leagues[0];
+	const {
+		league: { standings },
+	} = leagues[0];
 
 	if (standings.length === 0) {
-		throwError('No standings found');
+		throwError("No standings found");
 	} else if (standings.length !== 1) {
 		console.warn(`Expected 1 standings, got ${standings.length}`);
 	}
@@ -111,12 +127,15 @@ export default function parseTable({ response: leagues }: ThirdPartyResponse<Lea
 
 	const currentPositionIndex = getCurrentPositionIndex(fullTable);
 	const abbreviatedTableStartIndex = getAbbreviatedStartIndex(fullTable, currentPositionIndex);
-	const abbreviatedTable = fullTable.slice(abbreviatedTableStartIndex, abbreviatedTableStartIndex + abbreviatedItemsCount);
+	const abbreviatedTable = fullTable.slice(
+		abbreviatedTableStartIndex,
+		abbreviatedTableStartIndex + abbreviatedItemsCount,
+	);
 	const { stats } = fullTable[currentPositionIndex];
 
 	return {
 		fullTable,
 		abbreviatedTable,
-		stats
-	}
+		stats,
+	};
 }

@@ -1,14 +1,14 @@
-import Fixture from "./fixture"
-import Goals from "./goals"
-import League from "./league"
-import Score from "./score"
-import Teams from "./teams"
+import type Fixture from "./fixture";
+import type Goals from "./goals";
+import type League from "./league";
+import type Score from "./score";
+import type Teams from "./teams";
 
 type Match = {
-	fixture: Fixture
-	goals: Goals
-	league: League
-	score: Score
-	teams: Teams
-}
+	fixture: Fixture;
+	goals: Goals;
+	league: League;
+	score: Score;
+	teams: Teams;
+};
 export default Match;

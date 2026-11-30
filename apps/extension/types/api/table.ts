@@ -1,4 +1,4 @@
-import StandingModifier from './standingModifier';
+import type StandingModifier from "./standingModifier";
 
 export type TeamInfo = {
 	id: number;

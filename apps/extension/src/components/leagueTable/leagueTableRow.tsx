@@ -1,8 +1,8 @@
-import clsx from 'clsx';
-import { Standing } from '../../../types/api/table';
-import highlightTeam from '../../consts/highlightTeam';
-import Form from './form';
-import styles from './leagueTableRow.module.css';
+import clsx from "clsx";
+import type { Standing } from "../../../types/api/table";
+import highlightTeam from "../../consts/highlightTeam";
+import Form from "./form";
+import styles from "./leagueTableRow.module.css";
 
 interface Props extends Standing {
 	small: boolean;
@@ -12,15 +12,27 @@ interface Props extends Standing {
 
 export default function LeagueTableRow({ team, stats, small, form, noHighlight }: Props) {
 	const { id, shortName, logo } = team;
-	const { currentPosition, goalDifference, goalsFor, goalsAgainst, points, gamesPlayed, win, draw, loss, form: leagueForm, standingModifier } = stats;
+	const {
+		currentPosition,
+		goalDifference,
+		goalsFor,
+		goalsAgainst,
+		points,
+		gamesPlayed,
+		win,
+		draw,
+		loss,
+		form: leagueForm,
+		standingModifier,
+	} = stats;
 
 	const modifierClasses = clsx({
 		[styles.smr]: true,
 		[styles.modifier]: true,
 		[styles.cl]: standingModifier === "Champion's League",
-		[styles.el]: standingModifier === 'Europa League',
-		[styles.ecl]: standingModifier === 'Europa Conference League',
-		[styles.rel]: standingModifier === 'Relegation'
+		[styles.el]: standingModifier === "Europa League",
+		[styles.ecl]: standingModifier === "Europa Conference League",
+		[styles.rel]: standingModifier === "Relegation",
 	});
 
 	return (

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import Time from '../../components/time/time';
-import useInterval from '../../hooks/useInterval';
+import { useState } from "react";
+import Time from "../../components/time/time";
+import useInterval from "../../hooks/useInterval";
 
 export default function CurrentTime() {
 	const [time, setTime] = useState(new Date());
@@ -9,7 +9,7 @@ export default function CurrentTime() {
 			setTime(new Date());
 		},
 		15000,
-		[setTime]
+		[setTime],
 	);
 
 	return <Time time={time} />;

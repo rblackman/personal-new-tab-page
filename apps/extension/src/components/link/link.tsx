@@ -1,8 +1,8 @@
 /* eslint-disable object-curly-newline */
-import { LinkListLink } from '../../../types/linkListType';
-import Icon from './icon';
-import styles from './link.module.css';
-import SubLinks from './subLinks';
+import type { LinkListLink } from "../../../types/linkListType";
+import Icon from "./icon";
+import styles from "./link.module.css";
+import SubLinks from "./subLinks";
 
 export default function Link({ href, text, icon, subLinks }: LinkListLink) {
 	return (
@@ -17,5 +17,5 @@ export default function Link({ href, text, icon, subLinks }: LinkListLink) {
 }
 
 Link.defaultProps = {
-	subMenu: undefined
+	subMenu: undefined,
 };

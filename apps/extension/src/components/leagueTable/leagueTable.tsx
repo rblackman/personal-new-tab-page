@@ -1,7 +1,7 @@
-import clsx from 'clsx';
-import { Standing } from '../../../types/api/table';
-import styles from './leagueTable.module.css';
-import LeagueTableRow from './leagueTableRow';
+import clsx from "clsx";
+import type { Standing } from "../../../types/api/table";
+import styles from "./leagueTable.module.css";
+import LeagueTableRow from "./leagueTableRow";
 
 interface Props {
 	standings: Standing[];
@@ -14,7 +14,7 @@ interface Props {
 export default function LeagueTable({ standings, small, form, noHeader, noHighlight }: Props) {
 	const theadClass = clsx({
 		[styles.thead]: true,
-		[styles.sr]: !!noHeader
+		[styles.sr]: !!noHeader,
 	});
 
 	return (
@@ -37,7 +37,14 @@ export default function LeagueTable({ standings, small, form, noHeader, noHighli
 			</thead>
 			<tbody>
 				{standings.map(({ team: { id, ...team }, ...rest }) => (
-					<LeagueTableRow key={id} small={!!small} form={!!form} noHighlight={!!noHighlight} team={{ ...team, id }} {...rest} />
+					<LeagueTableRow
+						key={id}
+						small={!!small}
+						form={!!form}
+						noHighlight={!!noHighlight}
+						team={{ ...team, id }}
+						{...rest}
+					/>
 				))}
 			</tbody>
 		</table>
@@ -48,5 +55,5 @@ LeagueTable.defaultProps = {
 	small: undefined,
 	form: undefined,
 	noHeader: undefined,
-	noHighlight: undefined
+	noHighlight: undefined,
 };

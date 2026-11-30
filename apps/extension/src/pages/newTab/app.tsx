@@ -1,15 +1,15 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import { useMemo } from 'react';
-import { useRecoilValue } from 'recoil';
-import { BgOptionsType } from '../../components/bg/bg';
-import Grid from '../../components/grid/grid';
-import Layout from '../../components/layout/layout';
-import LinkList from '../../components/linkList/linkList';
-import '../../global.css';
-import { OptionsState } from '../../state';
-import CurrentTime from './currentTime';
-import DataSubscriber from './dataSubscriber';
-import Spurs from './spurs';
+import { useMemo } from "react";
+import { useRecoilValue } from "recoil";
+import type { BgOptionsType } from "../../components/bg/bg";
+import Grid from "../../components/grid/grid";
+import Layout from "../../components/layout/layout";
+import LinkList from "../../components/linkList/linkList";
+import "../../global.css";
+import { OptionsState } from "../../state";
+import CurrentTime from "./currentTime";
+import DataSubscriber from "./dataSubscriber";
+import Spurs from "./spurs";
 
 interface Props {
 	bg: BgOptionsType;

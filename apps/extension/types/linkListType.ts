@@ -1,29 +1,29 @@
 export type IconType =
-	| 'ap'
-	| 'ars'
-	| 'aruba'
-	| 'att'
-	| 'auvik'
-	| 'azure'
-	| 'cohesity'
-	| 'devops'
-	| 'fb'
-	| 'jira'
-	| 'mtdorg'
-	| 'mtdweb'
-	| 'ng'
-	| 'ninja'
-	| 'office'
-	| 'paycom'
-	| 'pocket'
-	| 'polygon'
-	| 'reddit'
-	| 'sc'
-	| 'snipe'
-	| 'verge'
-	| 'verizon'
-	| 'wirecutter'
-	| 'ynab';
+	| "ap"
+	| "ars"
+	| "aruba"
+	| "att"
+	| "auvik"
+	| "azure"
+	| "cohesity"
+	| "devops"
+	| "fb"
+	| "jira"
+	| "mtdorg"
+	| "mtdweb"
+	| "ng"
+	| "ninja"
+	| "office"
+	| "paycom"
+	| "pocket"
+	| "polygon"
+	| "reddit"
+	| "sc"
+	| "snipe"
+	| "verge"
+	| "verizon"
+	| "wirecutter"
+	| "ynab";
 
 export type SubLinkItem = {
 	href: string;

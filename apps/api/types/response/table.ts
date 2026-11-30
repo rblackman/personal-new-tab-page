@@ -1,4 +1,4 @@
-import StandingModifier from "./standingModifier";
+import type StandingModifier from "./standingModifier";
 
 export type TeamInfo = {
 	id: number;
@@ -6,7 +6,7 @@ export type TeamInfo = {
 	name: string;
 	shortName: string;
 	abbreviation: string;
-}
+};
 
 export type TableStats = {
 	currentPosition: number;
@@ -25,13 +25,12 @@ export type TableStats = {
 export type Standing = {
 	team: TeamInfo;
 	stats: TableStats;
-
-}
+};
 
 type Table = {
 	stats: TableStats;
 	fullTable: Standing[];
 	abbreviatedTable: Standing[];
-}
+};
 
 export default Table;

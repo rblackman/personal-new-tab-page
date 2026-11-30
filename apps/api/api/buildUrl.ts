@@ -1,12 +1,12 @@
 import throwError from "@helpers/throwError";
 import dayjs from "dayjs";
-import 'server-only';
+import "server-only";
 
-const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError('Missing THIRD_PARTY_API_KEY_TEAM_ID'));
-const leagueId = parseInt(process.env.THIRD_PARTY_API_LEAGUE_ID ?? throwError('Missing THIRD_PARTY_API_LEAGUE_ID'));
-const endpoint = process.env.THIRD_PARTY_API_ENDPOINT ?? throwError('Missing THIRD_PARTY_API_ENDPOINT');
-const nextCount = parseInt(process.env.NEXT_COUNT ?? throwError('Missing NEXT_COUNT'));
-const previousCount = parseInt(process.env.PREVIOUS_COUNT ?? throwError('Missing PREVIOUS_COUNT'));
+const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError("Missing THIRD_PARTY_API_KEY_TEAM_ID"));
+const leagueId = parseInt(process.env.THIRD_PARTY_API_LEAGUE_ID ?? throwError("Missing THIRD_PARTY_API_LEAGUE_ID"));
+const endpoint = process.env.THIRD_PARTY_API_ENDPOINT ?? throwError("Missing THIRD_PARTY_API_ENDPOINT");
+const nextCount = parseInt(process.env.NEXT_COUNT ?? throwError("Missing NEXT_COUNT"));
+const previousCount = parseInt(process.env.PREVIOUS_COUNT ?? throwError("Missing PREVIOUS_COUNT"));
 
 export default function getSeason(date: Date | null = null): number {
 	const dayJsDate = dayjs(date ?? new Date());
@@ -19,24 +19,22 @@ export default function getSeason(date: Date | null = null): number {
 	return year;
 }
 
-function getRequestQueryStringParamByType(type: 'next' | 'last'): string {
-	if (type === 'next') {
+function getRequestQueryStringParamByType(type: "next" | "last"): string {
+	if (type === "next") {
 		return `next=${nextCount}`;
 	}
 	return `last=${previousCount}`;
 }
 
-
-export function buildFixturesUrl(type: 'next' | 'last'): string {
+export function buildFixturesUrl(type: "next" | "last"): string {
 	const url = `${endpoint}/fixtures?team=${teamId}&${getRequestQueryStringParamByType(type)}`;
-	console.debug('built fixture url', { url });
+	console.debug("built fixture url", { url });
 	return url;
 }
 
 export function buildTableUrl(): string {
 	const season = getSeason();
-	const url = `${endpoint}/standings?season=${season}&league=${leagueId}`
-	console.debug('built table url', { url });
+	const url = `${endpoint}/standings?season=${season}&league=${leagueId}`;
+	console.debug("built table url", { url });
 	return url;
 }
-

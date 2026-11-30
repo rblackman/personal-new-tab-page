@@ -1,4 +1,4 @@
-import Status from "./status";
+import type Status from "./status";
 
 export type Team = {
 	id: number;
@@ -6,12 +6,12 @@ export type Team = {
 	shortName: string;
 	abbreviation: string;
 	logo: string;
-}
+};
 
 export type Competition = {
 	name: string;
 	logo: string;
-}
+};
 
 type Fixture = {
 	date: string;
@@ -20,6 +20,6 @@ type Fixture = {
 	venue: string;
 	competition: Competition;
 	status: Status;
-}
+};
 
 export default Fixture;

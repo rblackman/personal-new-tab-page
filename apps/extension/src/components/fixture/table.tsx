@@ -1,5 +1,5 @@
-import { Standing } from '../../../types/api/table';
-import LeagueTable from '../leagueTable/leagueTable';
+import type { Standing } from "../../../types/api/table";
+import LeagueTable from "../leagueTable/leagueTable";
 
 interface Props {
 	standings: Standing[];

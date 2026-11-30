@@ -1,12 +1,12 @@
-import Paging from "./paging";
-import Parameters from "./parameters";
+import type Paging from "./paging";
+import type Parameters from "./parameters";
 
 type ThirdPartyResponse<T> = {
-	errors: unknown[]
+	errors: unknown[];
 	get: string;
 	paging: Paging;
 	parameters: Parameters;
 	response: T[];
 	results: number;
-}
+};
 export default ThirdPartyResponse;

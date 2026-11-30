@@ -1,5 +1,5 @@
-import { ReactNode } from 'react';
-import styles from './card.module.css';
+import type { ReactNode } from "react";
+import styles from "./card.module.css";
 
 export interface CardProps {
 	children: ReactNode;

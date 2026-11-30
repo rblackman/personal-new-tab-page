@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import Button from '../../components/button/button';
-import Layout from '../../components/layout/layout';
-import '../../global.css';
-import { loadOptionsAsString, saveOptionsString } from '../../helpers/storage';
-import styles from './app.module.css';
-import OptionInput from './optionInput';
+import { useCallback, useEffect, useState } from "react";
+import Button from "../../components/button/button";
+import Layout from "../../components/layout/layout";
+import "../../global.css";
+import { loadOptionsAsString, saveOptionsString } from "../../helpers/storage";
+import styles from "./app.module.css";
+import OptionInput from "./optionInput";
 
 export default function App() {
-	const [value, setValue] = useState('');
+	const [value, setValue] = useState("");
 
 	const save = useCallback(async () => {
 		await saveOptionsString(value);
