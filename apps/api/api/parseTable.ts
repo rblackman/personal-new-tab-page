@@ -9,9 +9,13 @@ import "server-only";
 import abbreviateTeamName from "./abbreviateTeamName";
 import shortenTeamName from "./shortenTeamName";
 
-const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError("Missing THIRD_PARTY_API_KEY_TEAM_ID"));
+const teamId = parseInt(
+	process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError("Missing THIRD_PARTY_API_KEY_TEAM_ID"),
+	10,
+);
 const abbreviatedItemsCount = parseInt(
 	process.env.ABBREVIATED_ITEMS_COUNT ?? throwError("Missing ABBREVIATED_ITEMS_COUNT"),
+	10,
 );
 
 function getCurrentPositionIndex(standings: Standing[]): number {

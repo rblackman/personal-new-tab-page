@@ -36,5 +36,25 @@
 		"clientKind": "git",
 		"enabled": true,
 		"useIgnoreFile": true
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["**/public/**/*.svg"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"noSvgWithoutTitle": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/extension/**"],
+			"linter": {
+				"domains": {
+					"next": "none"
+				}
+			}
+		}
+	]
 }

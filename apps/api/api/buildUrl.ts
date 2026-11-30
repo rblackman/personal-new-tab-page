@@ -2,11 +2,14 @@ import throwError from "@helpers/throwError";
 import dayjs from "dayjs";
 import "server-only";
 
-const teamId = parseInt(process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError("Missing THIRD_PARTY_API_KEY_TEAM_ID"));
-const leagueId = parseInt(process.env.THIRD_PARTY_API_LEAGUE_ID ?? throwError("Missing THIRD_PARTY_API_LEAGUE_ID"));
+const teamId = parseInt(
+	process.env.THIRD_PARTY_API_KEY_TEAM_ID ?? throwError("Missing THIRD_PARTY_API_KEY_TEAM_ID"),
+	10,
+);
+const leagueId = parseInt(process.env.THIRD_PARTY_API_LEAGUE_ID ?? throwError("Missing THIRD_PARTY_API_LEAGUE_ID"), 10);
 const endpoint = process.env.THIRD_PARTY_API_ENDPOINT ?? throwError("Missing THIRD_PARTY_API_ENDPOINT");
-const nextCount = parseInt(process.env.NEXT_COUNT ?? throwError("Missing NEXT_COUNT"));
-const previousCount = parseInt(process.env.PREVIOUS_COUNT ?? throwError("Missing PREVIOUS_COUNT"));
+const nextCount = parseInt(process.env.NEXT_COUNT ?? throwError("Missing NEXT_COUNT"), 10);
+const previousCount = parseInt(process.env.PREVIOUS_COUNT ?? throwError("Missing PREVIOUS_COUNT"), 10);
 
 export default function getSeason(date: Date | null = null): number {
 	const dayJsDate = dayjs(date ?? new Date());

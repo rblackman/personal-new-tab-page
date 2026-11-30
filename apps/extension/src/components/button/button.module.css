@@ -40,9 +40,6 @@
 	--button-outline: var(--button-color);
 }
 
-.button:active {
-}
-
 .button:disabled,
 .button.button.disabled {
 	cursor: not-allowed;

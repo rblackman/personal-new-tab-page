@@ -11,7 +11,7 @@ import { buildFixturesUrl, buildTableUrl } from "./buildUrl";
 
 const apiKey = process.env.THIRD_PARTY_API_KEY ?? throwError("Missing THIRD_PARTY_API_KEY");
 const host = process.env.THIRD_PARTY_API_HOST ?? throwError("Missing THIRD_PARTY_API_HOST");
-const revalidate = parseInt(process.env.REVALIDATE ?? "3600");
+const revalidate = parseInt(process.env.REVALIDATE ?? "3600", 10);
 const useSample = process.env.USE_SAMPLE_DATA === "true";
 
 function isRequestError<T>(value: T | RequestError): value is RequestError {

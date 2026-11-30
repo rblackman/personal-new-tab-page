@@ -7,7 +7,7 @@ import "server-only";
 
 const key = "cached-api-response";
 const cache = new NodeCache({
-	stdTTL: parseInt(process.env.REVALIDATE ?? throwError("REVALIDATE not set")),
+	stdTTL: parseInt(process.env.REVALIDATE ?? throwError("REVALIDATE not set"), 10),
 	useClones: false,
 	deleteOnExpire: true,
 });
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 
 	try {
 		data = await api.getData();
-	} catch (error) {
+	} catch {
 		return Response.json({}, { status: 500, statusText: "Internal Server Error" });
 	}
 
