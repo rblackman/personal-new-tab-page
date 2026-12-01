@@ -4,20 +4,12 @@
 }
 
 .table {
-	border-collapse: collapse;
 	inline-size: 100%;
 	font-size: var(--font-size-sm);
 }
 
 .r {
 	text-align: end;
-}
-
-.table .th,
-.table .td {
-	padding: var(--space-1);
-	text-align: start;
-	vertical-align: middle;
 }
 
 .legend {
@@ -37,9 +29,10 @@
 	gap: var(--space-1);
 }
 
+/* The same mark as a row's zone bar; the zone classes from leagueTableRow.module.css set its look. */
 .legendMark {
 	display: inline-block;
 	inline-size: 0;
 	block-size: 0.9rem;
-	border-inline-start: 0.25rem solid currentColor;
+	border-inline-start: 0.25rem var(--zone-style, solid) var(--zone-color, currentColor);
 }

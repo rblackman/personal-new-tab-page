@@ -78,7 +78,7 @@ export default function LeagueTable({ standings, caption, small, form, noHeader,
 				<ul className={styles.legend} aria-label="League zones">
 					{shownZones.map(({ key, label }) => (
 						<li key={key} className={styles.legendItem}>
-							<span className={clsx(styles.legendMark, rowStyles.modifier, rowStyles[key])} aria-hidden="true" />
+							<span className={clsx(styles.legendMark, rowStyles[key])} aria-hidden="true" />
 							{label}
 						</li>
 					))}

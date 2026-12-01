@@ -1,24 +1,20 @@
 .img {
+	flex: none;
 	block-size: 1.25rem;
 	inline-size: 1.25rem;
 	object-fit: contain;
 	display: block;
-	margin-inline-end: 0.2rem;
 }
 
 .team {
 	display: flex;
 	align-items: center;
+	gap: var(--space-2);
 }
 
 /* The team cell is the row's header; it keeps the look of an ordinary cell. */
 .teamCell {
 	font-weight: 400;
-}
-
-.sm {
-	inline-size: auto;
-	white-space: nowrap;
 }
 
 .smr {
@@ -37,27 +33,37 @@
 
 /*
  * The league zones differ in line style as well as color, so they don't rely on color alone
- * (WCAG 1.4.1). The table card's legend uses the same marks.
+ * (WCAG 1.4.1). The bar is drawn inside the position cell, from the top of the row to the bottom,
+ * with room before the number. The table card's legend uses the same zone classes.
  */
 .modifier {
-	border-inline-start: 0.25rem solid transparent;
+	position: relative;
+	padding-inline-start: calc(0.25rem + var(--space-2));
+}
+
+.modifier::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	border-inline-start: 0.25rem var(--zone-style, solid) var(--zone-color, transparent);
 }
 
 .cl {
-	border-inline-start-color: var(--zone-cl);
+	--zone-color: var(--zone-cl);
 }
 
 .el {
-	border-inline-start-style: dashed;
-	border-inline-start-color: var(--zone-el);
+	--zone-style: dashed;
+	--zone-color: var(--zone-el);
 }
 
 .ecl {
-	border-inline-start-style: dotted;
-	border-inline-start-color: var(--zone-ecl);
+	--zone-style: dotted;
+	--zone-color: var(--zone-ecl);
 }
 
 .rel {
-	border-inline-start-style: double;
-	border-inline-start-color: var(--zone-rel);
+	--zone-style: double;
+	--zone-color: var(--zone-rel);
 }

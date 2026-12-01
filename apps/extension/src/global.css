@@ -1,6 +1,7 @@
 /*
  * Shared tokens for the new tab and options pages, in the same style as the RyanBakes site.
- * Colors use light-dark(), so both pages follow the system's light or dark setting. Text colors
+ * Colors use light-dark(), so both pages follow the system's light or dark setting, or the theme
+ * chosen in the options page (data-theme on the root, see storage/theme.ts). Text colors
  * are picked to keep at least 4.5:1 against a card's surface over any background.
  */
 :root {
@@ -80,6 +81,14 @@
 	--animate-duration: 0.2s;
 }
 
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	:root {
 		--animate-duration: 0s;
@@ -157,41 +166,36 @@ pre {
 	transform: none;
 }
 
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td {
+/* Wrapped in :where() so these resets never outrank the table rules below or a component's own. */
+:where(table, caption, tbody, tfoot, thead, tr, th, td) {
 	margin: 0;
 	padding: 0;
 	border: 0;
 	font: inherit;
-	vertical-align: baseline;
 }
 
-table {
-	border-collapse: collapse;
+:where(table) {
+	/* Separate borders keep each cell's border inside its own box, so rows and stripes line up. */
+	border-collapse: separate;
 	border-spacing: 0;
+	font-variant-numeric: tabular-nums;
 }
 
 :where(table th, table td) {
-	padding: var(--space-1);
+	padding: var(--space-1) var(--space-2);
 	text-align: start;
 	vertical-align: middle;
 }
 
-/* Wrapped in :where() so a component's own row or cell styles win without extra specificity. */
 :where(table thead th) {
 	font-weight: 700;
-	padding: 0 var(--space-1) 0.1rem var(--space-1);
+	padding-block: 0 var(--space-1);
 	font-size: var(--font-size-xs);
+	color: var(--text-muted);
 }
 
 :where(table tbody > tr) > * {
-	border-block-start: 0.05rem solid var(--border);
+	border-block-start: 0.0625rem solid var(--border);
 }
 
 :where(table tbody tr:nth-child(even)) > * {
