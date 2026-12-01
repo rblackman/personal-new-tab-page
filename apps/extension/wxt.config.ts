@@ -15,6 +15,26 @@ const contentSecurityPolicy = ["script-src 'self'", "object-src 'none'", "base-u
 	"; ",
 );
 
+/** The API the extension calls when the build doesn't set WXT_API_ORIGIN. */
+const defaultApiOrigin = "https://tottenham-api.vercel.app";
+
+/**
+ * Reads WXT_API_ORIGIN from the environment or a .env file, so a build can point at another host
+ * without a code change. WXT loads the .env files before it calls the manifest and vite functions,
+ * so read it there, not at the top of this file.
+ */
+function apiOrigin(): string {
+	const value = process.env.WXT_API_ORIGIN?.trim();
+	if (!value) {
+		return defaultApiOrigin;
+	}
+	const url = new URL(value);
+	if (url.protocol !== "https:") {
+		throw new Error(`WXT_API_ORIGIN must use https, got ${value}`);
+	}
+	return url.origin;
+}
+
 // See https://wxt.dev/api/config.html
 export default defineConfig({
 	srcDir: "src",
@@ -22,7 +42,7 @@ export default defineConfig({
 	// Explicit imports keep files readable without knowing WXT's auto-import list.
 	imports: false,
 	modules: ["@wxt-dev/module-react"],
-	manifest: {
+	manifest: () => ({
 		name: "Spurs New Tab Page",
 		short_name: "COYS Tab",
 		description:
@@ -31,7 +51,7 @@ export default defineConfig({
 		key: publicKey,
 		minimum_chrome_version: "130",
 		permissions: ["alarms", "storage"],
-		host_permissions: ["https://tottenham-api.vercel.app/api/fixtures"],
+		host_permissions: [`${apiOrigin()}/api/fixtures`],
 		icons: {
 			32: "logo-32.png",
 			64: "logo-64.png",
@@ -41,8 +61,12 @@ export default defineConfig({
 		content_security_policy: {
 			extension_pages: contentSecurityPolicy,
 		},
-	},
+	}),
 	vite: () => ({
+		define: {
+			// Always set, so the code gets the default when the build doesn't override it.
+			"import.meta.env.WXT_API_ORIGIN": JSON.stringify(apiOrigin()),
+		},
 		build: {
 			// Store packages ship without source maps.
 			sourcemap: false,

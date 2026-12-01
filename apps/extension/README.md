@@ -9,6 +9,12 @@ See the [root README](../../README.md) for setup.
 | `pnpm build:extension` | Builds to `apps/extension/.output/chrome-mv3`, ready to load unpacked |
 | `pnpm --filter extension zip` | Store zips for Chrome (`zip:edge` for Edge) in `.output/` |
 
+## API host
+
+The extension calls `https://tottenham-api.vercel.app` unless the build sets `WXT_API_ORIGIN`. To
+build against another host, copy `.env.example` to `.env.local` (git ignores it), set the origin and
+rebuild. The build puts that origin in both the fetch URL and the manifest's `host_permissions`.
+
 ## Layout
 
 - `wxt.config.ts`: the manifest (permissions, CSP, icons) and build settings.

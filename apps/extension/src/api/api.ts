@@ -2,7 +2,7 @@ import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import { apiResponseSchema } from "@spurs-new-tab/api-types/apiResponse";
 import { z } from "zod";
 
-const url = "https://tottenham-api.vercel.app/api/fixtures";
+const url = `${import.meta.env.WXT_API_ORIGIN}/api/fixtures`;
 const apiKey =
 	"Lantern-Kiln-Headroom-Trading-Dork-Bonfire-Flying-Gout-Activity4-Diabolic-Wanting-Playing-Trombone-Undaunted-Truffle-Uncut-Gloss-Yin-Bazooka-Pushchair";
 
