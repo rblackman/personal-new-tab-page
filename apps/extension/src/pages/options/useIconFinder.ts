@@ -13,7 +13,9 @@ export type FinderState =
 	/** Icons are on other sites; the next click asks for those. */
 	| { kind: "needsAccess"; origins: string[]; targets: IconTarget[]; found: number }
 	| { kind: "done"; found: number; failed: string[] }
-	| { kind: "refused" };
+	| { kind: "refused" }
+	/** Site access couldn't be asked for at all; `message` says why and what to do. */
+	| { kind: "failed"; message: string };
 
 /**
  * Looks up link icons on their sites. Site access is asked for in the click that starts a lookup,
@@ -40,7 +42,14 @@ export function useIconFinder(onFound: (key: string, dataUrl: string) => void) {
 	async function run(targets: IconTarget[], origins: string[], foundBefore: number): Promise<void> {
 		// The permission request has to start before anything is awaited, or the browser drops it.
 		const request = requestAccess(origins);
-		const newlyGranted = await request;
+		let newlyGranted: string[] | null;
+		try {
+			newlyGranted = await request;
+		} catch (error) {
+			const message = error instanceof Error ? error.message : "Site access couldn't be asked for.";
+			setState({ kind: "failed", message });
+			return;
+		}
 		if (newlyGranted === null) {
 			setState({ kind: "refused" });
 			return;
@@ -114,6 +123,8 @@ export function describeFinder(state: FinderState, total: number): string {
 		}
 		case "refused":
 			return "Site access wasn't allowed, so no icons were fetched. You can upload one instead.";
+		case "failed":
+			return state.message;
 		case "done": {
 			if (state.found === 0 && state.failed.length === 0) {
 				return "Every link already has an icon.";

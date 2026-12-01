@@ -8,6 +8,7 @@ import {
 	rankCandidates,
 } from "./candidates";
 import { normalizeIcon } from "./normalizeIcon";
+import { isCoveredBy } from "./sitePermissions";
 
 /**
  * Thrown when an icon is on a site the extension may not read yet. The options page asks for these
@@ -140,13 +141,31 @@ export async function findIcon(pageUrl: string): Promise<string> {
 	throw new Error(`${new URL(pageUrl).hostname} doesn't offer an icon this page can use. Upload one instead.`);
 }
 
+/** The installed manifest doesn't let this extension ask for site access, so no prompt can show. */
+export class SiteAccessUnavailableError extends Error {
+	constructor() {
+		super(
+			"This browser is still using the extension's old settings, which don't allow asking for site access. Reload the extension on the extensions page, then try again.",
+		);
+		this.name = "SiteAccessUnavailableError";
+	}
+}
+
 /**
  * Asks for permission to read these sites. Call it first thing in a click handler, before any
  * await, or the browser refuses to show the prompt. Returns the origins this call newly granted,
- * so they can be given back with releaseAccess once the icons are found.
+ * so they can be given back with releaseAccess once the icons are found, or null when the user
+ * says no. Throws SiteAccessUnavailableError when the loaded manifest doesn't cover the sites,
+ * as after rebuilding an unpacked extension without reloading it.
  */
 export async function requestAccess(origins: string[]): Promise<string[] | null> {
 	const unique = [...new Set(origins)];
+	// Reading the manifest is synchronous, so the click still counts for the prompt below.
+	const manifest = browser.runtime.getManifest() as { optional_host_permissions?: string[] };
+	const declared = manifest.optional_host_permissions ?? [];
+	if (!unique.every((origin) => isCoveredBy(origin, declared))) {
+		throw new SiteAccessUnavailableError();
+	}
 	const request = browser.permissions.request({ origins: unique });
 	const alreadyGranted = await Promise.all(unique.map((origin) => browser.permissions.contains({ origins: [origin] })));
 	if (!(await request)) {
