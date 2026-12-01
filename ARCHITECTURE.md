@@ -87,6 +87,19 @@ background added later starts out on. The page reads that list before its first 
 shows a background that's off; with all of them off it's plain. The list sits apart from
 `jsonData`, so it isn't in the JSON backup and doesn't count toward the links' 8 KB.
 
+Each background has a dark version in `public/bg/dark`, made by `scripts/darkBackgrounds.ts`: every
+color keeps its hue and lightness order but moves into a dark, less saturated range. CSS can't
+recolor an SVG loaded as an image, so `bg.module.css` names both files and shows the one that
+matches the theme.
+
+### Theme
+
+Colors are `light-dark()` pairs in `src/global.css`, so `color-scheme` on the root decides which
+half applies. The build keeps `light-dark()` as is (`cssTarget` is Chrome 130) rather than turning
+it into media-query fallbacks, which a manual override couldn't reach. `storage.sync` holds the
+choice under `theme`; both pages apply it before rendering (with a localStorage copy so there's no
+flash) and follow it when it changes in another tab.
+
 ### Link icons
 
 A link's `icon` is the id of an icon in `storage.local` under `linkIcons`, a map of id to a 64 px PNG

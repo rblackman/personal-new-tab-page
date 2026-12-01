@@ -491,6 +491,60 @@
 	background: var(--accent);
 }
 
+/* Theme */
+
+.themes {
+	display: grid;
+	gap: 0.5rem;
+	border-top: 0.0625rem solid var(--line-soft);
+	padding-top: 0.75rem;
+}
+
+.themeOptions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.themeOption {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: 2.25rem;
+	padding: 0.375rem 0.75rem;
+	border: 0.0625rem solid var(--line-soft);
+	border-radius: 0.5rem;
+	background: var(--surface);
+	cursor: pointer;
+}
+
+.themeOption[data-selected] {
+	border-color: var(--accent);
+}
+
+.themeOption[data-hovered] {
+	background: var(--accent-soft);
+}
+
+.themeOption[data-focus-visible] {
+	outline: var(--focus);
+	outline-offset: 0.125rem;
+}
+
+.radioDot {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	border: 0.125rem solid var(--line);
+	border-radius: 50%;
+	background: var(--surface);
+}
+
+.themeOption[data-selected] .radioDot {
+	border-color: var(--accent);
+	background: radial-gradient(circle, var(--accent) 0 40%, var(--surface) 45%);
+}
+
 /* JSON backup */
 
 .disclosure {
@@ -619,6 +673,12 @@
 		border-color: Highlight;
 		background: Highlight;
 		color: HighlightText;
+	}
+
+	.themeOption[data-selected] .radioDot {
+		forced-color-adjust: none;
+		border-color: Highlight;
+		background: radial-gradient(circle, Highlight 0 40%, Canvas 45%);
 	}
 
 	.list[data-drop-target],

@@ -11,6 +11,7 @@
 		"dev:edge": "wxt -b edge",
 		"zip": "wxt zip",
 		"zip:edge": "wxt zip -b edge",
+		"bg:dark": "node scripts/darkBackgrounds.ts",
 		"postinstall": "wxt prepare",
 		"typecheck": "wxt prepare && tsc --noEmit",
 		"test": "node --test \"src/**/*.test.ts\""

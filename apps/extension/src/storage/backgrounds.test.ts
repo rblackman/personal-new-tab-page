@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { darkenSvg } from "../components/bg/darken.ts";
 import {
 	backgroundIds,
 	enabledBackgrounds,
@@ -47,7 +48,7 @@ describe("pickBackground", () => {
 });
 
 describe("shipped backgrounds", () => {
-	it("lists every file in public/bg and has a style for each", () => {
+	it("lists every file in public/bg and has a light and dark style for each", () => {
 		const files = readdirSync(new URL("../../public/bg", import.meta.url))
 			.filter((name) => name.endsWith(".svg"))
 			.map((name) => name.replace(/\.svg$/, ""))
@@ -56,7 +57,26 @@ describe("shipped backgrounds", () => {
 
 		const css = readFileSync(new URL("../components/bg/bg.module.css", import.meta.url), "utf8");
 		for (const id of backgroundIds) {
-			assert.match(css, new RegExp(`\\.${id} \\{[^}]*/bg/${id}\\.svg`));
+			assert.match(css, new RegExp(`\\.${id} \\{[^}]*--bg-light: url\\("/bg/${id}\\.svg"\\)`));
+			assert.match(css, new RegExp(`\\.${id} \\{[^}]*--bg-dark: url\\("/bg/dark/${id}\\.svg"\\)`));
+		}
+	});
+});
+
+describe("dark backgrounds", () => {
+	it("are up to date with the light ones (run pnpm bg:dark if not)", () => {
+		const lightDir = new URL("../../public/bg/", import.meta.url);
+		const darkDir = new URL("dark/", lightDir);
+		const darkFiles = readdirSync(darkDir)
+			.filter((name) => name.endsWith(".svg"))
+			.sort();
+		assert.deepEqual(
+			darkFiles,
+			[...backgroundIds].sort().map((id) => `${id}.svg`),
+		);
+		for (const name of darkFiles) {
+			const light = readFileSync(new URL(name, lightDir), "utf8");
+			assert.equal(readFileSync(new URL(name, darkDir), "utf8"), darkenSvg(light), name);
 		}
 	});
 });

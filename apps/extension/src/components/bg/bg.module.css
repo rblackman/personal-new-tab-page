@@ -1,8 +1,23 @@
+/*
+ * Each background names its light and dark files; the page shows the one that matches the theme.
+ * The dark files are made from the light ones by `pnpm bg:dark` (see darken.ts).
+ */
 .bg {
 	min-block-size: 100dvh;
+	background-image: var(--bg-light);
 	background-attachment: fixed;
 	background-size: cover;
 	background-position: center;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .bg {
+		background-image: var(--bg-dark);
+	}
+}
+
+:root[data-theme="dark"] .bg {
+	background-image: var(--bg-dark);
 }
 
 /* A swatch scrolls with its box; a fixed background would be positioned against the window. */
@@ -13,45 +28,54 @@
 }
 
 .og {
-	background-image: url("/bg/og.svg");
-	background-color: var(--teal);
+	--bg-light: url("/bg/og.svg");
+	--bg-dark: url("/bg/dark/og.svg");
+	background-color: light-dark(var(--teal), #084446);
 }
 
 .clock {
-	background-image: url("/bg/clock.svg");
+	--bg-light: url("/bg/clock.svg");
+	--bg-dark: url("/bg/dark/clock.svg");
 }
 
 .dots {
-	background-image: url("/bg/dots.svg");
+	--bg-light: url("/bg/dots.svg");
+	--bg-dark: url("/bg/dark/dots.svg");
 }
 
 .prism {
-	background-image: url("/bg/prism.svg");
+	--bg-light: url("/bg/prism.svg");
+	--bg-dark: url("/bg/dark/prism.svg");
 	background-repeat: repeat;
 	background-size: auto;
 }
 
 .rainbow {
-	background-image: url("/bg/rainbow.svg");
+	--bg-light: url("/bg/rainbow.svg");
+	--bg-dark: url("/bg/dark/rainbow.svg");
 }
 
 .scales {
-	background-image: url("/bg/scales.svg");
+	--bg-light: url("/bg/scales.svg");
+	--bg-dark: url("/bg/dark/scales.svg");
 	background-repeat: repeat;
 	background-size: auto;
 }
 
 .cheese {
-	background-image: url("/bg/cheese.svg");
+	--bg-light: url("/bg/cheese.svg");
+	--bg-dark: url("/bg/dark/cheese.svg");
 }
 
 .triangle {
-	background-image: url("/bg/triangle.svg");
+	--bg-light: url("/bg/triangle.svg");
+	--bg-dark: url("/bg/dark/triangle.svg");
 	background-repeat: repeat;
 	background-size: 180px;
 }
 
 .noBg {
-	background-image: none;
+	--bg-light: none;
+	--bg-dark: none;
 	background-color: var(--page-bg);
 }

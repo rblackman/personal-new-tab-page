@@ -20,6 +20,7 @@ import {
 	stringifySettings,
 	syncItemQuotaBytes,
 } from "../../storage/settings";
+import { applyTheme, loadTheme, saveTheme, type Theme } from "../../storage/theme";
 import BackgroundPicker from "./backgroundPicker";
 import ColumnEditor from "./columnEditor";
 import {
@@ -42,18 +43,21 @@ import {
 import JsonPanel from "./jsonPanel";
 import LinkDialog, { type IconChange } from "./linkDialog";
 import styles from "./options.module.css";
+import ThemePicker from "./themePicker";
 import { describeFinder, useIconFinder } from "./useIconFinder";
 
 interface Stored {
 	text: string;
 	icons: Icons;
 	hiddenBackgrounds: BackgroundId[];
+	theme: Theme;
 }
 
 interface Saved {
 	settings: Settings;
 	icons: Icons;
 	backgrounds: BackgroundId[];
+	theme: Theme;
 }
 
 type Status = { kind: "idle" } | { kind: "info"; text: string } | { kind: "error"; text: string };
@@ -71,8 +75,10 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		settings: loaded.settings,
 		icons: pruneIcons(initial.icons, loaded.settings),
 		backgrounds: enabledBackgrounds(initial.hiddenBackgrounds),
+		theme: initial.theme,
 	}));
 	const [backgrounds, setBackgrounds] = useState<BackgroundId[]>(saved.backgrounds);
+	const [theme, setTheme] = useState<Theme>(saved.theme);
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
 	const [icons, setIcons] = useState<Icons>(initial.icons);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
@@ -94,7 +100,13 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		brokenSaved ||
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
 		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
-		backgrounds.join() !== saved.backgrounds.join();
+		backgrounds.join() !== saved.backgrounds.join() ||
+		theme !== saved.theme;
+
+	// Shows the chosen theme on this page straight away, before it's saved.
+	useEffect(() => {
+		applyTheme(theme);
+	}, [theme]);
 
 	useEffect(() => {
 		if (!dirty) {
@@ -154,7 +166,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			await saveSettings(settings);
 			await saveIcons(keptIcons);
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
-			setSaved({ settings, icons: keptIcons, backgrounds });
+			await saveTheme(theme);
+			setSaved({ settings, icons: keptIcons, backgrounds, theme });
 			setIcons(keptIcons);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
@@ -170,6 +183,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		setColumns(toDraft(saved.settings));
 		setIcons(saved.icons);
 		setBackgrounds(saved.backgrounds);
+		setTheme(saved.theme);
 		setStatus({ kind: "info", text: "Changes discarded." });
 	}
 
@@ -247,6 +261,14 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 				}}
 			/>
 
+			<ThemePicker
+				theme={theme}
+				onChange={(next) => {
+					setTheme(next);
+					setStatus({ kind: "idle" });
+				}}
+			/>
+
 			<JsonPanel
 				current={settings}
 				brokenText={loaded.ok ? undefined : initial.text}
@@ -308,12 +330,13 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 }
 
 async function loadStored(): Promise<Stored> {
-	const [text, icons, hiddenBackgrounds] = await Promise.all([
+	const [text, icons, hiddenBackgrounds, theme] = await Promise.all([
 		loadSettingsText(),
 		loadIcons(),
 		loadHiddenBackgrounds(),
+		loadTheme(),
 	]);
-	return { text, icons, hiddenBackgrounds };
+	return { text, icons, hiddenBackgrounds, theme };
 }
 
 export default function App() {

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+	<path fill="#535309" d="M0 0h1200v800H0z" />
+	<defs>
+		<radialGradient id="a" cx="0" cy="800" r="800" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#532e09" />
+			<stop offset="1" stop-color="#532e09" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="b" cx="1200" cy="800" r="800" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#095310" />
+			<stop offset="1" stop-color="#095310" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="c" cx="600" cy="0" r="600" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#350953" />
+			<stop offset="1" stop-color="#350953" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="d" cx="600" cy="800" r="600" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#535309" />
+			<stop offset="1" stop-color="#535309" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="e" cx="0" cy="0" r="800" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#530909" />
+			<stop offset="1" stop-color="#530909" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="f" cx="1200" cy="0" r="800" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#094453" />
+			<stop offset="1" stop-color="#094453" stop-opacity="0" />
+		</radialGradient>
+	</defs>
+	<path fill="url(#a)" d="M0 0h1200v800H0z" />
+	<path fill="url(#b)" d="M0 0h1200v800H0z" />
+	<path fill="url(#c)" d="M0 0h1200v800H0z" />
+	<path fill="url(#d)" d="M0 0h1200v800H0z" />
+	<path fill="url(#e)" d="M0 0h1200v800H0z" />
+	<path fill="url(#f)" d="M0 0h1200v800H0z" />
+</svg>
