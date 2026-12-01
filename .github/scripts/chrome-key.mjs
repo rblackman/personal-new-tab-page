@@ -3,7 +3,7 @@
 // escapes, the quoted value copied out of the JSON file, or the whole JSON file.
 //
 // With --check it prints nothing on success, also checks CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL, and on
-// failure describes the key's shape without printing any of it.
+// failure says what's wrong with the key without printing any of it.
 import { createPrivateKey } from "node:crypto";
 
 const fix = "jq -r .private_key key.json | gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY";
@@ -53,14 +53,16 @@ if (!process.argv.includes("--check")) {
 let failed = false;
 if (!loads(key)) {
 	failed = true;
-	const yesNo = (/** @type {boolean} */ found) => (found ? "found" : "missing");
-	const header = /-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(key);
-	const footer = /-----END [A-Z ]*PRIVATE KEY-----/.test(key);
-	const lines = key === "" ? 0 : key.split("\n").length;
-	console.log(
-		`::error::CHROME_SERVICE_ACCOUNT_PRIVATE_KEY isn't a private key that loads (BEGIN line ${yesNo(header)}, ` +
-			`END line ${yesNo(footer)}, ${lines} lines, ${key.length} characters). Set it again from the JSON file: ${fix}`,
-	);
+	// Fixed wording only: nothing derived from the key, not even its length, reaches the log.
+	let reason = "has its BEGIN and END lines but still doesn't load, so part of it is missing or changed";
+	if (key === "") {
+		reason = "is empty";
+	} else if (!/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(key)) {
+		reason = "has no BEGIN PRIVATE KEY line";
+	} else if (!/-----END [A-Z ]*PRIVATE KEY-----/.test(key)) {
+		reason = "has no END PRIVATE KEY line, so it was probably cut off";
+	}
+	console.log(`::error::CHROME_SERVICE_ACCOUNT_PRIVATE_KEY ${reason}. Set it again from the JSON file: ${fix}`);
 }
 
 const email = (process.env.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL ?? "").trim();

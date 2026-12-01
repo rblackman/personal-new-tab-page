@@ -124,8 +124,8 @@ for review. Nothing ships on a merge. It runs in two ways:
    needed when you want manual runs or local zips to carry the new version.
 
 Both ways check the Chrome secrets before building, so a wrong key stops the run before either
-store gets an upload. The check says what's wrong with the key (missing BEGIN or END line, length)
-without printing it.
+store gets an upload. The check says what's wrong with the key (empty, or a missing BEGIN or END
+line) without printing any of it.
 
 ### If a release fails partway
 
