@@ -2,16 +2,18 @@
 	display: grid;
 	/* minmax(0, 1fr), not 1fr, so a wide table can't stretch the column past the card. */
 	grid-template-columns: minmax(0, 1fr);
-	grid-template-rows: max-content max-content max-content max-content;
-	grid-template-areas: "matchup" "info" "table" "actions";
+	grid-template-rows: max-content max-content max-content;
+	grid-template-areas: "matchup" "info" "table";
 	place-content: space-evenly;
-	grid-gap: 1rem;
+	gap: var(--section-gap);
 	height: 100%;
+	/* Holds the details button in its corner. */
+	position: relative;
 }
 
 .fixtureWrap.past {
-	grid-template-rows: max-content max-content max-content;
-	grid-template-areas: "matchup" "info" "actions";
+	grid-template-rows: max-content max-content;
+	grid-template-areas: "matchup" "info";
 }
 
 .matchup {
@@ -37,27 +39,37 @@
 	}
 }
 
-.actions {
-	grid-area: actions;
-	display: flex;
-	justify-content: center;
-}
-
-/* Quiet, so the page stays clean, but at least 24px tall (WCAG 2.5.8). */
+/*
+ * A small icon in the card's top corner, so it adds no height. It sits in the card's padding, clear
+ * of the crest, and its 24px box meets WCAG 2.5.8 on any screen.
+ */
 .detailsButton {
-	min-block-size: 1.75rem;
-	padding: var(--space-1) var(--space-3);
-	border: 0.0625rem solid var(--border);
-	border-radius: 999px;
+	position: absolute;
+	inset-block-start: calc(-0.5 * var(--space-3));
+	inset-inline-end: calc(-0.5 * var(--space-3));
+	display: grid;
+	place-items: center;
+	inline-size: max(1.5rem, 24px);
+	block-size: max(1.5rem, 24px);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
 	background: transparent;
-	color: var(--link);
-	font: inherit;
-	font-size: var(--font-size-sm);
+	/* Muted, not faded, so the icon keeps 3:1 against the card (WCAG 1.4.11). */
+	color: var(--text-muted);
 	cursor: pointer;
-	transition: background-color var(--animate-duration) ease-out;
+	transition:
+		color var(--animate-duration) ease-out,
+		background-color var(--animate-duration) ease-out;
 }
 
-.detailsButton:hover {
+.detailsButton svg {
+	inline-size: 65%;
+	block-size: 65%;
+}
+
+.detailsButton:hover,
+.detailsButton:focus-visible {
+	color: var(--link);
 	background: var(--accent-soft);
-	color: var(--link-hover);
 }

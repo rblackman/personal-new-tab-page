@@ -41,15 +41,21 @@ export default function Fixture({ fixture, label }: Props) {
 					</div>
 				)}
 				{id !== undefined && (
-					<div className={styles.actions}>
-						<button type="button" className={styles.detailsButton} onClick={() => setDetailsOpen(true)}>
-							{hasScore ? "Match details" : "Match preview"}
-							<span className="visually-hidden">
-								{" "}
-								for {fixture.home.shortName} vs {fixture.away.shortName}
-							</span>
-						</button>
-					</div>
+					<button
+						type="button"
+						className={styles.detailsButton}
+						onClick={() => setDetailsOpen(true)}
+						title={hasScore ? "Match details" : "Match preview"}
+					>
+						<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+							<circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
+							<circle cx="8" cy="4.9" r="1" fill="currentColor" />
+							<path d="M8 7.25v4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+						</svg>
+						<span className="visually-hidden">
+							{hasScore ? "Match details" : "Match preview"} for {fixture.home.shortName} vs {fixture.away.shortName}
+						</span>
+					</button>
 				)}
 			</div>
 			{id !== undefined && (

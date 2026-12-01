@@ -79,6 +79,31 @@
 
 	/* Motion */
 	--animate-duration: 0.2s;
+
+	/*
+	 * Density. The new tab page should fit a laptop screen without scrolling, so on a short window
+	 * these come down (see the max-height query below) as well as the root font size.
+	 */
+	--page-gap: var(--space-4);
+	--section-gap: var(--space-4);
+	--link-gap: var(--space-3);
+	--link-size: 1.75rem;
+	--crest-size: 3rem;
+	--time-size: 2rem;
+	--heading-size: 1.5rem;
+}
+
+/* 60em is 960px: a laptop's window, and a 1080p one once the browser's toolbars are counted. */
+@media (max-height: 60em) {
+	:root {
+		--page-gap: var(--space-3);
+		--section-gap: var(--space-2);
+		--link-gap: var(--space-2);
+		--link-size: 1.5rem;
+		--crest-size: 2.25rem;
+		--time-size: 1.5rem;
+		--heading-size: 1.25rem;
+	}
 }
 
 :root[data-theme="light"] {
@@ -101,9 +126,13 @@
 	box-sizing: border-box;
 }
 
-/* A percentage, not pixels, so a larger browser font size still makes everything larger. */
+/*
+ * Percentages, not pixels, so a larger browser font size still makes everything larger. In between,
+ * the size follows the window's height: 125% on a tall 4K window, down to about 94% on a short
+ * laptop one, so the whole page shrinks to fit rather than scrolling. Zoom still works as usual.
+ */
 html {
-	font-size: 125%;
+	font-size: clamp(93.75%, 62.5% + 0.75vh, 125%);
 }
 
 body {
