@@ -12,8 +12,12 @@ and the privacy policy at `apps/api/app/privacy/page.tsx`.
   `EXTENSION_API_KEY` secret.
 - The zips always call `https://coys-api.com` and ignore `WXT_API_ORIGIN`, so a local
   `.env.local` pointing at another host can't end up in an upload.
-- An unpacked install keeps its ID through the key, so its links stay. A new store install gets its
-  own ID and starts with no links: copy them across with the JSON panel on the options page.
+- The manifest key derives the Chrome Web Store item's ID, `daineogimblkodikpoginajhbaglipol`, so an
+  unpacked install and the store install are the same extension. Before removing the unpacked one,
+  copy your links from the JSON panel on the options page: with browser sync off, removing it deletes
+  them. Link icons live in local storage and aren't in the JSON, so find or upload them again after
+  installing from the store. Edge gives its listing its own ID, so an Edge store install also starts
+  with no links: paste them in with the same JSON panel.
 
 ## Assets
 
@@ -101,22 +105,59 @@ for review. It runs only when you start it from the Actions tab. Its dry run (on
 nothing and checks only the Chrome Web Store sign-in: it makes no Edge request, so a wrong Edge key
 first shows up on a real run.
 
-1. **First release, by hand.** Neither store's API can create an extension. Upload the first zips
-   from CI's `extension-<sha>` artifact yourself, fill in the listing from this page, and submit.
-2. **Add the secrets** under Settings, Secrets and variables, Actions. Never paste them anywhere
-   else.
-3. **Each later release:** bump `version` in `apps/extension/package.json`, merge, then run the
-   workflow once as a dry run and once with the dry run off.
+1. **First release, by hand, Edge only.** Neither store's API can create an extension. The Chrome
+   item already exists, so Chrome needs nothing here. For Edge, follow "First Edge submission" below.
+2. **Add the secrets** under Settings, Secrets and variables, Actions, with "New repository secret".
+   Never paste them anywhere else.
+3. **Each release:** bump `version` in `apps/extension/package.json` past what each store has, merge,
+   then run the workflow once as a dry run and once with the dry run off.
+
+The Chrome item's ID is set in the workflow, since it's public. The secrets:
 
 | Secret | Where it comes from |
 | --- | --- |
-| `CHROME_EXTENSION_ID` | The item's ID, shown on its page in the Chrome Web Store developer dashboard. |
-| `CHROME_PUBLISHER_ID` | The ID in the dashboard's address after you pick your publisher: `devconsole/<publisher-id>`. |
-| `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` from a Google Cloud service account's JSON key. Set it up with Google's [service account guide](https://developer.chrome.com/docs/webstore/service-accounts), following "Use a JSON Web Token" and stopping once the JSON file is downloaded. |
+| `CHROME_PUBLISHER_ID` | In the Chrome Web Store developer dashboard, the ID in the address after you pick your publisher: `devconsole/<publisher-id>/...`. |
+| `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` from a Google Cloud service account's JSON key. See "Chrome service account" below. |
 | `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. `jq -r .private_key key.json \| gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` sets it without a copy and paste. Delete the JSON file afterwards. |
-| `EDGE_PRODUCT_ID` | Shown under the extension's name at the top of its Partner Center overview page. |
-| `EDGE_CLIENT_ID` and `EDGE_API_KEY` | Partner Center, Microsoft Edge, Publish API: create API credentials. See Microsoft's [Add-ons API guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/api/using-addons-api#before-you-begin). The API key expires, so renew it there when a run says it's refused. |
+| `EDGE_PRODUCT_ID` | Partner Center, Microsoft Edge, Overview, the extension, then "Product ID" under "Extension identity". It's also the GUID in the address between `microsoftedge/` and `/packages`. |
+| `EDGE_CLIENT_ID` and `EDGE_API_KEY` | Partner Center, Microsoft Edge, Publish API. See "Edge API credentials" below. |
 | `EXTENSION_API_KEY` | Already set: the key the production API expects. |
+
+### Chrome service account
+
+Google's [service account guide](https://developer.chrome.com/docs/webstore/service-accounts) has the
+detail. In short:
+
+1. In the Google Cloud console, create a project (or pick one), search for "Chrome Web Store API" and
+   enable it.
+2. Under IAM and admin, Service accounts, create a service account. It needs no roles.
+3. On the service account's Keys tab, add a key of type JSON. The file downloads once.
+4. In the Chrome Web Store developer dashboard, open Account and add the service account's email.
+   A publisher can have only one.
+5. Set the two `CHROME_SERVICE_ACCOUNT_*` secrets from the JSON as above, then delete the file.
+
+### Edge API credentials
+
+Do this after the first Edge submission, since the API only updates an existing extension.
+
+1. In Partner Center, under Microsoft Edge, open Publish API.
+2. If it offers the new experience, press Enable.
+3. Press Create API credentials. It can take a few minutes. Copy the Client ID and API key into the
+   two `EDGE_*` secrets. The key has an expiry date shown there; renew it on that page when a run says
+   it's refused.
+
+### First Edge submission
+
+1. Run the CI workflow on `main` (or use a run that already passed) and download `extension-<sha>`.
+   Use `extension-<version>-edge-store.zip` from it.
+2. In Partner Center, open Microsoft Edge, Overview, and press Create new extension. Upload the zip.
+3. **Availability:** public, all markets.
+4. **Properties:** category Productivity and the privacy policy URL from "Listing" above.
+5. **Store listings:** add English, paste the description from "Listing" above, and upload the 300x300
+   store logo, the screenshots and the promo tile from the Store assets workflow.
+6. **Submit:** paste the "Edge certification notes" below into the notes for certification, then
+   publish. Review takes up to seven business days.
+7. Copy the Product ID into `EDGE_PRODUCT_ID`, then set up the API credentials above.
 
 The workflow keeps the packages it submitted as the run's `publish-<sha>` artifact.
 
@@ -131,5 +172,9 @@ No account or sign-in is needed. Open a new tab to see the page; the match cards
 - **The club's name and marks.** "Spurs" and "Tottenham Hotspur" are the club's trademarks, and the
   page and screenshots show crests from the data service. The summary, description and privacy
   policy say it's unofficial. If a reviewer still objects, the fix is a name without the club's.
+- **Permission changes on the existing Chrome item.** The listed version asked for `alarms`, `storage`,
+  `tabs` and the old Vercel API host. This one drops `tabs`, adds `activeTab` and `search`, moves the
+  API host to `coys-api.com`, and adds optional access to every site. The new host is a new
+  permission warning, so Chrome disables the extension for existing users until they accept it.
 - **Optional access to every site.** Chrome can send extensions with broad host patterns to in-depth
   review, which can add days, even when the access is optional.

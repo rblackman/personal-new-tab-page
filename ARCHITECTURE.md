@@ -93,8 +93,9 @@ imports. The module build failed to register in Edge (status code 10).
 Links live in `storage.sync` under the key `jsonData`, as compact JSON text, so they follow the
 user between browsers signed in to the same account. A sync item is capped at 8 KB (key plus
 value), so the options page shows how much of that the links use and refuses to save past it. Storage belongs to the extension ID, which the
-manifest's public `key` keeps stable for unpacked installs. Store zips leave the key out, so a store
-install has its own ID and its own settings.
+manifest's public `key` keeps stable for unpacked installs. Store zips leave the key out, but the key
+derives the Chrome Web Store item's ID, so a Chrome store install shares the unpacked install's
+settings. Edge gives its listing its own ID, so an Edge store install has its own settings.
 
 The options page is a form built with react-aria-components: a title and a list of links per column,
 drag (or keyboard drag) to reorder or move links between columns, and a dialog to edit a link's

@@ -4,8 +4,9 @@ name: Publish extension
 # only when started by hand from the Actions tab, so nothing ships on a merge. A dry run signs in to
 # the Chrome Web Store but makes no Edge request, so Edge's credentials are first used on a real run.
 #
-# Each store needs the extension created by hand with a first upload before this can update it.
-# The secrets it reads, and where each comes from, are in apps/extension/STORE.md.
+# It can only update an existing item. The Chrome item exists already; Edge needs its first
+# submission made by hand in Partner Center. The secrets it reads, and where each comes from, are in
+# apps/extension/STORE.md.
 
 on:
   workflow_dispatch:
@@ -66,7 +67,9 @@ jobs:
           STORES: ${{ inputs.stores }}
           DRY_RUN: ${{ inputs.dry_run }}
           CHROME_API_VERSION: v2
-          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          # The existing Chrome Web Store item. It's public, and the manifest key in wxt.config.ts
+          # derives the same ID, so unpacked and store installs share their synced links.
+          CHROME_EXTENSION_ID: daineogimblkodikpoginajhbaglipol
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
           CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
