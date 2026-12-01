@@ -1,27 +1,30 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
+import type { BackgroundId } from "../../storage/backgrounds";
 import styles from "./bg.module.css";
 
-export type BgOptionsType = "clock" | "dots" | "og" | "prism" | "scales" | "cheese";
-
-export const BgOptions: BgOptionsType[] = ["clock", "dots", "og", "prism", "scales", "cheese"];
+const classNames: Record<BackgroundId | "none", string | undefined> = {
+	og: styles.og,
+	clock: styles.clock,
+	dots: styles.dots,
+	prism: styles.prism,
+	rainbow: styles.rainbow,
+	scales: styles.scales,
+	cheese: styles.cheese,
+	triangle: styles.triangle,
+	none: styles.noBg,
+};
 
 export interface BgProps {
-	bg: BgOptionsType | "none";
+	bg: BackgroundId | "none";
 	children: ReactNode;
 }
 
 export default function Bg({ bg, children }: BgProps) {
-	const classes = clsx(
-		styles.bg,
-		bg === "clock" && styles.clock,
-		bg === "dots" && styles.dots,
-		bg === "og" && styles.og,
-		bg === "prism" && styles.prism,
-		bg === "scales" && styles.scales,
-		bg === "cheese" && styles.cheese,
-		bg === "none" && styles.noBg,
-	);
+	return <div className={clsx(styles.bg, classNames[bg])}>{children}</div>;
+}
 
-	return <div className={classes}>{children}</div>;
+/** A small sample of a background, for the options page. Decorative, since its name sits beside it. */
+export function BgSwatch({ bg, className }: { bg: BackgroundId; className?: string }) {
+	return <span className={clsx(styles.bg, styles.swatch, classNames[bg], className)} aria-hidden="true" />;
 }

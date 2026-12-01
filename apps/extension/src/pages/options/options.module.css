@@ -416,6 +416,82 @@
 	gap: 0.5rem;
 }
 
+/* Backgrounds */
+
+.backgrounds {
+	display: grid;
+	gap: 0.5rem;
+	border-top: 0.0625rem solid var(--line-soft);
+	padding-top: 0.75rem;
+}
+
+.sectionTitle {
+	font-weight: 600;
+}
+
+.swatches {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+	gap: 0.75rem;
+}
+
+.swatchOption {
+	display: grid;
+	gap: 0.375rem;
+	padding: 0.375rem;
+	border: 0.0625rem solid var(--line-soft);
+	border-radius: 0.5rem;
+	background: var(--surface);
+	cursor: pointer;
+}
+
+.swatchOption[data-selected] {
+	border-color: var(--accent);
+}
+
+.swatchOption[data-hovered] {
+	background: var(--accent-soft);
+}
+
+.swatchOption[data-focus-visible] {
+	outline: var(--focus);
+	outline-offset: 0.125rem;
+}
+
+.swatch {
+	aspect-ratio: 16 / 10;
+	border-radius: 0.25rem;
+	border: 0.0625rem solid var(--line-soft);
+}
+
+.swatchOff {
+	opacity: 0.35;
+	filter: grayscale(1);
+}
+
+.swatchLabel {
+	display: flex;
+	gap: 0.375rem;
+	align-items: center;
+}
+
+.checkBox {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	border: 0.125rem solid var(--line);
+	border-radius: 0.25rem;
+	background: var(--surface);
+	color: var(--surface);
+}
+
+.swatchOption[data-selected] .checkBox {
+	border-color: var(--accent);
+	background: var(--accent);
+}
+
 /* JSON backup */
 
 .disclosure {
@@ -538,6 +614,12 @@
 	.letter,
 	.meterFill {
 		forced-color-adjust: none;
+	}
+
+	.swatchOption[data-selected] .checkBox {
+		border-color: Highlight;
+		background: Highlight;
+		color: HighlightText;
 	}
 
 	.list[data-drop-target],
