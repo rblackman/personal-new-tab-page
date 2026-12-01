@@ -13,9 +13,11 @@ and the privacy policy at `apps/api/app/privacy/page.tsx`.
 - The zips always call `https://coys-api.com` and ignore `WXT_API_ORIGIN`, so a local
   `.env.local` pointing at another host can't end up in an upload.
 - The manifest key derives the Chrome Web Store item's ID, `daineogimblkodikpoginajhbaglipol`, so an
-  unpacked install and the store install are the same extension and share their synced links. Remove
-  the unpacked one before installing from the store. Edge gives its listing its own ID, so an Edge
-  store install starts with no links: copy them across with the JSON panel on the options page.
+  unpacked install and the store install are the same extension. Before removing the unpacked one,
+  copy your links from the JSON panel on the options page: with browser sync off, removing it deletes
+  them. Link icons live in local storage and aren't in the JSON, so find or upload them again after
+  installing from the store. Edge gives its listing its own ID, so an Edge store install also starts
+  with no links: paste them in with the same JSON panel.
 
 ## Assets
 
