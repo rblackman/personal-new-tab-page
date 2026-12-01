@@ -105,10 +105,11 @@ for review. Nothing ships on a merge. It runs in two ways:
 
 - **On a published GitHub release.** The release tag sets the version (`v0.4.1` or `0.4.1`, one to
   four numbers up to 65535). Before building, the run fails if the tag is lower than `version` in
-  `apps/extension/package.json` or isn't higher than every earlier release tag, so a typo stops
-  before any store call. The tag's version is written into `package.json` on the runner only, so the
-  commit is unchanged. It ships to each store whose secrets are set and warns about any it skips, so
-  it works for Chrome before Edge's first upload. Pre-releases don't publish.
+  `apps/extension/package.json` or isn't higher than every earlier release tag (`1`, `1.0` and
+  `1.0.0` count as one version), so a typo stops before any store call. The tag's version is written
+  into `package.json` on the runner only, so the commit is unchanged. It ships to each store whose
+  secrets are all set and warns about any it skips, so it works for Chrome before Edge's first
+  upload. Pre-releases don't publish.
 - **By hand from the Actions tab.** Uses `package.json`'s version, can target one store, and is a dry
   run by default. A dry run uploads nothing and checks only the Chrome Web Store sign-in: it makes no
   Edge request, so a wrong Edge key first shows up on a real run.
