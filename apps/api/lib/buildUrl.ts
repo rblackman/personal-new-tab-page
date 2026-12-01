@@ -36,3 +36,18 @@ export function buildTableUrl(season: number): string {
 	console.debug("built table url", { url });
 	return url;
 }
+
+/** One match with its events, lineups, stats and player ratings. */
+export function buildFixtureDetailsUrl(fixtureId: number): string {
+	return `${endpoint}/fixtures?id=${fixtureId}`;
+}
+
+/** The last meetings between two teams. */
+export function buildHeadToHeadUrl(teamA: number, teamB: number, last: number): string {
+	return `${endpoint}/fixtures/headtohead?h2h=${teamA}-${teamB}&last=${last}`;
+}
+
+/** Players out of, or doubtful for, one match. */
+export function buildInjuriesUrl(fixtureId: number): string {
+	return `${endpoint}/injuries?fixture=${fixtureId}`;
+}

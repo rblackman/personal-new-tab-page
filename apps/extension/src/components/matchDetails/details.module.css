@@ -1,0 +1,333 @@
+.view {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	container-type: inline-size;
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.heading {
+	margin: 0;
+	font-size: var(--font-size-base);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+}
+
+.subheading {
+	margin: 0 0 var(--space-2);
+	font-size: var(--font-size-base);
+	font-weight: 600;
+}
+
+.muted {
+	color: var(--text-muted);
+}
+
+.strong {
+	font-weight: 600;
+}
+
+.columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: var(--space-4) var(--space-5);
+}
+
+.updated {
+	margin: 0;
+	padding-block-start: var(--space-3);
+	border-block-start: 0.0625rem solid var(--border);
+	color: var(--text-muted);
+	font-size: var(--font-size-sm);
+}
+
+/* Timeline: home events on the left of the clock, away events on the right, as on TV. */
+.timeline {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.event {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-2);
+	padding-block: var(--space-1);
+}
+
+.event:nth-child(odd) {
+	background: var(--surface-stripe);
+	border-radius: var(--radius-sm);
+}
+
+.clock {
+	grid-column: 2;
+	grid-row: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.home .eventText {
+	grid-column: 1;
+	grid-row: 1;
+	text-align: end;
+}
+
+.away .eventText {
+	grid-column: 3;
+	grid-row: 1;
+}
+
+/* Narrow: one column, with the clock first. Side is in the hidden label and the stripe colour. */
+@container (max-width: 28rem) {
+	.event {
+		grid-template-columns: 4.5rem minmax(0, 1fr);
+		border-inline-start: 0.1875rem solid transparent;
+		padding-inline-start: var(--space-1);
+	}
+
+	.event.away {
+		border-inline-start-color: var(--border-strong);
+	}
+
+	.clock {
+		grid-column: 1;
+		justify-content: flex-start;
+	}
+
+	.home .eventText,
+	.away .eventText {
+		grid-column: 2;
+		text-align: start;
+	}
+}
+
+.marker {
+	flex: none;
+	inline-size: 0.6rem;
+	block-size: 0.6rem;
+	border-radius: 50%;
+	background: var(--border-strong);
+}
+
+.goal,
+.penalty,
+.ownGoal {
+	background: var(--good);
+}
+
+.ownGoal {
+	background: var(--bad);
+}
+
+.missedPenalty {
+	background: transparent;
+	border: 0.125rem solid var(--bad);
+}
+
+.yellowCard,
+.secondYellow,
+.redCard {
+	inline-size: 0.5rem;
+	block-size: 0.7rem;
+	border-radius: 0.1rem;
+	background: #f2c200;
+}
+
+.secondYellow {
+	background: linear-gradient(135deg, #f2c200 50%, #d62a1e 50%);
+}
+
+.redCard {
+	background: #d62a1e;
+}
+
+.substitution {
+	background: var(--link);
+}
+
+.var {
+	border-radius: 0.1rem;
+	background: var(--text-muted);
+}
+
+/* Stats: the value either side of the label, and a bar under the label showing the home share. */
+.stats {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.stats td,
+.stats th {
+	padding: var(--space-1) var(--space-2);
+}
+
+.statValue {
+	inline-size: 4.5rem;
+	font-weight: 600;
+}
+
+.statValue.end {
+	text-align: end;
+}
+
+.statLabel {
+	font-weight: 400;
+	text-align: center;
+	color: var(--text-muted);
+	background:
+		linear-gradient(to right, var(--teal) calc(var(--home-share) * 100%), var(--border) calc(var(--home-share) * 100%))
+		bottom / 100% 0.25rem no-repeat;
+	padding-block-end: calc(var(--space-1) + 0.35rem);
+}
+
+/* Team sheets. */
+.players {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.player {
+	display: grid;
+	grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+	gap: var(--space-2);
+	padding: 0.15rem var(--space-1);
+	font-variant-numeric: tabular-nums;
+}
+
+.player:nth-child(odd) {
+	background: var(--surface-stripe);
+}
+
+.number {
+	color: var(--text-muted);
+	text-align: end;
+}
+
+.playerName {
+	overflow-wrap: anywhere;
+}
+
+.rating {
+	font-weight: 600;
+}
+
+.subs {
+	margin-block: var(--space-2);
+}
+
+.subs summary {
+	cursor: pointer;
+	padding-block: var(--space-1);
+	color: var(--link);
+}
+
+.subs[open] summary {
+	margin-block-end: var(--space-1);
+}
+
+.teamSheet p {
+	margin: var(--space-2) 0 0;
+}
+
+/* Last meetings. */
+.meetings {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.meeting {
+	display: grid;
+	grid-template-columns: 7rem minmax(0, 1fr) 3.5rem minmax(0, 1fr);
+	grid-template-areas: "date home score away" "date competition competition competition";
+	align-items: center;
+	gap: 0 var(--space-2);
+	padding: var(--space-1) var(--space-2);
+}
+
+.meeting:nth-child(odd) {
+	background: var(--surface-stripe);
+	border-radius: var(--radius-sm);
+}
+
+.meetingDate {
+	grid-area: date;
+	color: var(--text-muted);
+	font-size: var(--font-size-sm);
+}
+
+.meetingHome {
+	grid-area: home;
+	text-align: end;
+}
+
+.meetingAway {
+	grid-area: away;
+}
+
+.meetingScore {
+	grid-area: score;
+	text-align: center;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.meetingCompetition {
+	grid-area: competition;
+	text-align: center;
+	color: var(--text-muted);
+	font-size: var(--font-size-xs);
+}
+
+@container (max-width: 28rem) {
+	.meeting {
+		grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1fr);
+		grid-template-areas: "date date date" "home score away" "competition competition competition";
+	}
+
+	.meetingDate {
+		text-align: center;
+	}
+}
+
+/* Team news. */
+.news {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.out {
+	color: var(--bad);
+	font-weight: 600;
+}
+
+.doubt {
+	color: var(--zone-ecl);
+	font-weight: 600;
+}

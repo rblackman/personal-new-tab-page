@@ -18,6 +18,7 @@ Core principle:
 │   ├── api/                    Next.js proxy in front of API-Football, deployed on Vercel
 │   │   ├── app/api/fixtures/   GET: fixtures, last results and the short table in one response
 │   │   ├── app/api/health/     GET: status and the last reported upstream quota, cache only
+│   │   ├── app/api/match/[id]/ GET: one match's details (result) or preview (upcoming), on demand
 │   │   ├── lib/                server code: upstream requests, cache, schedule, parsing
 │   │   ├── helpers/            API key check and small utilities
 │   │   └── sampleData/         saved upstream responses for local work and CI
@@ -25,7 +26,7 @@ Core principle:
 │       ├── wxt.config.ts       the manifest (permissions, CSP, API host) and build settings
 │       └── src/
 │           ├── entrypoints/    newtab, options and the background service worker
-│           ├── api/            the one fetch to the API, validated with Zod
+│           ├── api/            fetches to the API, validated with Zod
 │           ├── storage/        storage keys, Zod schemas and safe fallbacks
 │           ├── state/          Jotai atoms that mirror chrome.storage
 │           ├── pages/          newTab and options page components
@@ -52,14 +53,37 @@ API-Football ──► apps/api (Runtime Cache) ──► background worker ─�
    stale data is served and upstream is retried after 15 minutes.
 3. **Response.** `/api/fixtures` checks the `X-ApiKey` header and returns `ApiResponse`, including
    `refreshAfter`, the time the API expects newer data.
-4. **Background worker.** The only extension code that calls the API (`src/api/api.ts`). It
+4. **Background worker.** The only extension code that polls the API (`src/api/api.ts`). It
    validates the response against `apiResponseSchema`, saves it to `storage.local`, and sets an
    alarm for one minute after `refreshAfter`, kept between 5 and 60 minutes. A failure saves the
    error message and retries after 15 minutes, leaving the last good data in place.
-5. **Pages.** The new tab page never fetches. It reads storage through Jotai atoms
+5. **Pages.** The new tab page never fetches match data; only match details, below. It reads storage through Jotai atoms
    (`src/state/storageAtom.ts`), which suspend until storage answers and then follow
    `storage.onChanged`, so an update from the worker re-renders in place. A tab that opens with
    missing or stale data, or a press of Try again, sends a `refresh` message to the worker.
+
+## Match details flow
+
+Each fixture card with an upstream match id has a Match details (result) or Match preview
+(upcoming) button. Nothing is fetched until it's pressed, so the page itself costs no extra calls.
+
+```text
+API-Football ──► apps/api (Runtime Cache) ──► new tab page ──► storage.local (settled only)
+                  /api/match/[id]              on open           settledMatchDetails
+```
+
+1. **API.** `/api/match/[id]` checks the key and only answers for ids in the cached team fixtures,
+   so a made-up id can't spend quota. A match that has kicked off gets `fixtures?id=` (events,
+   stats, lineups and ratings): one call, refreshed every 5 minutes while live, every 30 for six
+   hours after full time, then kept for a year. A match to come gets `fixtures/headtohead` (kept
+   until kickoff, at most 7 days) and `injuries?fixture=` (at most 12 hours). The league positions
+   come from the table the page already has.
+2. **Extension.** `src/api/matchDetails.ts` keeps one promise per match while the page is open, so
+   reopening a dialog asks once, until the response's `refreshAfter`. A result the API won't
+   refresh for a week counts as settled and is saved in `storage.local` under
+   `settledMatchDetails` (the newest 20), so opening it again never calls the API.
+3. **Dialog.** `components/matchDetails` is a native `<dialog>` opened with `showModal()`: focus
+   stays inside, Escape and a click on the backdrop close it, and focus goes back to the button.
 
 The worker is built as a classic service worker: one self-contained `background.js` with no
 imports. The module build failed to register in Edge (status code 10).

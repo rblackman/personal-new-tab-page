@@ -32,6 +32,10 @@ The background service worker fetches from the API on an alarm (5 to 60 minutes,
 read storage and update when it changes. A new tab that finds missing or stale data asks the
 background to refresh, and a failed update leaves the last good data on screen with a retry button.
 
+Match details are the one exception. A fixture card's Match details or Match preview button opens
+a dialog, and only then does the page call `/api/match/[id]`. Details of a settled match are kept in
+`storage.local`, so opening it again costs nothing.
+
 ## Links, icons and backgrounds
 
 Right-click the extension's icon and choose Options, or use the button on an empty new tab page.

@@ -2,16 +2,16 @@
 	display: grid;
 	/* minmax(0, 1fr), not 1fr, so a wide table can't stretch the column past the card. */
 	grid-template-columns: minmax(0, 1fr);
-	grid-template-rows: max-content max-content max-content;
-	grid-template-areas: "matchup" "info" "table";
+	grid-template-rows: max-content max-content max-content max-content;
+	grid-template-areas: "matchup" "info" "table" "actions";
 	place-content: space-evenly;
 	grid-gap: 1rem;
 	height: 100%;
 }
 
 .fixtureWrap.past {
-	grid-template-rows: max-content max-content;
-	grid-template-areas: "matchup" "info";
+	grid-template-rows: max-content max-content max-content;
+	grid-template-areas: "matchup" "info" "actions";
 }
 
 .matchup {
@@ -35,4 +35,29 @@
 	.table img {
 		display: none;
 	}
+}
+
+.actions {
+	grid-area: actions;
+	display: flex;
+	justify-content: center;
+}
+
+/* Quiet, so the page stays clean, but at least 24px tall (WCAG 2.5.8). */
+.detailsButton {
+	min-block-size: 1.75rem;
+	padding: var(--space-1) var(--space-3);
+	border: 0.0625rem solid var(--border);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--link);
+	font: inherit;
+	font-size: var(--font-size-sm);
+	cursor: pointer;
+	transition: background-color var(--animate-duration) ease-out;
+}
+
+.detailsButton:hover {
+	background: var(--accent-soft);
+	color: var(--link-hover);
 }

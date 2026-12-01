@@ -1,0 +1,264 @@
+// Turns API-Football's match details into the shape the extension shows. Kept free of
+// server-only imports and path aliases so `node --test` can run it directly.
+import type {
+	Injury,
+	Lineup,
+	LineupPlayer,
+	MatchEvent,
+	MatchEventKind,
+	MatchStat,
+	Side,
+} from "@spurs-new-tab/api-types/matchDetails";
+import type {
+	MatchWithDetails,
+	ThirdPartyEvent,
+	ThirdPartyInjury,
+	ThirdPartyLineup,
+	ThirdPartyLineupPlayer,
+	ThirdPartyTeamPlayers,
+} from "../types/thirdParty/matchDetails.ts";
+
+/** The stats shown, in this order, with the labels the dialog uses. Others are left out. */
+const shownStats: { type: string; label: string }[] = [
+	{ type: "Ball Possession", label: "Possession" },
+	{ type: "expected_goals", label: "Expected goals" },
+	{ type: "Total Shots", label: "Shots" },
+	{ type: "Shots on Goal", label: "Shots on target" },
+	{ type: "Corner Kicks", label: "Corners" },
+	{ type: "Goalkeeper Saves", label: "Saves" },
+	{ type: "Passes %", label: "Pass accuracy" },
+	{ type: "Fouls", label: "Fouls" },
+	{ type: "Offsides", label: "Offsides" },
+];
+
+type Sides = { home: number; away: number };
+
+function sideOf(teamId: number, sides: Sides): Side | null {
+	if (teamId === sides.home) {
+		return "home";
+	}
+	if (teamId === sides.away) {
+		return "away";
+	}
+	return null;
+}
+
+function eventKind(event: ThirdPartyEvent): MatchEventKind | null {
+	const type = event.type.toLowerCase();
+	const detail = event.detail.toLowerCase();
+
+	if (type === "goal") {
+		if (detail === "own goal") {
+			return "ownGoal";
+		}
+		if (detail === "missed penalty") {
+			return "missedPenalty";
+		}
+		if (detail === "penalty") {
+			return "penalty";
+		}
+		return "goal";
+	}
+	if (type === "card") {
+		if (detail.startsWith("second yellow")) {
+			return "secondYellow";
+		}
+		if (detail.startsWith("red")) {
+			return "redCard";
+		}
+		return "yellowCard";
+	}
+	if (type === "subst") {
+		return "substitution";
+	}
+	if (type === "var") {
+		return "var";
+	}
+	return null;
+}
+
+type Squad = { starters: Set<string>; bench: Set<string> };
+
+function playerKey(id: number | null, name: string | null): string | null {
+	if (id !== null) {
+		return `id:${id}`;
+	}
+	return name === null ? null : `name:${name}`;
+}
+
+function squadOf(lineup: ThirdPartyLineup | undefined): Squad {
+	const keys = (players: ThirdPartyLineupPlayer[]) =>
+		new Set(players.flatMap(({ player }) => playerKey(player.id, player.name) ?? []));
+	return { starters: keys(lineup?.startXI ?? []), bench: keys(lineup?.substitutes ?? []) };
+}
+
+/**
+ * Upstream doesn't say which of a substitution's two players came on, and its order has changed
+ * over time. The lineup settles it: a starter can only go off, and a substitute's first move is on.
+ */
+function cameOnFirst(event: ThirdPartyEvent, squad: Squad): boolean {
+	const player = playerKey(event.player.id, event.player.name);
+	const other = playerKey(event.assist.id, event.assist.name);
+	if (player !== null && squad.bench.has(player)) {
+		return true;
+	}
+	if (other !== null && squad.starters.has(other)) {
+		return true;
+	}
+	return false;
+}
+
+export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup[], sides: Sides): MatchEvent[] {
+	const parsed: MatchEvent[] = [];
+
+	for (const event of events) {
+		// A shootout is shown by the score, not as goals in the 120th minute.
+		if (event.comments?.toLowerCase().includes("shootout")) {
+			continue;
+		}
+		const side = sideOf(event.team.id, sides);
+		const kind = eventKind(event);
+		if (side === null || kind === null) {
+			continue;
+		}
+
+		let player = event.player.name;
+		let other = event.assist.name;
+		if (kind === "substitution") {
+			const squad = squadOf(lineups.find(({ team }) => team.id === event.team.id));
+			if (cameOnFirst(event, squad)) {
+				[player, other] = [other, player];
+			}
+		}
+
+		parsed.push({
+			minute: event.time.elapsed,
+			extra: event.time.extra ?? null,
+			side,
+			kind,
+			player,
+			other,
+			detail: event.detail,
+		});
+	}
+
+	return parsed.sort((a, b) => a.minute - b.minute || (a.extra ?? 0) - (b.extra ?? 0));
+}
+
+function numeric(value: number | string | null | undefined): number {
+	if (value === null || value === undefined) {
+		return 0;
+	}
+	const parsed = typeof value === "number" ? value : parseFloat(value);
+	return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function shown(value: number | string | null | undefined): string {
+	if (value === null || value === undefined) {
+		return "0";
+	}
+	return String(value);
+}
+
+export function parseStats(statistics: MatchWithDetails["statistics"], sides: Sides): MatchStat[] {
+	const home = statistics?.find(({ team }) => team.id === sides.home)?.statistics ?? [];
+	const away = statistics?.find(({ team }) => team.id === sides.away)?.statistics ?? [];
+	const stats: MatchStat[] = [];
+
+	for (const { type, label } of shownStats) {
+		const homeStat = home.find((stat) => stat.type === type);
+		const awayStat = away.find((stat) => stat.type === type);
+		if (!homeStat && !awayStat) {
+			continue;
+		}
+		if ((homeStat?.value ?? null) === null && (awayStat?.value ?? null) === null) {
+			continue;
+		}
+
+		const homeValue = numeric(homeStat?.value);
+		const awayValue = numeric(awayStat?.value);
+		const total = homeValue + awayValue;
+		stats.push({
+			label,
+			home: shown(homeStat?.value),
+			away: shown(awayStat?.value),
+			homeShare: total > 0 ? homeValue / total : 0.5,
+		});
+	}
+
+	return stats;
+}
+
+type PlayerExtras = Map<number, { rating: number | null; captain: boolean }>;
+
+function playerExtras(players: ThirdPartyTeamPlayers | undefined): PlayerExtras {
+	const extras: PlayerExtras = new Map();
+	for (const { player, statistics } of players?.players ?? []) {
+		const games = statistics[0]?.games;
+		const rating = games?.rating ? parseFloat(games.rating) : null;
+		extras.set(player.id, {
+			rating: rating !== null && Number.isFinite(rating) ? rating : null,
+			captain: games?.captain === true,
+		});
+	}
+	return extras;
+}
+
+function lineupPlayer({ player }: ThirdPartyLineupPlayer, extras: PlayerExtras): LineupPlayer {
+	const extra = player.id === null ? undefined : extras.get(player.id);
+	return {
+		number: player.number ?? null,
+		name: player.name,
+		position: player.pos ?? null,
+		rating: extra?.rating ?? null,
+		captain: extra?.captain ?? false,
+	};
+}
+
+export function parseLineup(
+	lineup: ThirdPartyLineup | undefined,
+	players: ThirdPartyTeamPlayers | undefined,
+): Lineup | null {
+	if (!lineup || lineup.startXI.length === 0) {
+		return null;
+	}
+	const extras = playerExtras(players);
+	return {
+		formation: lineup.formation ?? null,
+		coach: lineup.coach?.name ?? null,
+		startXI: lineup.startXI.map((player) => lineupPlayer(player, extras)),
+		substitutes: lineup.substitutes.map((player) => lineupPlayer(player, extras)),
+	};
+}
+
+export function parseLineups(match: MatchWithDetails, sides: Sides): { home: Lineup | null; away: Lineup | null } {
+	const lineups = match.lineups ?? [];
+	const players = match.players ?? [];
+	const forTeam = (id: number) =>
+		parseLineup(
+			lineups.find(({ team }) => team.id === id),
+			players.find(({ team }) => team.id === id),
+		);
+	return { home: forTeam(sides.home), away: forTeam(sides.away) };
+}
+
+export function parseInjuries(rows: ThirdPartyInjury[], sides: Sides): Injury[] {
+	const injuries: Injury[] = [];
+	for (const { player, team } of rows) {
+		const side = sideOf(team.id, sides);
+		if (side === null) {
+			continue;
+		}
+		injuries.push({
+			side,
+			player: player.name,
+			status: player.type.toLowerCase() === "questionable" ? "doubtful" : "out",
+			reason: player.reason ?? null,
+		});
+	}
+	return injuries;
+}
+
+export function sidesOf(match: MatchWithDetails): Sides {
+	return { home: match.teams.home.id, away: match.teams.away.id };
+}

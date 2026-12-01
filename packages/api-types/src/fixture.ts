@@ -17,6 +17,11 @@ export const competitionSchema = z.object({
 export type Competition = z.infer<typeof competitionSchema>;
 
 export const fixtureSchema = z.object({
+	/**
+	 * Upstream's id for the match, used to ask for its details. Optional, so data cached before the
+	 * field existed still parses; the details button only shows when it's there.
+	 */
+	id: z.number().int().positive().optional(),
 	/** Kickoff (ISO 8601). */
 	date: z.string(),
 	home: teamSchema,
