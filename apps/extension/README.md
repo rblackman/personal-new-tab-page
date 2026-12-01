@@ -18,6 +18,7 @@ permission justifications, privacy answers and asset checklist.
 The extension calls `https://tottenham-api.vercel.app` unless the build sets `WXT_API_ORIGIN`. To
 build against another host, copy `.env.example` to `.env.local` (git ignores it), set the origin and
 rebuild. The build puts that origin in both the fetch URL and the manifest's `host_permissions`.
+Store packages (`zip`, `zip:edge`) ignore the override and always use the default.
 
 The build also reads `WXT_API_KEY`, the `X-ApiKey` value the API expects, the same way. A build
 without it works against a local API but the production API refuses it, and store packages

@@ -36,7 +36,8 @@ To try the extension, build it and load `apps/extension/.output/chrome-mv3` as a
 from `chrome://extensions` or `edge://extensions` with developer mode on.
 
 The extension calls `https://tottenham-api.vercel.app` by default. To build against another host,
-copy `apps/extension/.env.example` to `apps/extension/.env.local` and set `WXT_API_ORIGIN`.
+copy `apps/extension/.env.example` to `apps/extension/.env.local` and set `WXT_API_ORIGIN`. Store
+packages always use the default host.
 
 ## Deployment
 
