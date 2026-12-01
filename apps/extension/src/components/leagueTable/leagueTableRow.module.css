@@ -37,7 +37,8 @@
  * (WCAG 1.4.1). The bar is drawn inside the position cell, from the top of the row to the bottom,
  * with room before the number. The table card's legend uses the same zone classes.
  */
-.modifier {
+/* td.modifier, so the small table's tighter padding never takes the bar's room away. */
+td.modifier {
 	position: relative;
 	padding-inline-start: calc(0.25rem + var(--space-2));
 }

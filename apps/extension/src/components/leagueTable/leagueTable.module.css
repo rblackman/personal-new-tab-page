@@ -12,6 +12,11 @@
 	text-align: end;
 }
 
+/* The two-row table in a fixture card has little room, so its cells sit closer together. */
+.small :where(th, td) {
+	padding-inline: var(--space-1);
+}
+
 .legend {
 	display: flex;
 	flex-wrap: wrap;

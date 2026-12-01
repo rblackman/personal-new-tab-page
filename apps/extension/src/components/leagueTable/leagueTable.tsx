@@ -36,7 +36,7 @@ export default function LeagueTable({ standings, caption, small, form, noHeader,
 	return (
 		<>
 			<div className={styles.scroll}>
-				<table className={styles.table}>
+				<table className={clsx(styles.table, small && styles.small)}>
 					<caption className="visually-hidden">{caption}</caption>
 					<thead className={theadClass}>
 						<tr>
