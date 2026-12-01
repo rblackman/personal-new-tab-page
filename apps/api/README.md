@@ -4,7 +4,7 @@ A Next.js proxy in front of API-Football that returns Tottenham's next fixtures,
 shortened league table in one response, cached so the new tab page stays inside the free plan's
 daily request limit.
 
-Production: <https://tottenham-api.vercel.app>
+Production: <https://coys-api.com>
 
 The extension's privacy policy lives at `/privacy` (`app/privacy/page.tsx`), and the store listings
 link to it. Update it when the extension starts storing or sending something new.

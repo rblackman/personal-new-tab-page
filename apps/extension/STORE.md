@@ -10,7 +10,7 @@ and the privacy policy at `apps/api/app/privacy/page.tsx`.
   `key` out. The Chrome Web Store refuses a package that has one.
 - The zips need `WXT_API_KEY`, the key the production API expects. CI takes it from the repo's
   `EXTENSION_API_KEY` secret.
-- The zips always call `https://tottenham-api.vercel.app` and ignore `WXT_API_ORIGIN`, so a local
+- The zips always call `https://coys-api.com` and ignore `WXT_API_ORIGIN`, so a local
   `.env.local` pointing at another host can't end up in an upload.
 - An unpacked install keeps its ID through the key, so its links stay. A new store install gets its
   own ID and starts with no links: copy them across with the JSON panel on the options page.
@@ -64,7 +64,7 @@ This is an unofficial fan project. It isn't affiliated with or endorsed by Totte
 
 **Category:** Productivity, since it's a new tab page.
 
-**Privacy policy URL:** `https://tottenham-api.vercel.app/privacy`, once this branch is deployed.
+**Privacy policy URL:** `https://coys-api.com/privacy`
 
 ## Chrome privacy tab
 
