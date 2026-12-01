@@ -1,7 +1,8 @@
 name: Publish extension
 
 # Uploads the extension to the Chrome Web Store and Edge Add-ons and submits it for review. Runs
-# only when started by hand from the Actions tab, so nothing ships on a merge.
+# only when started by hand from the Actions tab, so nothing ships on a merge. A dry run signs in to
+# the Chrome Web Store but makes no Edge request, so Edge's credentials are first used on a real run.
 #
 # Each store needs the extension created by hand with a first upload before this can update it.
 # The secrets it reads, and where each comes from, are in apps/extension/STORE.md.
@@ -15,7 +16,7 @@ on:
         options: [both, chrome, edge]
         default: both
       dry_run:
-        description: Only check the store sign-ins; upload nothing
+        description: Upload nothing; only checks the Chrome sign-in, not Edge's
         type: boolean
         default: true
 

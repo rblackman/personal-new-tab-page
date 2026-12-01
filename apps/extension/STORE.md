@@ -97,8 +97,9 @@ they still hold when you submit.
 ## Publishing from GitHub
 
 The Publish extension workflow (`.github/workflows/publish.yml`) builds both zips and submits them
-for review. It runs only when you start it from the Actions tab, and its dry run (on by default)
-only checks the store sign-ins.
+for review. It runs only when you start it from the Actions tab. Its dry run (on by default) uploads
+nothing and checks only the Chrome Web Store sign-in: it makes no Edge request, so a wrong Edge key
+first shows up on a real run.
 
 1. **First release, by hand.** Neither store's API can create an extension. Upload the first zips
    from CI's `extension-<sha>` artifact yourself, fill in the listing from this page, and submit.
