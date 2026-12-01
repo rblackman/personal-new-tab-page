@@ -9,6 +9,8 @@ small API that feeds it.
 | [`apps/api`](./apps/api) | Next.js proxy and cache in front of API-Football, deployed on Vercel |
 | [`packages/api-types`](./packages/api-types) | Zod schemas and types for the API response, shared by both apps |
 
+[`ARCHITECTURE.md`](./ARCHITECTURE.md) explains how match data flows from API-Football to the page.
+
 ## Setup
 
 Node 26 and pnpm through Corepack. Node 25 and later no longer bundle Corepack, so install it first.
@@ -32,6 +34,9 @@ cp apps/api/.env.example apps/api/.env.local   # sample data, no API key needed
 
 To try the extension, build it and load `apps/extension/.output/chrome-mv3` as an unpacked extension
 from `chrome://extensions` or `edge://extensions` with developer mode on.
+
+The extension calls `https://tottenham-api.vercel.app` by default. To build against another host,
+copy `apps/extension/.env.example` to `apps/extension/.env.local` and set `WXT_API_ORIGIN`.
 
 ## Deployment
 

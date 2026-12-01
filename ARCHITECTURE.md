@@ -1,0 +1,121 @@
+# Architecture
+
+How the new tab extension and its API fit together: where match data comes from, how it is cached
+and validated, and how it reaches the page.
+
+Core principle:
+
+> One response shape, defined once in Zod. The API produces it, the extension checks it, and every
+> layer keeps the last good data when the one above it fails.
+
+---
+
+## Repository layout
+
+```text
+.
+├── apps/
+│   ├── api/                    Next.js proxy in front of API-Football, deployed on Vercel
+│   │   ├── app/api/fixtures/   GET: fixtures, last results and the short table in one response
+│   │   ├── app/api/health/     GET: status and the last reported upstream quota, cache only
+│   │   ├── lib/                server code: upstream requests, cache, schedule, parsing
+│   │   ├── helpers/            API key check and small utilities
+│   │   └── sampleData/         saved upstream responses for local work and CI
+│   └── extension/              Chrome/Edge extension built with WXT
+│       ├── wxt.config.ts       the manifest (permissions, CSP, API host) and build settings
+│       └── src/
+│           ├── entrypoints/    newtab, options and the background service worker
+│           ├── api/            the one fetch to the API, validated with Zod
+│           ├── storage/        storage keys, Zod schemas and safe fallbacks
+│           ├── state/          Jotai atoms that mirror chrome.storage
+│           ├── pages/          newTab and options page components
+│           └── components/     cards, skeletons, link lists, fixtures, league table
+└── packages/
+    └── api-types/              Zod schemas and inferred types for the API response
+```
+
+---
+
+## Match data flow
+
+```text
+API-Football ──► apps/api (Runtime Cache) ──► background worker ──► storage.local ──► new tab
+   upstream        /api/fixtures              alarm, 5 to 60 min      matchData      Jotai atoms
+```
+
+1. **Upstream.** API-Football's free plan allows 100 requests a day. One refresh costs two:
+   every fixture of the season, and the league table.
+2. **API cache.** Every upstream call goes through `cachedLoad` in `apps/api/lib/cache.ts`, backed
+   by Vercel's Runtime Cache so all function instances share it. `lib/schedule.ts` decides how long
+   data stays fresh from the match schedule: every 5 minutes during a match, every 30 for a few
+   hours after, otherwise until the next kick-off (capped by `REVALIDATE`). When upstream fails,
+   stale data is served and upstream is retried after 15 minutes.
+3. **Response.** `/api/fixtures` checks the `X-ApiKey` header and returns `ApiResponse`, including
+   `refreshAfter`, the time the API expects newer data.
+4. **Background worker.** The only extension code that calls the API (`src/api/api.ts`). It
+   validates the response against `apiResponseSchema`, saves it to `storage.local`, and sets an
+   alarm for one minute after `refreshAfter`, kept between 5 and 60 minutes. A failure saves the
+   error message and retries after 15 minutes, leaving the last good data in place.
+5. **Pages.** The new tab page never fetches. It reads storage through Jotai atoms
+   (`src/state/storageAtom.ts`), which suspend until storage answers and then follow
+   `storage.onChanged`, so an update from the worker re-renders in place. A tab that opens with
+   missing or stale data, or a press of Try again, sends a `refresh` message to the worker.
+
+The worker is built as a classic service worker: one self-contained `background.js` with no
+imports. The module build failed to register in Edge (status code 10).
+
+## Settings flow
+
+Links live in `storage.sync` under the key `jsonData`, as pretty-printed JSON, so they follow the
+user between browsers signed in to the same account. Storage belongs to the extension ID, which the
+manifest's public `key` keeps stable for unpacked installs; a store install has its own ID and its
+own settings.
+
+The options page edits the JSON; saving validates it with `settingsSchema` and says what is wrong.
+The new tab page parses the same way and shows a notice, never a blank page, when the JSON is
+missing or invalid.
+
+---
+
+## Loading and failure states
+
+- Each match card sits in `CardBoundary`: a Suspense skeleton while storage loads, and an error
+  boundary with Try again if rendering fails.
+- Until the first successful fetch, each card keeps its skeleton and a status card above them says
+  why the update failed.
+- The page has a fixed width (`min(100%, 72rem)` in `layout.module.css`), so skeletons and loaded
+  cards take the same space.
+- Skeleton animation stops under `prefers-reduced-motion`.
+
+---
+
+## Configuration
+
+| Setting | Where | Purpose |
+| --- | --- | --- |
+| `apps/api/.env.example` | API | Every variable the API reads, with placeholders. `USE_SAMPLE_DATA=true` serves `sampleData/` and spends no quota |
+| `WXT_API_ORIGIN` | Extension build | The API's https origin. Unset builds use `https://tottenham-api.vercel.app`. Set it in `apps/extension/.env.local` (see `.env.example`) |
+
+`wxt.config.ts` reads `WXT_API_ORIGIN` once and uses it for both the fetch URL and the manifest's
+`host_permissions`, so the two never disagree.
+
+## Security notes
+
+- The extension's permissions are `alarms`, `storage` and the one API URL. Extension pages allow
+  only their own scripts (`script-src 'self'`).
+- The `X-ApiKey` value ships inside the extension, so anyone with the package can read it. It keeps
+  casual traffic off the API; it does not protect anything secret. The API-Football key stays on
+  the server.
+- Everything read from the network or storage passes a Zod schema before use.
+
+---
+
+## Build and CI
+
+- `pnpm build` builds both apps. The extension lands in `apps/extension/.output/chrome-mv3`, and
+  `pnpm --filter extension zip` makes the Chrome and Edge store zips.
+- CI (`.github/workflows/ci.yml`) runs Verify (Biome, type checks, unit tests), then Build with
+  sample data, packages the extension and keeps the zips as a workflow artifact. Dependency review,
+  actionlint, PR title checks and CodeQL run alongside.
+- The API deploys to Vercel from `main`, with previews for pull requests. The extension is not
+  published automatically yet.
