@@ -1,11 +1,12 @@
-// Takes the Chrome Web Store and Edge Add-ons screenshots, promo tile and store logo with Playwright.
+// Takes the Chrome Web Store and Edge Add-ons screenshots with Playwright, and copies the promo tile
+// and store logo from store/ next to them.
 // Run by .github/workflows/store-assets.yml, which also shows the setup it needs:
 //   1. The API running locally on its sample data, so no upstream quota is spent.
 //   2. The extension built with WXT_API_ORIGIN=https://api.screenshots.invalid, a host that can't
 //      resolve. Every call to it is answered here from the local API, so nothing reaches production.
 //   3. Playwright's Chromium installed.
 // Writes the PNGs to .output/store-assets.
-import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium, type Page, type Worker } from "playwright";
@@ -28,7 +29,8 @@ const shiftMs = Math.floor((Date.now() - sampleNow) / dayMs) * dayMs;
 
 const extensionDir = new URL("../.output/chrome-mv3/", import.meta.url).pathname;
 const outputDir = new URL("../.output/store-assets/", import.meta.url).pathname;
-const logo = readFileSync(new URL("../public/logo-512.png", import.meta.url)).toString("base64");
+/** Chrome's small promo tile and Edge's 300 px store logo, from store/. */
+const storeArt = ["promo-tile-440x280.png", "store-logo-300.png"];
 
 // Storage keys, from src/storage. Repeated here because matchData.ts can't load in plain Node.
 const matchDataKey = "spursData";
@@ -259,30 +261,12 @@ async function closeDialog(page: Page): Promise<void> {
 	await page.locator("dialog[open]").waitFor({ state: "detached" });
 }
 
-/** Store art that isn't a screenshot: Chrome's small promo tile and Edge's 300 px logo. */
-async function shootStoreArt(context: BrowserContext): Promise<void> {
-	const page = await context.newPage();
-	await page.setViewportSize({ width: 440, height: 280 });
-	await page.setContent(`<!doctype html>
-		<html><body style="margin:0;width:440px;height:280px;display:flex;align-items:center;gap:24px;
-			padding:0 32px;box-sizing:border-box;background:#132257;color:#fff;font-family:system-ui,sans-serif">
-			<img src="data:image/png;base64,${logo}" width="128" height="128" alt="">
-			<div>
-				<div style="font-size:30px;font-weight:700;line-height:1.15">Spurs New Tab Page</div>
-				<div style="font-size:17px;margin-top:10px;opacity:.9">The table, results and fixtures on every new tab</div>
-			</div>
-		</body></html>`);
-	await page.screenshot({ path: join(outputDir, "promo-tile-440x280.png") });
-	console.log("Wrote .output/store-assets/promo-tile-440x280.png");
-
-	await page.setViewportSize({ width: 300, height: 300 });
-	await page.setContent(`<!doctype html>
-		<html><body style="margin:0;background:transparent">
-			<img src="data:image/png;base64,${logo}" width="300" height="300" alt="" style="display:block">
-		</body></html>`);
-	await page.screenshot({ path: join(outputDir, "store-logo-300.png"), omitBackground: true });
-	console.log("Wrote .output/store-assets/store-logo-300.png");
-	await page.close();
+/** The promo tile and store logo are drawn by hand in store/, so they're copied, not screenshotted. */
+function copyStoreArt(): void {
+	for (const name of storeArt) {
+		copyFileSync(new URL(`../store/${name}`, import.meta.url), join(outputDir, name));
+		console.log(`Copied store/${name}`);
+	}
 }
 
 async function main(): Promise<void> {
@@ -328,6 +312,11 @@ async function main(): Promise<void> {
 			.first()
 			.waitFor();
 
+		// The page is meant to fit a laptop window without scrolling, so say when it doesn't.
+		const height = await page.evaluate(() => document.documentElement.scrollHeight);
+		const fit = height > viewport.height ? "so it scrolls" : "so it fits";
+		console.log(`The new tab page is ${height}px tall in a ${viewport.height}px window, ${fit}.`);
+
 		await shoot(page, "01-new-tab-light.png");
 
 		await openDialog(page, /Match details for/, "match-stats");
@@ -345,11 +334,10 @@ async function main(): Promise<void> {
 		await page.goto(`chrome-extension://${extensionId}/options.html`);
 		await page.getByRole("heading", { name: "New tab settings" }).waitFor();
 		await shoot(page, "05-options.png");
-
-		await shootStoreArt(context);
 	} finally {
 		await context.close();
 	}
+	copyStoreArt();
 
 	if (problems.length > 0) {
 		console.warn(`The extension logged ${problems.length} error(s) while the screenshots were taken:`);

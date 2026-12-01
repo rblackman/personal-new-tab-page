@@ -11,6 +11,7 @@ import {
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
 import { type Icons, loadIcons, newIconId, saveIcons } from "../../storage/icons";
+import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadSettingsText,
 	parseSettings,
@@ -43,6 +44,7 @@ import {
 import JsonPanel from "./jsonPanel";
 import LinkDialog, { type IconChange } from "./linkDialog";
 import styles from "./options.module.css";
+import SearchToggle from "./searchToggle";
 import ThemePicker from "./themePicker";
 import { describeFinder, useIconFinder } from "./useIconFinder";
 
@@ -51,6 +53,7 @@ interface Stored {
 	icons: Icons;
 	hiddenBackgrounds: BackgroundId[];
 	theme: Theme;
+	showSearch: boolean;
 }
 
 interface Saved {
@@ -58,6 +61,7 @@ interface Saved {
 	icons: Icons;
 	backgrounds: BackgroundId[];
 	theme: Theme;
+	showSearch: boolean;
 }
 
 type Status = { kind: "idle" } | { kind: "info"; text: string } | { kind: "error"; text: string };
@@ -76,9 +80,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		icons: pruneIcons(initial.icons, loaded.settings),
 		backgrounds: enabledBackgrounds(initial.hiddenBackgrounds),
 		theme: initial.theme,
+		showSearch: initial.showSearch,
 	}));
 	const [backgrounds, setBackgrounds] = useState<BackgroundId[]>(saved.backgrounds);
 	const [theme, setTheme] = useState<Theme>(saved.theme);
+	const [showSearch, setShowSearch] = useState(saved.showSearch);
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
 	const [icons, setIcons] = useState<Icons>(initial.icons);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
@@ -101,7 +107,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
 		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
 		backgrounds.join() !== saved.backgrounds.join() ||
-		theme !== saved.theme;
+		theme !== saved.theme ||
+		showSearch !== saved.showSearch;
 
 	// Shows the chosen theme on this page straight away, before it's saved.
 	useEffect(() => {
@@ -167,7 +174,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			await saveIcons(keptIcons);
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			await saveTheme(theme);
-			setSaved({ settings, icons: keptIcons, backgrounds, theme });
+			await saveShowSearch(showSearch);
+			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
@@ -184,6 +192,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		setIcons(saved.icons);
 		setBackgrounds(saved.backgrounds);
 		setTheme(saved.theme);
+		setShowSearch(saved.showSearch);
 		setStatus({ kind: "info", text: "Changes discarded." });
 	}
 
@@ -269,6 +278,14 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 				}}
 			/>
 
+			<SearchToggle
+				show={showSearch}
+				onChange={(next) => {
+					setShowSearch(next);
+					setStatus({ kind: "idle" });
+				}}
+			/>
+
 			<JsonPanel
 				current={settings}
 				brokenText={loaded.ok ? undefined : initial.text}
@@ -330,13 +347,14 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 }
 
 async function loadStored(): Promise<Stored> {
-	const [text, icons, hiddenBackgrounds, theme] = await Promise.all([
+	const [text, icons, hiddenBackgrounds, theme, showSearch] = await Promise.all([
 		loadSettingsText(),
 		loadIcons(),
 		loadHiddenBackgrounds(),
 		loadTheme(),
+		loadShowSearch(),
 	]);
-	return { text, icons, hiddenBackgrounds, theme };
+	return { text, icons, hiddenBackgrounds, theme, showSearch };
 }
 
 export default function App() {

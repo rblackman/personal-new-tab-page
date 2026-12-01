@@ -8,6 +8,7 @@ import CurrentTime from "./currentTime";
 import LinkColumns from "./linkColumns";
 import RefreshWhenStale from "./refreshWhenStale";
 import Spurs, { spursSectionId } from "./spurs";
+import WebSearch from "./webSearch";
 
 interface Props {
 	bg: BackgroundId | "none";
@@ -22,6 +23,10 @@ export default function App({ bg }: Props) {
 			</a>
 			<Layout bg={bg}>
 				<CurrentTime />
+				{/* Shows nothing while sync storage answers, so the page doesn't jump to a skeleton. */}
+				<Suspense fallback={null}>
+					<WebSearch />
+				</Suspense>
 				<main>
 					<h1 className="visually-hidden">New tab</h1>
 					<Grid>

@@ -36,7 +36,8 @@ To try the extension, build it and load `apps/extension/.output/chrome-mv3` as a
 from `chrome://extensions` or `edge://extensions` with developer mode on.
 
 The extension calls `https://tottenham-api.vercel.app` by default. To build against another host,
-copy `apps/extension/.env.example` to `apps/extension/.env.local` and set `WXT_API_ORIGIN`.
+copy `apps/extension/.env.example` to `apps/extension/.env.local` and set `WXT_API_ORIGIN`. Store
+packages always use the default host.
 
 ## Deployment
 
@@ -48,6 +49,8 @@ The API deploys to Vercel from this repository. The project settings it needs:
 - The variables listed in `apps/api/.env.example`, with real values and `USE_SAMPLE_DATA` unset
 
 CI builds the extension on every push and keeps the Chrome and Edge zips as a workflow artifact.
+The Publish extension workflow submits them to both stores when you start it by hand; see
+`apps/extension/STORE.md`.
 
 ## Contributing
 

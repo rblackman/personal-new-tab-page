@@ -3,7 +3,8 @@ import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { fetchMatchData } from "../api/api";
-import { matchDataKey, saveMatchData, saveMatchDataError } from "../storage/matchData";
+import { badgeBackground, badgeForeground, kickoffBadge, toolbarTitle } from "../helpers/toolbarBadge";
+import { matchDataKey, parseMatchData, saveMatchData, saveMatchDataError } from "../storage/matchData";
 import { refreshMessageSchema } from "../storage/messages";
 
 const alarmName = "updateAlarm";
@@ -51,11 +52,32 @@ async function update(): Promise<void> {
 	await schedule(minutesUntilRefresh(result.data));
 }
 
+/**
+ * Shows the next kickoff on the toolbar button, from the stored data, so a failed update keeps the
+ * last good one. Runs after every update, at least hourly, which also moves "Sat" to the time on
+ * the day itself.
+ */
+async function refreshBadge(): Promise<void> {
+	try {
+		const stored = await browser.storage.local.get(matchDataKey);
+		const data = parseMatchData(stored[matchDataKey]);
+		const badge = data ? kickoffBadge(data.upcomingMatches, new Date()) : undefined;
+		await browser.action.setBadgeBackgroundColor({ color: badgeBackground });
+		await browser.action.setBadgeTextColor({ color: badgeForeground });
+		await browser.action.setBadgeText({ text: badge?.text ?? "" });
+		await browser.action.setTitle({ title: badge ? `${toolbarTitle}\n\n${badge.title}` : toolbarTitle });
+	} catch (error) {
+		console.warn("Couldn't update the toolbar badge", error);
+	}
+}
+
 /** One update at a time; pages see the result through storage.onChanged. */
 function updateData(): Promise<void> {
-	inFlight ??= update().finally(() => {
-		inFlight = null;
-	});
+	inFlight ??= update()
+		.finally(refreshBadge)
+		.finally(() => {
+			inFlight = null;
+		});
 	return inFlight;
 }
 
@@ -83,6 +105,7 @@ export default defineBackground({
 		});
 
 		browser.runtime.onStartup.addListener(() => {
+			void refreshBadge();
 			void ensureScheduled();
 		});
 

@@ -17,6 +17,7 @@ import type {
 	ThirdPartyLineupPlayer,
 	ThirdPartyTeamPlayers,
 } from "../types/thirdParty/matchDetails.ts";
+import decodeEntities, { decodeName } from "./decodeEntities.ts";
 
 /** The stats shown, in this order, with the labels the dialog uses. Others are left out. */
 const shownStats: { type: string; label: string }[] = [
@@ -122,8 +123,8 @@ export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup
 			continue;
 		}
 
-		let player = event.player.name;
-		let other = event.assist.name;
+		let player = decodeName(event.player.name);
+		let other = decodeName(event.assist.name);
 		if (kind === "substitution") {
 			const squad = squadOf(lineups.find(({ team }) => team.id === event.team.id));
 			if (cameOnFirst(event, squad)) {
@@ -208,7 +209,7 @@ function lineupPlayer({ player }: ThirdPartyLineupPlayer, extras: PlayerExtras):
 	const extra = player.id === null ? undefined : extras.get(player.id);
 	return {
 		number: player.number ?? null,
-		name: player.name,
+		name: decodeEntities(player.name),
 		position: player.pos ?? null,
 		rating: extra?.rating ?? null,
 		captain: extra?.captain ?? false,
@@ -225,7 +226,7 @@ export function parseLineup(
 	const extras = playerExtras(players);
 	return {
 		formation: lineup.formation ?? null,
-		coach: lineup.coach?.name ?? null,
+		coach: decodeName(lineup.coach?.name ?? null),
 		startXI: lineup.startXI.map((player) => lineupPlayer(player, extras)),
 		substitutes: lineup.substitutes.map((player) => lineupPlayer(player, extras)),
 	};
@@ -251,7 +252,7 @@ export function parseInjuries(rows: ThirdPartyInjury[], sides: Sides): Injury[] 
 		}
 		injuries.push({
 			side,
-			player: player.name,
+			player: decodeEntities(player.name),
 			status: player.type.toLowerCase() === "questionable" ? "doubtful" : "out",
 			reason: player.reason ?? null,
 		});
