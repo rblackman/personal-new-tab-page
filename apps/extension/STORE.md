@@ -101,16 +101,27 @@ they still hold when you submit.
 ## Publishing from GitHub
 
 The Publish extension workflow (`.github/workflows/publish.yml`) builds both zips and submits them
-for review. It runs only when you start it from the Actions tab. Its dry run (on by default) uploads
-nothing and checks only the Chrome Web Store sign-in: it makes no Edge request, so a wrong Edge key
-first shows up on a real run.
+for review. Nothing ships on a merge. It runs in two ways:
+
+- **On a published GitHub release.** The release tag sets the version (`v0.4.1` or `0.4.1`, one to
+  four numbers up to 65535). Before building, the run fails if the tag is lower than `version` in
+  `apps/extension/package.json` or isn't higher than every earlier release tag (`1`, `1.0` and
+  `1.0.0` count as one version), so a typo stops before any store call. The tag's version is written
+  into `package.json` on the runner only, so the commit is unchanged. It ships to each store whose
+  secrets are all set and warns about any it skips, so it works for Chrome before Edge's first
+  upload. Pre-releases don't publish.
+- **By hand from the Actions tab.** Uses `package.json`'s version, can target one store, and is a dry
+  run by default. A dry run uploads nothing and checks only the Chrome Web Store sign-in: it makes no
+  Edge request, so a wrong Edge key first shows up on a real run.
 
 1. **First release, by hand, Edge only.** Neither store's API can create an extension. The Chrome
    item already exists, so Chrome needs nothing here. For Edge, follow "First Edge submission" below.
 2. **Add the secrets** under Settings, Secrets and variables, Actions, with "New repository secret".
    Never paste them anywhere else.
-3. **Each release:** bump `version` in `apps/extension/package.json` past what each store has, merge,
-   then run the workflow once as a dry run and once with the dry run off.
+3. **Each release:** optionally run the workflow by hand as a dry run, then publish a GitHub release
+   on `main` with a tag above the last one, such as `v0.4.1`. The store has to have seen a lower
+   version, so the first tag after the 0.3.18 listing can be `v0.4.0`. Bumping `package.json` is only
+   needed when you want manual runs or local zips to carry the new version.
 
 The Chrome item's ID is set in the workflow, since it's public. The secrets:
 

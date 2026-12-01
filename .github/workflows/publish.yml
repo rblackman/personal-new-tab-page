@@ -1,14 +1,23 @@
 name: Publish extension
 
-# Uploads the extension to the Chrome Web Store and Edge Add-ons and submits it for review. Runs
-# only when started by hand from the Actions tab, so nothing ships on a merge. A dry run signs in to
-# the Chrome Web Store but makes no Edge request, so Edge's credentials are first used on a real run.
+# Uploads the extension to the Chrome Web Store and Edge Add-ons and submits it for review. Nothing
+# ships on a merge. It runs in two ways:
+#
+# - Publishing a GitHub release (not a pre-release) ships the tagged commit to every store whose
+#   secrets are all set. The release tag sets the version (v0.4.1 or 0.4.1), written into
+#   package.json on the runner only. The tag must be higher than every earlier release tag and no
+#   lower than package.json's version, and the run stops before building if it isn't.
+# - Starting it by hand from the Actions tab uses package.json's version, can target one store, and
+#   is a dry run by default. A dry run signs in to the Chrome Web Store but makes no Edge request, so
+#   Edge's credentials are first used on a real run.
 #
 # It can only update an existing item. The Chrome item exists already; Edge needs its first
 # submission made by hand in Partner Center. The secrets it reads, and where each comes from, are in
 # apps/extension/STORE.md.
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       stores:
@@ -30,7 +39,10 @@ concurrency:
 
 jobs:
   publish:
-    name: Publish (${{ inputs.stores }}${{ inputs.dry_run && ', dry run' || '' }})
+    name: >-
+      Publish (${{ github.event_name == 'release' && github.event.release.tag_name ||
+      format('{0}{1}', inputs.stores, inputs.dry_run && ', dry run' || '') }})
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -39,9 +51,59 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # Every tag, for the release version check.
+          fetch-depth: 0
 
       - name: Set up Node + pnpm
         uses: ./.github/actions/setup
+
+      - name: Take the version from the release tag
+        if: github.event_name == 'release'
+        working-directory: apps/extension
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          # Chrome and Edge take one to four dot-separated whole numbers from 0 to 65535.
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){0,3}$ ]]; then
+            echo "::error::Tag $TAG isn't a store version: use one to four numbers, such as v0.4.1."
+            exit 1
+          fi
+          IFS=. read -ra parts <<< "$version"
+          for part in "${parts[@]}"; do
+            if (( part > 65535 )); then
+              echo "::error::Tag $TAG has a number above 65535, which the stores refuse."
+              exit 1
+            fi
+          done
+
+          # The stores treat missing parts as zero, so 1, 1.0 and 1.0.0 are the same version.
+          norm() { sed -E 's/(\.0)+$//' <<< "$1"; }
+          # newer A B: true when version A is above version B.
+          newer() {
+            local a b
+            a="$(norm "$1")"
+            b="$(norm "$2")"
+            [ "$a" != "$b" ] && [ "$(printf '%s\n%s\n' "$a" "$b" | sort -V | tail -n 1)" = "$a" ]
+          }
+
+          current="$(node -p "require('./package.json').version")"
+          if newer "$current" "$version"; then
+            echo "::error::Tag $TAG is lower than package.json's version $current."
+            exit 1
+          fi
+          # Every other tag counts, whichever spelling it uses, so v0.5.0 then 0.5.0 still fails.
+          previous="$(git tag --list | { grep -vxF "$TAG" || true; } \
+            | sed -n 's/^v\{0,1\}\([0-9][0-9.]*\)$/\1/p' | while read -r tag; do norm "$tag"; done \
+            | sort -V | tail -n 1)"
+          if [ -n "$previous" ] && ! newer "$version" "$previous"; then
+            echo "::error::Tag $TAG isn't higher than the latest earlier release tag, $previous."
+            exit 1
+          fi
+
+          # The runner's copy only: the commit keeps its own version.
+          npm pkg set version="$version"
+          echo "Publishing version $version (package.json has $current, last tag ${previous:-none})."
 
       - name: Package extension
         working-directory: apps/extension
@@ -64,6 +126,7 @@ jobs:
       - name: Submit to the stores
         working-directory: apps/extension
         env:
+          EVENT: ${{ github.event_name }}
           STORES: ${{ inputs.stores }}
           DRY_RUN: ${{ inputs.dry_run }}
           CHROME_API_VERSION: v2
@@ -81,6 +144,27 @@ jobs:
           export CHROME_SERVICE_ACCOUNT_PRIVATE_KEY="${CHROME_SERVICE_ACCOUNT_PRIVATE_KEY//\\n/$'\n'}"
 
           args=()
+          if [ "$EVENT" = "release" ]; then
+            # A release ships to every store that's set up, so it works before Edge's first upload.
+            DRY_RUN=false
+            STORES=none
+            # A store counts as set up only when all of its secrets are set.
+            if [ -n "$CHROME_PUBLISHER_ID" ] && [ -n "$CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL" ] \
+              && [ -n "$CHROME_SERVICE_ACCOUNT_PRIVATE_KEY" ]; then
+              STORES=chrome
+            else
+              echo "::warning::Not every Chrome secret is set, so this release skips the Chrome Web Store."
+            fi
+            if [ -n "$EDGE_PRODUCT_ID" ] && [ -n "$EDGE_CLIENT_ID" ] && [ -n "$EDGE_API_KEY" ]; then
+              STORES=$([ "$STORES" = chrome ] && echo both || echo edge)
+            else
+              echo "::warning::Not every Edge secret is set, so this release skips Edge Add-ons."
+            fi
+            if [ "$STORES" = none ]; then
+              echo "::error::No store secrets are set. See apps/extension/STORE.md."
+              exit 1
+            fi
+          fi
           if [ "$STORES" != "edge" ]; then
             args+=(--chrome-zip "$(ls .output/*-chrome*.zip)")
           fi
