@@ -39,7 +39,7 @@ Each column has a title and a list of links. Drag a link by its handle to reorde
 the other column; with a keyboard, focus the handle, press Enter, then use the arrow keys. Edit a
 link to change its name, address, sub-links and icon. Nothing is stored until you press Save.
 
-For an icon, Find on the site asks the browser for access to that one site, reads its web app
+For an icon, Find on the site asks the browser for access to that one site (and its subdomains), reads its web app
 manifest and icon tags, and keeps the best match as a small PNG. Upload uses an image you pick
 instead. Icons stay on this browser profile; links without one show their first letter. Find icons
 for links without one does the lookup for every link at once.

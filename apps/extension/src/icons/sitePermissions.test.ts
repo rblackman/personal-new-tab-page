@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { originPattern } from "./candidates.ts";
+import { accessPatterns, originPattern } from "./candidates.ts";
 import { iconSitePatterns, isCoveredBy } from "./sitePermissions.ts";
 
 describe("icon site access", () => {
@@ -15,8 +15,9 @@ describe("icon site access", () => {
 			"https://xn--bcher-kva.example/",
 		];
 		for (const address of addresses) {
-			const origin = originPattern(address);
-			assert.ok(isCoveredBy(origin, iconSitePatterns), `${origin} isn't in optional_host_permissions`);
+			for (const origin of [originPattern(address), ...accessPatterns(address)]) {
+				assert.ok(isCoveredBy(origin, iconSitePatterns), `${origin} isn't in optional_host_permissions`);
+			}
 		}
 	});
 

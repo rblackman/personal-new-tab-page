@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { originPattern } from "../../icons/candidates";
+import { accessPatterns, patternHosts } from "../../icons/candidates";
 import { findIcon, NeedsAccessError, releaseAccess, requestAccess } from "../../icons/findIcon";
 
 export interface IconTarget {
@@ -96,7 +96,7 @@ export function useIconFinder(onFound: (key: string, dataUrl: string) => void) {
 				setState({ kind: "done", found: 0, failed: [] });
 				return;
 			}
-			void run(targets, [...new Set(targets.map((target) => originPattern(target.href)))], 0);
+			void run(targets, [...new Set(targets.flatMap((target) => accessPatterns(target.href)))], 0);
 		},
 		/** Call straight from a press handler, after a lookup stopped at "needsAccess". */
 		allowMore(): void {
@@ -118,7 +118,7 @@ export function describeFinder(state: FinderState, total: number): string {
 		case "working":
 			return total > 1 ? `Looking up icons, ${state.done} of ${state.total} done.` : "Looking up the icon.";
 		case "needsAccess": {
-			const hosts = state.origins.map((origin) => new URL(origin.replace("/*", "/")).hostname).join(", ");
+			const hosts = patternHosts(state.origins).join(", ");
 			return `Some icons are kept on ${hosts}. Allow access to fetch them.`;
 		}
 		case "refused":
@@ -130,7 +130,10 @@ export function describeFinder(state: FinderState, total: number): string {
 				return "Every link already has an icon.";
 			}
 			const found = state.found === 1 ? "Found 1 icon." : `Found ${state.found} icons.`;
-			const failed = state.failed.length > 0 ? ` No usable icon on ${state.failed.join(", ")}.` : "";
+			const failed =
+				state.failed.length > 0
+					? ` No usable icon on ${state.failed.join(", ")}. Sites behind a sign-in page can't be read, so upload one for those.`
+					: "";
 			return `${found}${failed}`;
 		}
 	}
