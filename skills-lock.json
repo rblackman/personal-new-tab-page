@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "skills": {
+    "chrome-extension-wxt": {
+      "source": "tenequm/skills",
+      "commit": "b5aee0fd7550483a47c9afb5e232fc391483d8b6",
+      "sourceType": "github",
+      "skillPath": "skills/chrome-extension-wxt/SKILL.md",
+      "computedHash": "b8bacc366a7fb8b703d3e669e62a2dae3ba4a0fa137d96f2e57cf03fc4f86a22",
+      "installMode": "copy"
+    },
+    "github-actions-hardening": {
+      "source": "github/awesome-copilot",
+      "commit": "c6c7ee0fccacd621aa968a4aa2a486caafe6e794",
+      "sourceType": "github",
+      "skillPath": "skills/github-actions-hardening/SKILL.md",
+      "computedHash": "ce7df8e90622480a41ffae4a81c78dbf4de3a6965cc21a91693efdf15fb3284c",
+      "installMode": "copy"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "installMode": "copy"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy"
+    }
+  }
+}

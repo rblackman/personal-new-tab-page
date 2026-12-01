@@ -148,7 +148,28 @@ Do not, unless the person you are working for explicitly asks in this task:
 - Commit `.env` files or write a secret or API key anywhere (code, docs, logs, PR text). Names only.
 - Edit `pnpm-lock.yaml` by hand, or add, remove or upgrade dependencies as a side effect.
 - Trigger a production deployment or publish the extension to a store.
+- Edit the vendored agent skills in `.agents/skills` or `.claude/skills` (they are third-party and
+  tracked in `skills-lock.json`).
 - Disable lint rules, loosen `tsconfig`, skip CI steps or mark tests as skipped.
 - Merge pull requests or enable auto-merge.
 
 When unsure, choose the most explicit and safest option, and say what you assumed.
+
+---
+
+## Agent skills
+
+Task-specific instructions for agents are vendored in `.agents/skills/` (mirrored to
+`.claude/skills/` for Claude Code), pinned in `skills-lock.json`:
+
+- `chrome-extension-wxt`: WXT, Manifest V3, storage, messaging and store publishing.
+- `vercel-react-best-practices`: React and Next.js performance patterns.
+- `web-design-guidelines`: UI, accessibility and UX review against Vercel's interface guidelines.
+- `github-actions-hardening`: security review for `.github/workflows`.
+
+For Next.js itself, read the docs bundled with the installed version in
+`apps/api/node_modules/next/dist/docs/`; they replace the retired `next-best-practices` skill.
+
+Read a skill when its task comes up; this file wins where they disagree. To restore the skills
+after a fresh clone, run `npx skills experimental_install`; to update them, run
+`npx skills update` and review the diff like any other dependency.
