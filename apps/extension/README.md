@@ -15,7 +15,7 @@ permission justifications, privacy answers and asset checklist.
 
 ## API host
 
-The extension calls `https://tottenham-api.vercel.app` unless the build sets `WXT_API_ORIGIN`. To
+The extension calls `https://coys-api.com` unless the build sets `WXT_API_ORIGIN`. To
 build against another host, copy `.env.example` to `.env.local` (git ignores it), set the origin and
 rebuild. The build puts that origin in both the fetch URL and the manifest's `host_permissions`.
 Store packages (`zip`, `zip:edge`) ignore the override and always use the default.
