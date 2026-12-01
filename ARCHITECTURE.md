@@ -192,8 +192,9 @@ back when the lookup ends or the page closes.
 - Link addresses must be http or https, so a setting can't put a `javascript:` link on the page.
 - Icons are stored only as PNG data URLs that the page drew itself, never as remote URLs.
 - The `X-ApiKey` value ships inside the extension, so anyone with the package can read it. It keeps
-  casual traffic off the API; it does not protect anything secret. The API-Football key stays on
-  the server.
+  casual traffic off the API; it does not protect anything secret. It comes from `WXT_API_KEY` at
+  build time, not the source, and the API accepts more than one key so it can be rotated (see the
+  API README). The API-Football key stays on the server.
 - Everything read from the network or storage passes a Zod schema before use.
 
 ---
