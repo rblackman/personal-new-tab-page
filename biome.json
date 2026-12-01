@@ -9,7 +9,17 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!**/node_modules", "!**/.next", "!**/dist", "!**/build", "!**/sampleData"]
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/.next",
+			"!**/dist",
+			"!**/build",
+			"!**/sampleData",
+			"!.agents",
+			"!.claude/skills",
+			"!**/skills-lock.json"
+		]
 	},
 	"formatter": {
 		"enabled": true,
