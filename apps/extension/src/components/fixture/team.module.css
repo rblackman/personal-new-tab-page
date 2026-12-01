@@ -1,7 +1,7 @@
 .img {
 	display: block;
-	inline-size: 3rem;
-	block-size: 3rem;
+	inline-size: var(--crest-size);
+	block-size: var(--crest-size);
 	object-fit: contain;
 	margin: 0 auto;
 }

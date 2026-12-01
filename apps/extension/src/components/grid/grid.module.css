@@ -5,7 +5,7 @@
 	inline-size: 100%;
 	grid-template-columns: minmax(0, 1fr);
 	grid-template-areas: "left" "right" "bottom";
-	gap: var(--space-4);
+	gap: var(--page-gap);
 	align-items: stretch;
 }
 

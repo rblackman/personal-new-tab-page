@@ -11,7 +11,7 @@
 	background: var(--surface);
 	backdrop-filter: blur(0.25rem);
 	color: var(--text);
-	font-size: clamp(1.4rem, 5vw, 2rem);
+	font-size: clamp(1.4rem, 5vw, var(--time-size));
 	font-variant-numeric: tabular-nums;
 	text-align: center;
 	white-space: nowrap;

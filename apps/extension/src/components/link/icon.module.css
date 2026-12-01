@@ -1,5 +1,5 @@
 .icon {
-	--icon-size: 1.75rem;
+	--icon-size: var(--link-size);
 	display: block;
 	inline-size: var(--icon-size);
 	block-size: var(--icon-size);
