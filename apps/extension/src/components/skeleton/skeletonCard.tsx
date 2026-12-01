@@ -14,7 +14,7 @@ export default function SkeletonCard({ label, lines = 4 }: Props) {
 	return (
 		<Card>
 			<div className={styles.skeleton} role="status" aria-busy="true">
-				<span className={styles.sr}>Loading {label}</span>
+				<span className="visually-hidden">Loading {label}</span>
 				{keys.map((key) => (
 					<span key={key} className={styles.line} aria-hidden="true" />
 				))}

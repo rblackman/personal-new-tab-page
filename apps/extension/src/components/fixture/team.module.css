@@ -1,12 +1,14 @@
 .img {
 	display: block;
-	width: 3rem;
+	inline-size: 3rem;
+	block-size: 3rem;
+	object-fit: contain;
 	margin: 0 auto;
 }
 
 .teamName {
 	margin: 0.2rem 0 0 0;
 	text-align: center;
-	font-size: 0.8rem;
+	font-size: var(--font-size-sm);
 	font-weight: 400;
 }

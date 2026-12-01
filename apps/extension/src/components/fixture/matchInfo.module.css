@@ -13,10 +13,10 @@
 
 .line2 {
 	font-size: 0.7rem;
-	color: var(--neutral);
+	color: var(--text-muted);
 }
 
 .venue {
 	font-size: 0.7rem;
-	color: var(--neutral);
+	color: var(--text-muted);
 }

@@ -5,7 +5,11 @@ export interface TimeProps {
 	time: Date;
 }
 
+/** The clock at the top of the page. It updates quietly, so it isn't a live region. */
 export default function Time({ time }: TimeProps) {
-	const timeDisplay = formatTime(time);
-	return <p className={styles.time}>{timeDisplay}</p>;
+	return (
+		<time className={styles.time} dateTime={time.toISOString()}>
+			{formatTime(time)}
+		</time>
+	);
 }

@@ -1,25 +1,43 @@
-.table {
-	border-collapse: collapse;
-	width: 100%;
-	font-size: 0.8rem;
+/* Scrolls sideways inside its card on a narrow window, rather than pushing the page wider. */
+.scroll {
+	overflow-x: auto;
 }
 
-.sr {
-	position: absolute;
-	left: -10000px;
-	top: auto;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
+.table {
+	inline-size: 100%;
+	font-size: var(--font-size-sm);
 }
 
 .r {
-	text-align: right;
+	text-align: end;
 }
 
-.table .th,
-.table .td {
-	padding: 0.25rem;
-	text-align: left;
-	vertical-align: middle;
+/* The two-row table in a fixture card has little room, so its cells sit closer together. */
+.small :where(th, td) {
+	padding-inline: var(--space-1);
+}
+
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-3);
+	margin: var(--space-2) 0 0;
+	padding: 0;
+	list-style: none;
+	color: var(--text-muted);
+	font-size: var(--font-size-xs);
+}
+
+.legendItem {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+
+/* The same mark as a row's zone bar; the zone classes from leagueTableRow.module.css set its look. */
+.legendMark {
+	display: inline-block;
+	inline-size: 0;
+	block-size: 0.9rem;
+	border-inline-start: 0.25rem var(--zone-style, solid) var(--zone-color, currentColor);
 }

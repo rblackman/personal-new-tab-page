@@ -6,5 +6,5 @@ interface Props {
 }
 
 export default function Table({ standings }: Props) {
-	return <LeagueTable standings={standings} small form noHeader noHighlight />;
+	return <LeagueTable standings={standings} caption="Where the two teams stand" small form noHeader noHighlight />;
 }

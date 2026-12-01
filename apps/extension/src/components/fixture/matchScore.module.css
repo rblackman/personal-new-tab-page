@@ -17,6 +17,6 @@
 }
 
 .dash {
-	color: var(--neutral);
+	color: var(--text-muted);
 	font-weight: 400;
 }

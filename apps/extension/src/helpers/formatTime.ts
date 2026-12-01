@@ -24,16 +24,10 @@ function datesAreOnSameDay(first: Date, second: Date): boolean {
 }
 
 function getClockTime(date: Date): string {
-	let hours = date.getHours();
+	const hours24 = date.getHours();
 	const minutes = date.getMinutes().toString().padStart(2, "0");
-	let ap: "AM" | "PM" = "AM";
-
-	if (hours === 0) {
-		hours = 12;
-	} else if (hours > 12) {
-		hours -= 12;
-		ap = "PM";
-	}
+	const ap: "AM" | "PM" = hours24 >= 12 ? "PM" : "AM";
+	const hours = hours24 % 12 === 0 ? 12 : hours24 % 12;
 	return `${hours}:${minutes} ${ap}`;
 }
 

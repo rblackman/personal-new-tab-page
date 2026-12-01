@@ -1,6 +1,7 @@
 .fixtureWrap {
 	display: grid;
-	grid-template-columns: 1fr;
+	/* minmax(0, 1fr), not 1fr, so a wide table can't stretch the column past the card. */
+	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: max-content max-content max-content;
 	grid-template-areas: "matchup" "info" "table";
 	place-content: space-evenly;
@@ -23,4 +24,15 @@
 
 .table {
 	grid-area: table;
+	container-type: inline-size;
+}
+
+/*
+ * In a narrow card the small crests go, so the two rows fit without scrolling. The same crests are
+ * shown large in the matchup above, and the team names stay.
+ */
+@container (max-width: 15.5rem) {
+	.table img {
+		display: none;
+	}
 }

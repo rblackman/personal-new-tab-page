@@ -2,13 +2,19 @@
 	margin: 0;
 	padding: 0;
 	display: grid;
-	width: 100%;
-
-	grid-template-columns: 1fr 1fr;
-	grid-template-rows: 1fr auto;
-	grid-template-areas: "left right" "bottom bottom";
-	grid-gap: 1rem;
+	inline-size: 100%;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "left" "right" "bottom";
+	gap: var(--space-4);
 	align-items: stretch;
+}
+
+/* Two link columns once there's room for both side by side. */
+@media (min-width: 50rem) {
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas: "left right" "bottom bottom";
+	}
 }
 
 .left {

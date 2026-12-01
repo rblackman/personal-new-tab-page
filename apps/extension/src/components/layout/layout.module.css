@@ -1,11 +1,14 @@
 .container {
+	--page-padding: clamp(0.75rem, 3vw, 2rem);
 	display: grid;
 	/*
 	 * A fixed track keeps the page the same width whatever is inside it. A track sized to its
 	 * content made the page jump wider when loading skeletons gave way to real cards.
 	 */
 	grid-template-columns: min(100%, 72rem);
-	place-content: center;
-	height: 100%;
-	padding: 2rem;
+	justify-content: center;
+	align-content: start;
+	gap: var(--space-4);
+	min-block-size: 100dvh;
+	padding: var(--page-padding);
 }

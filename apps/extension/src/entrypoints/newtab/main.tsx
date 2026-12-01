@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import "../../global.css";
 import App from "../../pages/newTab/app";
 import { type BackgroundId, loadHiddenBackgrounds, pickBackground } from "../../storage/backgrounds";
+import { startTheme } from "../../storage/theme";
+
+startTheme();
 
 const element = document.getElementById("app");
 if (!element) {

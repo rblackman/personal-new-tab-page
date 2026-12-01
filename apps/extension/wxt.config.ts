@@ -74,6 +74,9 @@ export default defineConfig({
 		build: {
 			// Store packages ship without source maps.
 			sourcemap: false,
+			// Keeps light-dark() as is, so the theme setting's color-scheme can switch it. Older targets
+			// turn it into prefers-color-scheme fallbacks that an override can't reach.
+			cssTarget: "chrome130",
 		},
 	}),
 	zip: {

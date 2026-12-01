@@ -98,8 +98,17 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Link icons live in `storage.local` under `linkIcons` as 64 px PNG data URLs, keyed by the id in a
   link's `icon`. Never store a remote icon URL; draw it through `src/icons/normalizeIcon.ts`.
 - Switched-off backgrounds live in `storage.sync` under `hiddenBackgrounds`. A new background needs
-  its SVG in `public/bg`, a class in `bg.module.css` and an entry in `src/storage/backgrounds.ts`; a
-  test checks all three match.
+  its SVG in `public/bg`, a class in `bg.module.css` and an entry in `src/storage/backgrounds.ts`;
+  then run `pnpm --filter extension bg:dark` to write its dark version to `public/bg/dark`. A test
+  checks all of these match and that the dark files are current.
+- The theme (System, Light or Dark) lives in `storage.sync` under `theme`. Pages call
+  `startTheme()` before rendering, which sets `data-theme` on the root; never style with
+  `@media (prefers-color-scheme)` alone, or the override won't apply.
+- Use the tokens in `src/global.css` for color, spacing and focus; never hard-code a color in a
+  component, or dark mode breaks. Check new text colors for 4.5:1 against `--surface` in both
+  schemes, and keep tap targets at least 24 CSS px (WCAG 2.2 AA).
+- Hide text for screen readers with the global `visually-hidden` class, and keep a decorative
+  image's `alt` empty when its name is right beside it.
 - The options page uses react-aria-components for its form, lists and dialog. Use its components
   rather than hand-rolled ARIA, and keep it out of the new tab page bundle.
 

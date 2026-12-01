@@ -1,10 +1,19 @@
+/* The cards lay out by the room this section has, not by the window. */
+.spurs {
+	container-type: inline-size;
+}
+
 .infoGrid {
 	display: grid;
-	grid-template-columns: 3fr 2fr 2fr 2fr;
-	grid-template-rows: 1fr;
-	grid-gap: 1rem;
-	justify-content: center;
-	align-items: flex-start;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-4);
+	/* Cards in one row share its height. */
+	align-items: stretch;
+}
+
+/* Lets the table's card fill the wrapper's full height. */
+.table {
+	display: grid;
 }
 
 .status {
@@ -13,4 +22,34 @@
 
 .status:empty {
 	display: none;
+}
+
+/* Three fixtures side by side, with the table across the top. */
+@container (min-width: 40rem) {
+	.infoGrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.table {
+		grid-column: 1 / -1;
+	}
+}
+
+/*
+ * Everything on one row, which keeps the section short enough for a laptop screen. The table never
+ * gets narrower than its columns need; the fixture cards give up the room instead.
+ */
+@container (min-width: 56rem) {
+	.infoGrid {
+		grid-template-columns: minmax(min-content, 3fr) repeat(3, minmax(0, 2fr));
+	}
+
+	.table {
+		grid-column: auto;
+	}
+}
+
+/* The skip link focuses this section; a ring around the whole section only adds noise. */
+.spurs:focus:not(:focus-visible) {
+	outline: none;
 }
