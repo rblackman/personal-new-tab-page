@@ -35,3 +35,19 @@ the match schedule says nothing will change:
 If API-Football fails or the quota runs out, the last good data is served and upstream is retried
 after 15 minutes. The response's `refreshAfter` tells the extension when to poll next (between 5
 and 60 minutes). `GET /api/health` returns the daily quota from the last upstream response.
+
+## Match details
+
+`GET /api/match/[id]` (same `X-ApiKey` header) returns one match's details, and only for an id in
+the cached team fixtures, so it can't be used to spend quota on other matches. The extension calls
+it only when a dialog opens.
+
+- A match that has kicked off returns `kind: "result"`: goals, cards, substitutions, key stats,
+  lineups and player ratings, from one `fixtures?id=` call. It refreshes every 5 minutes while
+  live and every 30 for six hours after full time, then is kept for a year, since a settled match
+  never changes.
+- A match to come returns `kind: "preview"`: the last five meetings (`fixtures/headtohead`, kept
+  until kickoff, at most 7 days) and team news (`injuries?fixture=`, at most 12 hours).
+
+Responses: 400 for an id that isn't a number, 404 for a match not in the team's fixtures, and 503
+with `Retry-After` when upstream fails and nothing is cached.

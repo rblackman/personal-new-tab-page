@@ -17,12 +17,12 @@ const previousCount = parseInt(process.env.PREVIOUS_COUNT ?? throwError("Missing
 const maximumFreshSeconds = parseInt(process.env.REVALIDATE ?? "21600", 10);
 
 /** Unix time used to judge the match schedule. Sample data is frozen in November 2023. */
-function scheduleNow(): number {
+export function scheduleNow(): number {
 	const now = useSample ? sampleNow : new Date();
 	return Math.floor(now.getTime() / 1000);
 }
 
-function loadFixtures(season: number, archived: boolean): Promise<Cached<Match[]>> {
+export function loadFixtures(season: number, archived: boolean): Promise<Cached<Match[]>> {
 	return cachedLoad(
 		`fixtures:${teamId}:${season}`,
 		() => getSeasonFixtures(season),

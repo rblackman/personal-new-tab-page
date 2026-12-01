@@ -4,9 +4,17 @@ import standings from "@sample/standings.json";
 import upcoming from "@sample/upcoming.json";
 import type LeagueTableLeague from "@t/thirdParty/leagueTableLeague";
 import type Match from "@t/thirdParty/match";
+import type { MatchWithDetails, ThirdPartyInjury } from "@t/thirdParty/matchDetails";
 import type ThirdPartyResponse from "@t/thirdParty/thirdPartyResponse";
 import "server-only";
-import { buildSeasonFixturesUrl, buildTableUrl } from "./buildUrl";
+import { sampleDetails, sampleInjuries } from "@sample/details";
+import {
+	buildFixtureDetailsUrl,
+	buildHeadToHeadUrl,
+	buildInjuriesUrl,
+	buildSeasonFixturesUrl,
+	buildTableUrl,
+} from "./buildUrl";
 import { recordQuota } from "./quota";
 
 const apiKey = process.env.THIRD_PARTY_API_KEY ?? throwError("Missing THIRD_PARTY_API_KEY");
@@ -94,4 +102,32 @@ export async function getTable(season: number): Promise<ThirdPartyResponse<Leagu
 	}
 
 	return makeRequest<LeagueTableLeague>(buildTableUrl(season));
+}
+
+/** One match with everything that happened in it, or null if upstream doesn't know it. */
+export async function getFixtureDetails(match: Match): Promise<MatchWithDetails | null> {
+	if (useSample) {
+		return sampleDetails(match);
+	}
+
+	const { response } = await makeRequest<MatchWithDetails>(buildFixtureDetailsUrl(match.fixture.id));
+	return response[0] ?? null;
+}
+
+export async function getHeadToHead(teamA: number, teamB: number, last: number): Promise<Match[]> {
+	if (useSample) {
+		return [];
+	}
+
+	const { response } = await makeRequest<Match>(buildHeadToHeadUrl(teamA, teamB, last));
+	return response;
+}
+
+export async function getInjuries(match: Match): Promise<ThirdPartyInjury[]> {
+	if (useSample) {
+		return sampleInjuries(match);
+	}
+
+	const { response } = await makeRequest<ThirdPartyInjury>(buildInjuriesUrl(match.fixture.id));
+	return response;
 }

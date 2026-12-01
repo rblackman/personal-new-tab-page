@@ -52,7 +52,8 @@ export default defineConfig({
 		key: publicKey,
 		minimum_chrome_version: "130",
 		permissions: ["alarms", "storage"],
-		host_permissions: [`${apiOrigin()}/api/fixtures`],
+		// Match data and match details. Path parts don't change the install warning, which names the host.
+		host_permissions: [`${apiOrigin()}/api/*`],
 		// Asked for one site at a time, only when the options page looks up a link's icon, and given
 		// back afterward. The extension holds no site access the rest of the time.
 		optional_host_permissions: [...iconSitePatterns],

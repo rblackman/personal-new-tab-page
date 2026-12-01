@@ -41,6 +41,7 @@ function parseFixture(match: Match): Fixture {
 	};
 
 	return {
+		id: match.fixture.id,
 		date,
 		venue,
 		home,

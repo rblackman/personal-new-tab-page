@@ -1,0 +1,106 @@
+.dialog {
+	padding: 0;
+	border: 0.0625rem solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface-solid);
+	color: var(--text);
+	box-shadow: var(--shadow);
+	inline-size: min(48rem, 100vw - 2 * var(--space-4));
+	max-block-size: min(90dvh, 100dvh - 2 * var(--space-4));
+	font-size: var(--font-size-base);
+}
+
+.dialog[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.dialog::backdrop {
+	background: var(--backdrop);
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5) var(--space-3);
+	border-block-end: 0.0625rem solid var(--border);
+}
+
+.title {
+	margin: 0;
+	font-size: var(--font-size-lg);
+	font-weight: 600;
+}
+
+.subtitle {
+	margin: var(--space-1) 0 0;
+	color: var(--text-muted);
+	font-size: var(--font-size-sm);
+}
+
+/* At least 24px either way (WCAG 2.5.8), and bigger here since it's the only way out by pointer. */
+.close {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border: 0.0625rem solid transparent;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: inherit;
+	font-size: 1.4rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.close:hover {
+	background: var(--surface-hover);
+}
+
+.body {
+	flex: 1;
+	min-block-size: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.loading {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-block-size: 10rem;
+}
+
+.line {
+	display: block;
+	block-size: 1rem;
+	border-radius: 0.25rem;
+	background: color-mix(in srgb, var(--text-muted) 25%, transparent);
+}
+
+.line:nth-child(odd) {
+	inline-size: 70%;
+}
+
+.error p {
+	margin: 0 0 var(--space-3);
+}
+
+.retry {
+	padding: var(--space-1) var(--space-3);
+	min-block-size: 1.5rem;
+	border: 0.0625rem solid var(--border-strong);
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.retry:hover {
+	background: var(--surface-hover);
+}

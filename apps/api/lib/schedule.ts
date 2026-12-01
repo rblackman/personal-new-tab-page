@@ -14,6 +14,15 @@ export const settlingSeconds = 30 * minute;
 export const minimumSeconds = 5 * minute;
 /** Fixtures of a finished season don't change. */
 export const archivedSeasonSeconds = 7 * 24 * hour;
+/**
+ * A settled match's details never change, so they're kept for a year, which is as good as for
+ * good. The extension keeps its own copy too, so a cache eviction here costs one call at most.
+ */
+export const settledDetailsSeconds = 365 * 24 * hour;
+/** Past meetings only change when the two teams play, so a week is plenty. */
+const headToHeadMaximumSeconds = 7 * 24 * hour;
+/** Team news changes through the week before a match. */
+const injuriesMaximumSeconds = 12 * hour;
 /** Kick-off through full time, including extra time and penalties. */
 const matchWindowSeconds = 3 * hour;
 /** After the match window, scores and standings can still be corrected. */
@@ -116,4 +125,34 @@ export function standingsFreshFor(matches: Match[], nowSeconds: number, maximumS
 	}
 
 	return clamp(seconds, maximumSeconds);
+}
+
+/** Seconds until one match's details should be fetched again. */
+export function detailsFreshFor(match: Match, nowSeconds: number): number {
+	const type = statusType(match);
+	const sinceKickoff = nowSeconds - kickoff(match);
+
+	if (type === "In Play" || (type === "Scheduled" && sinceKickoff >= 0)) {
+		return liveSeconds;
+	}
+	if (type === "Finished" && sinceKickoff <= matchWindowSeconds + settlingWindowSeconds) {
+		// Stats, ratings and goal credits are still being corrected.
+		return settlingSeconds;
+	}
+	if (type === "Finished") {
+		return settledDetailsSeconds;
+	}
+	return settlingSeconds;
+}
+
+/** Seconds until past meetings for an upcoming match should be fetched again. */
+export function headToHeadFreshFor(match: Match, nowSeconds: number): number {
+	const untilKickoff = kickoff(match) - nowSeconds;
+	return Math.max(minimumSeconds, Math.min(untilKickoff, headToHeadMaximumSeconds));
+}
+
+/** Seconds until an upcoming match's injury list should be fetched again. */
+export function injuriesFreshFor(match: Match, nowSeconds: number): number {
+	const untilKickoff = kickoff(match) - nowSeconds;
+	return Math.max(minimumSeconds, Math.min(untilKickoff, injuriesMaximumSeconds));
 }

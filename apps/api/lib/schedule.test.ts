@@ -4,9 +4,13 @@ import type Match from "@t/thirdParty/match";
 import type { StatusCode } from "@t/thirdParty/status";
 import {
 	archivedSeasonSeconds,
+	detailsFreshFor,
 	fixturesFreshFor,
+	headToHeadFreshFor,
+	injuriesFreshFor,
 	liveSeconds,
 	minimumSeconds,
+	settledDetailsSeconds,
 	settlingSeconds,
 	splitFixtures,
 	standingsFreshFor,
@@ -91,5 +95,38 @@ describe("standingsFreshFor", () => {
 	it("waits until the next kick-off otherwise", () => {
 		assert.equal(standingsFreshFor([match(1, now + 3 * hour, "NS")], now, sixHours), 3 * hour);
 		assert.equal(standingsFreshFor([match(1, now - 3 * 24 * hour, "FT")], now, sixHours), sixHours);
+	});
+});
+
+describe("detailsFreshFor", () => {
+	it("refreshes every few minutes while the match is on", () => {
+		assert.equal(detailsFreshFor(match(1, now - hour, "2H"), now), liveSeconds);
+	});
+
+	it("keeps refreshing while stats are corrected after full time", () => {
+		assert.equal(detailsFreshFor(match(1, now - 3 * hour, "FT"), now), settlingSeconds);
+	});
+
+	it("keeps a settled match for a long time", () => {
+		assert.equal(detailsFreshFor(match(1, now - 2 * 24 * hour, "AET"), now), settledDetailsSeconds);
+	});
+});
+
+describe("headToHeadFreshFor and injuriesFreshFor", () => {
+	it("keep past meetings up to a week and team news up to half a day", () => {
+		const nextMonth = match(1, now + 30 * 24 * hour, "NS");
+		assert.equal(headToHeadFreshFor(nextMonth, now), 7 * 24 * hour);
+		assert.equal(injuriesFreshFor(nextMonth, now), 12 * hour);
+	});
+
+	it("refresh at kick-off when it's sooner", () => {
+		const soon = match(1, now + 2 * hour, "NS");
+		assert.equal(headToHeadFreshFor(soon, now), 2 * hour);
+		assert.equal(injuriesFreshFor(soon, now), 2 * hour);
+	});
+
+	it("never go below the minimum", () => {
+		const started = match(1, now - 60, "NS");
+		assert.equal(injuriesFreshFor(started, now), minimumSeconds);
 	});
 });

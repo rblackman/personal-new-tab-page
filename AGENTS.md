@@ -64,6 +64,9 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - How long data stays fresh is decided in `apps/api/lib/schedule.ts` from the match schedule. Change
   it with tests in `schedule.test.ts`.
 - Today's budget: about 10 calls on a day without a match and about 60 on a match day.
+- Match details (`/api/match/[id]`) are fetched only when a dialog opens, never ahead of time.
+  A finished match costs one call, then is kept for a year by the API and for good by the
+  extension. A preview costs two calls, cached until kickoff. Keep it on demand.
   `/api/health` shows the quota upstream last reported.
 
 ### Environment
