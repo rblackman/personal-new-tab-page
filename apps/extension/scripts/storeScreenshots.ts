@@ -68,8 +68,20 @@ const linkLists = [
 
 const dateKeys = new Set(["date", "timestamp", "refreshAfter"]);
 
-/** Shifts every date in an API response by shiftMs, and pushes refreshAfter well into the future. */
+/**
+ * The sample files are from 2023 and name crest hosts like media-4.api-sports.io that no longer
+ * resolve. Live responses use media.api-sports.io.
+ */
+const oldCrestHost = /^https:\/\/media-\d+\.api-sports\.io\//;
+
+/**
+ * Makes a sample response look current: shifts every date by shiftMs, pushes refreshAfter well into
+ * the future and points crests at the live host.
+ */
 function shiftDates(value: unknown, key = ""): unknown {
+	if (typeof value === "string" && key === "logo") {
+		return value.replace(oldCrestHost, "https://media.api-sports.io/");
+	}
 	if (typeof value === "string" && dateKeys.has(key)) {
 		if (key === "refreshAfter") {
 			return new Date(Date.now() + 6 * 60 * 60_000).toISOString();
@@ -296,6 +308,10 @@ async function main(): Promise<void> {
 	});
 	context.on("weberror", (error) => {
 		problems.push(error.error().message);
+	});
+	// Console errors for failed loads don't say what failed, so name the request too.
+	context.on("requestfailed", (request) => {
+		problems.push(`${request.failure()?.errorText ?? "Failed"}: ${request.url()}`);
 	});
 
 	try {
