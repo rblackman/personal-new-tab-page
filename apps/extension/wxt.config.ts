@@ -18,7 +18,7 @@ const contentSecurityPolicy = ["script-src 'self'", "object-src 'none'", "base-u
 );
 
 /** The API the extension calls when the build doesn't set WXT_API_ORIGIN, and always in store packages. */
-const defaultApiOrigin = "https://tottenham-api.vercel.app";
+const defaultApiOrigin = "https://coys-api.com";
 
 /** `wxt zip --mode store` builds the packages that go to the Chrome and Edge stores. */
 const storeMode = "store";
