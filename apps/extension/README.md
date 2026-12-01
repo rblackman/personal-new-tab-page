@@ -63,7 +63,9 @@ the end. It looks for the icon too, but most sites need the access Options asks 
 usually shows its letter until Find icons for links without one picks it up.
 
 Under Search, switch the new tab page's search box on or off. It hands what you type to the
-browser's default search engine with `chrome.search`, so the extension never sees the results.
+browser's default search engine with `chrome.search`, so the extension never sees the results. On
+the page, press `/` to put the cursor in it. A new tab starts with the cursor in the address bar,
+so click the page first.
 
 Under Backgrounds, untick any you don't want. Each new tab picks one of the ones left on; with none
 on, it's plain. This choice syncs too, but isn't part of the JSON backup.

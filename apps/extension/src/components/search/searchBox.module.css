@@ -36,6 +36,25 @@
 	color: var(--text-muted);
 }
 
+/* The shortcut hint, hidden once the box has the cursor. */
+.shortcut {
+	align-self: center;
+	flex: none;
+	min-inline-size: 1.25rem;
+	padding: 0 var(--space-1);
+	border: 0.0625rem solid var(--border-strong);
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	font-family: var(--font-mono);
+	font-size: var(--font-size-sm);
+	line-height: 1.4;
+	text-align: center;
+}
+
+.form:has(.input:focus) .shortcut {
+	display: none;
+}
+
 /* The form draws the focus ring, so the field and button don't add their own. */
 .input:focus-visible {
 	outline: none;
