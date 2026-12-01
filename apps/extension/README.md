@@ -19,6 +19,11 @@ The extension calls `https://tottenham-api.vercel.app` unless the build sets `WX
 build against another host, copy `.env.example` to `.env.local` (git ignores it), set the origin and
 rebuild. The build puts that origin in both the fetch URL and the manifest's `host_permissions`.
 
+The build also reads `WXT_API_KEY`, the `X-ApiKey` value the API expects, the same way. A build
+without it works against a local API but the production API refuses it, and store packages
+(`zip`, `zip:edge`) won't build without it. CI's packages use the repo's `EXTENSION_API_KEY`
+secret, and skip packaging when it isn't there (fork and Dependabot PRs).
+
 ## Layout
 
 - `wxt.config.ts`: the manifest (permissions, optional site access, CSP, logo) and build settings.
