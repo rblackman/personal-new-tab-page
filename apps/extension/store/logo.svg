@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+	<title>Spurs New Tab Page logo</title>
+	<!-- Source for public/logo-*.png, store-logo-300.png and the promo tile. Spurs navy folder with a white window and ball. -->
+	<defs>
+		<clipPath id="ball"><circle cx="256" cy="292" r="92"/></clipPath>
+	</defs>
+	<g fill="#132257">
+		<rect x="40" y="72" width="200" height="120" rx="32"/>
+		<polygon points="200,72 236,72 292,136 200,136"/>
+		<rect x="40" y="128" width="432" height="320" rx="40"/>
+	</g>
+	<rect x="80" y="96" width="96" height="24" rx="12" fill="#c8d0e4"/>
+	<rect x="76" y="168" width="360" height="244" rx="18" fill="#ffffff"/>
+	<g clip-path="url(#ball)">
+		<circle cx="256" cy="292" r="92" fill="#ffffff"/>
+		<g fill="#132257"><polygon points="256.0,266.0 280.7,284.0 271.3,313.0 240.7,313.0 231.3,284.0"/><polygon points="256.0,228.0 229.4,208.7 239.5,177.3 272.5,177.3 282.6,208.7"/><polygon points="316.9,272.2 327.0,240.9 360.0,240.9 370.1,272.2 343.5,291.6"/><polygon points="293.6,343.8 326.5,343.8 336.7,375.1 310.1,394.4 283.4,375.1"/><polygon points="218.4,343.8 228.6,375.1 201.9,394.4 175.3,375.1 185.5,343.8"/><polygon points="195.1,272.2 168.5,291.6 141.9,272.2 152.0,240.9 185.0,240.9"/></g>
+		<g stroke="#132257" stroke-width="9" stroke-linecap="round"><line x1="256.0" y1="266.0" x2="256.0" y2="228.0"/><line x1="280.7" y1="284.0" x2="316.9" y2="272.2"/><line x1="271.3" y1="313.0" x2="293.6" y2="343.8"/><line x1="240.7" y1="313.0" x2="218.4" y2="343.8"/><line x1="231.3" y1="284.0" x2="195.1" y2="272.2"/></g>
+	</g>
+	<circle cx="256" cy="292" r="92" fill="none" stroke="#132257" stroke-width="14"/>
+</svg>

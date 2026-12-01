@@ -16,7 +16,7 @@ and the privacy policy at `apps/api/app/privacy/page.tsx`.
 
 ## Assets
 
-The Store assets workflow (`.github/workflows/store-assets.yml`) makes these on every PR that
+The Store assets workflow (`.github/workflows/store-assets.yml`) gathers these on every PR that
 touches the apps, and on demand from the Actions tab. Download `store-assets-<sha>` from the run.
 It runs the API on its sample data and answers the extension's calls from it, so it spends no
 upstream quota and never calls production.
@@ -24,8 +24,12 @@ upstream quota and never calls production.
 | Asset | Chrome Web Store | Edge Add-ons | File |
 | --- | --- | --- | --- |
 | Screenshots | 1280x800, 1 to 5 | 1280x800, up to 10 | `01-new-tab-light.png` to `05-options.png` |
-| Small promo tile | 440x280 | 440x280, optional | `promo-tile-440x280.png` |
-| Store logo | 128 px icon from the zip | 300x300 | `store-logo-300.png` |
+| Small promo tile | 440x280 | 440x280, optional | `store/promo-tile-440x280.png` |
+| Store logo | 128 px icon from the zip | 300x300 | `store/store-logo-300.png` |
+
+The logo, promo tile and store logo are drawn by hand in `store/` (`logo.svg`, `promo-tile.svg`), and
+the workflow copies them into the artifact. After changing an SVG, render it again with any SVG tool
+(the promo tile's text is set in Inter), including the `public/logo-*.png` sizes from `logo.svg`.
 
 To run it locally, start the API on sample data (`API_KEY=local pnpm dev:api`), build with
 `WXT_API_ORIGIN=https://api.screenshots.invalid pnpm --filter extension build`, install Chromium with
