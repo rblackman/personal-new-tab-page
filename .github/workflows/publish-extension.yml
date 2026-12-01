@@ -1,0 +1,145 @@
+name: Publish extension
+
+# Publishes the extension to the Chrome Web Store and Edge Add-ons when a
+# version bump in apps/extension/package.json reaches main, then tags the
+# commit extension-v<version> and attaches the store zips to a GitHub release.
+# A version that already has a tag is never published again.
+#
+# Run it by hand with dry_run (the default) to check the build and the store
+# credentials without uploading anything.
+#
+# Setup (store accounts, repository variables, the "stores" environment and
+# its secrets) is in apps/extension/README.md under "Publishing".
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/extension/package.json]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check the build and credentials without uploading
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One publish at a time, and never cancel one that has started.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.version.outputs.released }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Read version and look for its tag
+        id: version
+        run: |
+          version="$(node -p "require('./apps/extension/package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/extension-v$version" > /dev/null; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::extension-v$version is already tagged, so it will not be published again."
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    name: Publish ${{ needs.check.outputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: check
+    # A dry run always runs; a real publish only for a version without a tag.
+    if: ${{ inputs.dry_run || needs.check.outputs.released == 'false' }}
+    # Store credentials live in this environment. Add required reviewers to it
+    # in the repository settings to approve each publish before it runs.
+    environment: stores
+    permissions:
+      # Tag the commit and create the GitHub release.
+      contents: write
+
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+      EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node + pnpm
+        uses: ./.github/actions/setup
+
+      - name: Check a store is set up
+        run: |
+          if [ -z "$CHROME_EXTENSION_ID" ] && [ -z "$EDGE_PRODUCT_ID" ]; then
+            echo "::error::Set CHROME_EXTENSION_ID or EDGE_PRODUCT_ID as a repository variable first. See apps/extension/README.md, Publishing."
+            exit 1
+          fi
+
+      # Store builds leave out the manifest key, which the stores refuse.
+      - name: Build store zips
+        working-directory: apps/extension
+        env:
+          WXT_STORE_BUILD: "true"
+          WXT_API_ORIGIN: ${{ vars.WXT_API_ORIGIN }}
+        run: |
+          pnpm zip
+          pnpm zip:edge
+          ls -l .output/*.zip
+
+      - name: Submit to the Chrome Web Store
+        if: ${{ env.CHROME_EXTENSION_ID != '' }}
+        working-directory: apps/extension
+        env:
+          CHROME_API_VERSION: v2
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+        run: |
+          args=(--chrome-zip ".output/extension-$VERSION-chrome.zip")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          pnpm exec wxt submit "${args[@]}"
+
+      - name: Submit to Edge Add-ons
+        if: ${{ env.EDGE_PRODUCT_ID != '' }}
+        working-directory: apps/extension
+        env:
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          args=(--edge-zip ".output/extension-$VERSION-edge.zip")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          pnpm exec wxt submit "${args[@]}"
+
+      - name: Tag and create the GitHub release
+        if: ${{ env.DRY_RUN != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "extension-v$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Extension $VERSION" \
+            --notes "Submitted to the stores for review. Store approval can take a few days." \
+            apps/extension/.output/extension-"$VERSION"-*.zip

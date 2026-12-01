@@ -1,8 +1,9 @@
 import { defineConfig } from "wxt";
 
 /**
- * Locks the extension ID for unpacked installs, so stored settings survive a reinstall. The stores
- * assign their own ID and ignore this. It's the public half of the key, not a secret.
+ * Locks the extension ID for unpacked installs, so stored settings survive a reinstall. It's the
+ * public half of the key, not a secret. The stores assign their own ID and refuse a package that
+ * has a key, so store builds (WXT_STORE_BUILD=true) leave it out.
  */
 const publicKey =
 	"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhOMjYNi3qeEKZgL+1cJKlBYh1uf2tUQXBodu3WytvMuY8sHo8marMDd5LcgWJ0FaCjLq+YAKmZgrHuXEBR3OEdcXefiFz3wjX0lNlFY1P2ODkWg9KRZTc3qp3Km4IWWJOwv3IrXpG2zwPp9PdlmX5Nd8tM9KdTmqHkmhHHJHd38yk7lkN2w+EHoQmY4CZ7NpA4AwOxoEZltS/2/bpvQXMeKPbRrbinRWNswOox9Hn2pV5Os7MGXCgiWAEkUoy+gbad75niTxxiHvC6un4xP4E0JJTf8UPm6fUpn1f07ZHqaYPIk6b0RFGdyT6F3oQlZ1jxXeAQdGnZ10LGR5omwojQIDAQAB";
@@ -35,6 +36,11 @@ function apiOrigin(): string {
 	return url.origin;
 }
 
+/** True for packages headed to the Chrome Web Store or Edge Add-ons. Set by the publish workflow. */
+function isStoreBuild(): boolean {
+	return process.env.WXT_STORE_BUILD === "true";
+}
+
 // See https://wxt.dev/api/config.html
 export default defineConfig({
 	srcDir: "src",
@@ -48,7 +54,7 @@ export default defineConfig({
 		description:
 			"Personalizable new tab page for Tottenham fans. Keep track of the league results and fixtures. Add links to your most visited sites.",
 		author: { email: "rblackman24@gmail.com" },
-		key: publicKey,
+		...(isStoreBuild() ? {} : { key: publicKey }),
 		minimum_chrome_version: "130",
 		permissions: ["alarms", "storage"],
 		host_permissions: [`${apiOrigin()}/api/fixtures`],
