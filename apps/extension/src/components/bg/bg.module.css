@@ -30,7 +30,7 @@
 .og {
 	--bg-light: url("/bg/og.svg");
 	--bg-dark: url("/bg/dark/og.svg");
-	background-color: light-dark(var(--teal), #084446);
+	background-color: light-dark(var(--teal), #0c2a33);
 }
 
 .clock {

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { darkenSvg } from "../components/bg/darken.ts";
+import { darkenSvg, darkPalettes } from "../components/bg/darken.ts";
 import {
 	backgroundIds,
 	enabledBackgrounds,
@@ -74,9 +74,10 @@ describe("dark backgrounds", () => {
 			darkFiles,
 			[...backgroundIds].sort().map((id) => `${id}.svg`),
 		);
-		for (const name of darkFiles) {
+		for (const id of backgroundIds) {
+			const name = `${id}.svg`;
 			const light = readFileSync(new URL(name, lightDir), "utf8");
-			assert.equal(readFileSync(new URL(name, darkDir), "utf8"), darkenSvg(light), name);
+			assert.equal(readFileSync(new URL(name, darkDir), "utf8"), darkenSvg(light, darkPalettes[id]), name);
 		}
 	});
 });

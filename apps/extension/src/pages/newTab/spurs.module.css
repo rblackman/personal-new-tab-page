@@ -35,10 +35,13 @@
 	}
 }
 
-/* Everything on one row, once the table has room for all its columns. */
-@container (min-width: 75rem) {
+/*
+ * Everything on one row, which keeps the section short enough for a laptop screen. The table never
+ * gets narrower than its columns need; the fixture cards give up the room instead.
+ */
+@container (min-width: 56rem) {
 	.infoGrid {
-		grid-template-columns: 4fr 2fr 2fr 2fr;
+		grid-template-columns: minmax(min-content, 3fr) repeat(3, minmax(0, 2fr));
 	}
 
 	.table {

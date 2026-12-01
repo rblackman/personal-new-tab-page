@@ -1,116 +1,119 @@
+import type { BackgroundId } from "../../storage/backgrounds";
+
 /**
- * Makes the dark versions of the backgrounds in public/bg. Each color keeps its hue and the order
- * of its lightness against the others, so a pattern still reads the same, but every color is moved
- * into a dark, less saturated range that sits quietly behind the cards.
+ * The dark versions of the backgrounds in public/bg are the same drawings with their own dark
+ * palettes: a dark ground with lighter marks where that reads better (light dots on Dots, a light
+ * clock face on Clock), or deeper versions of the same colors where the pattern relies on them.
+ *
+ * Each palette maps a light color to its dark one. A key can name the attribute too
+ * (`stop-color:#fff`) when one color plays two parts in a drawing. Every color a background uses
+ * must be listed, even to keep it, so a new color can't slip into dark mode unchanged.
  *
  * `pnpm bg:dark` writes the results to public/bg/dark; a test checks they're up to date.
  */
+export type Palette = Readonly<Record<string, string>>;
 
-/** The darkest and lightest a color can end up, as HSL lightness. */
-const darkest = 0.06;
-const lightest = 0.3;
-/** How much of a color's saturation it keeps. */
-const keepSaturation = 0.8;
-
-/** The only color names the backgrounds use. */
-const namedColors: Record<string, string> = {
-	black: "#000000",
-	red: "#ff0000",
-	white: "#ffffff",
+export const darkPalettes: Record<BackgroundId, Palette> = {
+	// Yellow cheese to deep honey, keeping the light-to-dark order that gives it depth.
+	cheese: {
+		"#fa0": "#2e1d00",
+		"#ffb100": "#352200",
+		"#ffb800": "#3c2700",
+		"#ffbf00": "#432c00",
+		"#ffc500": "#4a3200",
+		"#fc0": "#513802",
+		"#ffd624": "#583e05",
+		"#ffe038": "#5f4408",
+		"#ffeb49": "#664a0b",
+		"#fff558": "#6d500e",
+		"#ff6": "#745611",
+	},
+	// A dark face with lighter blue rings.
+	clock: {
+		"#f0f0f0": "#10161d",
+		"#3498db": "#5fb3ee",
+	},
+	// A dark ground with light lavender dots; the faint ground texture stays faint.
+	dots: {
+		"#fff": "#12171e",
+		"#fafafa": "#151b23",
+		"#f5f5f5": "#181e27",
+		"#f0f0f0": "#1b222b",
+		"#ebebeb": "#1e262f",
+		"#e5e5e5": "#222a34",
+		"#e0e0e0": "#252e39",
+		"#524da1": "#b9b4ff",
+	},
+	// Night hills under a dark teal sky (the sky is the page color in bg.module.css).
+	og: {
+		"#a0e2db": "#1c4f55",
+		"#cbf2f3": "#163f47",
+		"#719d71": "#264630",
+		"#7eb67e": "#2d5638",
+		"#004d66": "#05212b",
+	},
+	// The ground runs from near black to deep teal; the faint triangles keep their greys, which
+	// shade a dark ground the same way they shade a light one.
+	prism: {
+		"stop-color:#fff": "#0e1419",
+		"#4fe": "#0b5552",
+		"#fff": "#fff",
+		"#ddd": "#ddd",
+		"#aaa": "#aaa",
+		"#999": "#999",
+		"#666": "#666",
+		"#444": "#444",
+		"#222": "#222",
+	},
+	// Colored glows on a dark navy ground.
+	rainbow: {
+		"fill:#ff0": "#0d1120",
+		"stop-color:#ff0": "#a38a00",
+		"#ff8000": "#c25e00",
+		"#00ff19": "#00a84a",
+		"#90f": "#7a2ee6",
+		red: "#c4162a",
+		"#0cf": "#0099cc",
+	},
+	// Deep jewel tones in place of the pastels.
+	scales: {
+		"#fff": "#151b24",
+		"#037b79": "#0d5f5d",
+		"#92deba": "#1f6b52",
+		"#ffffd8": "#4a4a26",
+		"#caf2ff": "#1d4a5c",
+		"#6fccff": "#1c5f8a",
+		"#006eb4": "#0b3f66",
+		"#53ac9a": "#1c5a4f",
+		"#ceefc1": "#2f4d2a",
+		"#9de0fe": "#235a75",
+		"#3e9cda": "#185580",
+		"#00789c": "#07445a",
+	},
+	// Deep blue squares; the black shadows stay as they are.
+	triangle: {
+		"#7ce": "#173847",
+		"#65adca": "#1f4a5e",
+	},
 };
-
-function expandHex(hex: string): string {
-	const digits = hex.slice(1).toLowerCase();
-	if (digits.length === 3) {
-		return [...digits].map((digit) => digit + digit).join("");
-	}
-	return digits;
-}
-
-function toHsl(r: number, g: number, b: number): [number, number, number] {
-	const max = Math.max(r, g, b);
-	const min = Math.min(r, g, b);
-	const lightness = (max + min) / 2;
-	if (max === min) {
-		return [0, 0, lightness];
-	}
-	const delta = max - min;
-	const saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-	let hue: number;
-	if (max === r) {
-		hue = (g - b) / delta + (g < b ? 6 : 0);
-	} else if (max === g) {
-		hue = (b - r) / delta + 2;
-	} else {
-		hue = (r - g) / delta + 4;
-	}
-	return [hue / 6, saturation, lightness];
-}
-
-function hueToChannel(p: number, q: number, t: number): number {
-	let hue = t;
-	if (hue < 0) {
-		hue += 1;
-	}
-	if (hue > 1) {
-		hue -= 1;
-	}
-	if (hue < 1 / 6) {
-		return p + (q - p) * 6 * hue;
-	}
-	if (hue < 1 / 2) {
-		return q;
-	}
-	if (hue < 2 / 3) {
-		return p + (q - p) * (2 / 3 - hue) * 6;
-	}
-	return p;
-}
-
-function fromHsl(hue: number, saturation: number, lightness: number): [number, number, number] {
-	if (saturation === 0) {
-		return [lightness, lightness, lightness];
-	}
-	const q = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
-	const p = 2 * lightness - q;
-	return [hueToChannel(p, q, hue + 1 / 3), hueToChannel(p, q, hue), hueToChannel(p, q, hue - 1 / 3)];
-}
-
-function toHex(channel: number): string {
-	return Math.round(channel * 255)
-		.toString(16)
-		.padStart(2, "0");
-}
-
-/** The dark version of one color, given as #rgb, #rrggbb or one of the names above. */
-export function darkenColor(color: string): string {
-	const hex = color.startsWith("#") ? color : namedColors[color.toLowerCase()];
-	if (!hex || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) {
-		throw new Error(`Can't darken the color ${color}`);
-	}
-	const digits = expandHex(hex);
-	const [r, g, b] = [0, 2, 4].map((start) => Number.parseInt(digits.slice(start, start + 2), 16) / 255) as [
-		number,
-		number,
-		number,
-	];
-	const [hue, saturation, lightness] = toHsl(r, g, b);
-	const [dr, dg, db] = fromHsl(hue, saturation * keepSaturation, darkest + lightness * (lightest - darkest));
-	return `#${toHex(dr)}${toHex(dg)}${toHex(db)}`;
-}
 
 /** Color attributes, with the color as a hex value or a plain name, in either kind of quotes. */
 const colorAttribute = /\b(fill|stroke|stop-color|flood-color|color)=(["'])(#[0-9a-f]{3,6}|[a-z]+)\2/gi;
 
-/** Values of those attributes that aren't colors to change. */
-const leaveAlone = new Set(["none", "transparent", "currentcolor", "inherit"]);
+/** Values of those attributes that aren't colors. */
+const notColors = new Set(["none", "transparent", "currentcolor", "inherit"]);
 
-/** The dark version of a background's SVG text: the same drawing with every color darkened. */
-export function darkenSvg(svg: string): string {
+/** The dark version of a background's SVG text: the same drawing with each color from its palette. */
+export function darkenSvg(svg: string, palette: Palette): string {
 	return svg.replace(colorAttribute, (match, name: string, quote: string, value: string) => {
-		if (leaveAlone.has(value.toLowerCase())) {
+		const color = value.toLowerCase();
+		if (notColors.has(color)) {
 			return match;
 		}
-		return `${name}=${quote}${darkenColor(value)}${quote}`;
+		const dark = palette[`${name.toLowerCase()}:${color}`] ?? palette[color];
+		if (dark === undefined) {
+			throw new Error(`No dark color for ${name}="${value}"`);
+		}
+		return `${name}=${quote}${dark}${quote}`;
 	});
 }

@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 100">
-	<path fill="#4d4d4d" d="M0 0h600v100H0z" />
+	<path fill="#151b24" d="M0 0h600v100H0z" />
 	<g stroke="none" stroke-width="0" stroke-miterlimit="10">
-		<circle fill="#073635" r="50" />
-		<circle fill="#22553d" cx="100" r="50" />
-		<circle fill="#81810e" cx="200" r="50" />
-		<circle fill="#0e637e" cx="300" r="50" />
-		<circle fill="#0c496b" cx="400" r="50" />
-		<circle fill="#072b42" cx="500" r="50" />
-		<circle fill="#073635" cx="600" r="50" />
+		<circle fill="#0d5f5d" r="50" />
+		<circle fill="#1f6b52" cx="100" r="50" />
+		<circle fill="#4a4a26" cx="200" r="50" />
+		<circle fill="#1d4a5c" cx="300" r="50" />
+		<circle fill="#1c5f8a" cx="400" r="50" />
+		<circle fill="#0b3f66" cx="500" r="50" />
+		<circle fill="#0d5f5d" cx="600" r="50" />
 		<circle cx="-50" cy="50" r="50" />
-		<circle fill="#213b36" cx="50" cy="50" r="50" />
-		<circle fill="#356323" cx="150" cy="50" r="50" />
-		<circle fill="#4d4d4d" cx="250" cy="50" r="50" />
-		<circle fill="#0e5473" cx="350" cy="50" r="50" />
-		<circle fill="#16364b" cx="450" cy="50" r="50" />
-		<circle fill="#07313d" cx="550" cy="50" r="50" />
+		<circle fill="#1c5a4f" cx="50" cy="50" r="50" />
+		<circle fill="#2f4d2a" cx="150" cy="50" r="50" />
+		<circle fill="#151b24" cx="250" cy="50" r="50" />
+		<circle fill="#235a75" cx="350" cy="50" r="50" />
+		<circle fill="#185580" cx="450" cy="50" r="50" />
+		<circle fill="#07445a" cx="550" cy="50" r="50" />
 		<circle cx="650" cy="50" r="50" />
-		<circle fill="#073635" cy="100" r="50" />
-		<circle fill="#22553d" cx="100" cy="100" r="50" />
-		<circle fill="#81810e" cx="200" cy="100" r="50" />
-		<circle fill="#0e637e" cx="300" cy="100" r="50" />
-		<circle fill="#0c496b" cx="400" cy="100" r="50" />
-		<circle fill="#072b42" cx="500" cy="100" r="50" />
-		<circle fill="#073635" cx="600" cy="100" r="50" />
+		<circle fill="#0d5f5d" cy="100" r="50" />
+		<circle fill="#1f6b52" cx="100" cy="100" r="50" />
+		<circle fill="#4a4a26" cx="200" cy="100" r="50" />
+		<circle fill="#1d4a5c" cx="300" cy="100" r="50" />
+		<circle fill="#1c5f8a" cx="400" cy="100" r="50" />
+		<circle fill="#0b3f66" cx="500" cy="100" r="50" />
+		<circle fill="#0d5f5d" cx="600" cy="100" r="50" />
 		<circle cx="50" cy="150" r="50" />
 		<circle cx="150" cy="150" r="50" />
 		<circle cx="250" cy="150" r="50" />

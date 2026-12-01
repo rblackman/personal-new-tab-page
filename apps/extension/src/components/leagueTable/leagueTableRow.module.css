@@ -15,6 +15,7 @@
 /* The team cell is the row's header; it keeps the look of an ordinary cell. */
 .teamCell {
 	font-weight: 400;
+	white-space: nowrap;
 }
 
 .smr {

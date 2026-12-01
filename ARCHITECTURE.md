@@ -87,10 +87,10 @@ background added later starts out on. The page reads that list before its first 
 shows a background that's off; with all of them off it's plain. The list sits apart from
 `jsonData`, so it isn't in the JSON backup and doesn't count toward the links' 8 KB.
 
-Each background has a dark version in `public/bg/dark`, made by `scripts/darkBackgrounds.ts`: every
-color keeps its hue and lightness order but moves into a dark, less saturated range. CSS can't
-recolor an SVG loaded as an image, so `bg.module.css` names both files and shows the one that
-matches the theme.
+Each background has a dark version in `public/bg/dark`: the same drawing with its own dark palette
+from `src/components/bg/darken.ts` (a dark ground with light dots for Dots, for example), written
+by `scripts/darkBackgrounds.ts`. CSS can't recolor an SVG loaded as an image, so `bg.module.css`
+names both files and shows the one that matches the theme.
 
 ### Theme
 

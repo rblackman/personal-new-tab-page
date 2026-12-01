@@ -1,46 +1,36 @@
 /// <reference types="node" />
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { darkenColor, darkenSvg } from "./darken.ts";
+import { darkenSvg, darkPalettes } from "./darken.ts";
 
 function lightness(hex: string): number {
-	const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+	const digits = hex.length === 4 ? [...hex.slice(1)].map((digit) => digit + digit).join("") : hex.slice(1);
+	const channels = [0, 2, 4].map((start) => Number.parseInt(digits.slice(start, start + 2), 16));
 	return (Math.max(...channels) + Math.min(...channels)) / 2 / 255;
 }
 
-describe("darkenColor", () => {
-	it("turns white and black into dark greys", () => {
-		assert.equal(darkenColor("#fff"), "#4d4d4d");
-		assert.equal(darkenColor("#000000"), "#0f0f0f");
-	});
-
-	it("keeps the order of light and dark", () => {
-		const shades = ["#fafafa", "#ebebeb", "#cbf2f3", "#7ce", "#004d66"].map(darkenColor);
-		const levels = shades.map(lightness);
-		assert.deepEqual(
-			levels,
-			[...levels].sort((a, b) => b - a),
+describe("darkenSvg", () => {
+	it("swaps each color from the palette and leaves the rest", () => {
+		const svg = `<path fill="#FFF" d="M0 0"/><use href="#abc"/><stop stop-color='#fff'/><g fill="url(#a)" stroke="none"/>`;
+		assert.equal(
+			darkenSvg(svg, { "#fff": "#111111", "stop-color:#fff": "#222222" }),
+			`<path fill="#111111" d="M0 0"/><use href="#abc"/><stop stop-color='#222222'/><g fill="url(#a)" stroke="none"/>`,
 		);
-		assert.ok(levels.every((level) => level <= 0.31));
 	});
 
-	it("reads color names and both hex lengths", () => {
-		assert.equal(darkenColor("red"), darkenColor("#ff0000"));
-		assert.equal(darkenColor("#0CF"), darkenColor("#00ccff"));
-	});
-
-	it("refuses what it can't read", () => {
-		assert.throws(() => darkenColor("rebeccapurple"));
-		assert.throws(() => darkenColor("#12"));
+	it("refuses a color the palette doesn't list", () => {
+		assert.throws(() => darkenSvg(`<path fill="#123456"/>`, {}), /#123456/);
 	});
 });
 
-describe("darkenSvg", () => {
-	it("changes color attributes and leaves the rest", () => {
-		const svg = `<path fill="#fff" d="M0 0"/><use href="#abc"/><stop stop-color='red'/><g fill="url(#a)" stroke="none"/>`;
-		assert.equal(
-			darkenSvg(svg),
-			`<path fill="#4d4d4d" d="M0 0"/><use href="#abc"/><stop stop-color='${darkenColor("red")}'/><g fill="url(#a)" stroke="none"/>`,
-		);
+describe("dark palettes", () => {
+	it("give Dots a dark ground with light dots", () => {
+		assert.ok(lightness(darkPalettes.dots["#fff"] ?? "#fff") < 0.15);
+		assert.ok(lightness(darkPalettes.dots["#524da1"] ?? "#000") > 0.7);
+	});
+
+	it("give Clock a dark face with lighter rings", () => {
+		assert.ok(lightness(darkPalettes.clock["#f0f0f0"] ?? "#fff") < 0.15);
+		assert.ok(lightness(darkPalettes.clock["#3498db"] ?? "#000") > lightness("#3498db"));
 	});
 });

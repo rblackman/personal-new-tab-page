@@ -8,12 +8,12 @@
 		<use id="g" href="#a" stroke-dasharray="2000 500 500 9999" />
 		<use id="h" href="#a" stroke-dasharray="800 800 800 800 800 9999" />
 		<use id="j" href="#a" stroke-dasharray="1200 1200 1200 1200 1200 9999" />
-		<circle stroke="#15354b" vector-effect="non-scaling-stroke" id="a" fill="none" stroke-width="5" r="315" />
+		<circle stroke="#5fb3ee" vector-effect="non-scaling-stroke" id="a" fill="none" stroke-width="5" r="315" />
 	</defs>
-	<polygon points="0,0 2000,0 2000,1500 0,1500" fill="#494949" />
+	<polygon points="0,0 2000,0 2000,1500 0,1500" fill="#10161d" />
 
 	<g transform="translate(1000 750)">
-		<circle fill="#15354b" r="10" />
+		<circle fill="#5fb3ee" r="10" />
 		<g>
 			<use href="#b" transform="rotate(50) scale(.1)" />
 			<use href="#b" transform="rotate(100) scale(.2)" />

@@ -49,8 +49,9 @@ on, it's plain. This choice syncs too, but isn't part of the JSON backup.
 
 Under Theme, pick Light or Dark to override your device's setting, or Match system to follow it.
 The options page previews the choice straight away; Save applies it to new tabs too. In dark mode
-each background uses a darker version of itself. After changing a background in `public/bg`, run
-`pnpm bg:dark` to remake its dark version.
+each background uses a dark version with its own palette, set in `src/components/bg/darken.ts`.
+After changing a background in `public/bg` or a palette, run `pnpm bg:dark` to remake the dark
+files.
 
 The JSON section copies the settings out as a backup and loads one back in. They look like this,
 where `icon` is the id of a stored icon:
