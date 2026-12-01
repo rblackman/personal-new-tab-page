@@ -11,6 +11,9 @@ name: Publish extension
 #   is a dry run by default. A dry run signs in to the Chrome Web Store but makes no Edge request, so
 #   Edge's credentials are first used on a real run.
 #
+# Either way, the Chrome secrets are checked before building, so a bad key stops the run before any
+# store gets an upload.
+#
 # It can only update an existing item. The Chrome item exists already; Edge needs its first
 # submission made by hand in Partner Center. The secrets it reads, and where each comes from, are in
 # apps/extension/STORE.md.
@@ -105,34 +108,13 @@ jobs:
           npm pkg set version="$version"
           echo "Publishing version $version (package.json has $current, last tag ${previous:-none})."
 
-      - name: Package extension
-        working-directory: apps/extension
-        env:
-          WXT_API_KEY: ${{ secrets.EXTENSION_API_KEY }}
-        run: |
-          pnpm zip
-          pnpm zip:edge
-
-      - name: Upload packages
-        uses: actions/upload-artifact@v7
-        with:
-          name: publish-${{ github.sha }}
-          path: apps/extension/.output/*.zip
-          if-no-files-found: error
-          # WXT writes to .output, which upload-artifact skips as hidden by default.
-          include-hidden-files: true
-          retention-days: 30
-
-      - name: Submit to the stores
-        working-directory: apps/extension
+      # Before building, so a missing or broken secret stops the run before any store sees an upload.
+      - name: Pick the stores and check their secrets
+        id: stores
         env:
           EVENT: ${{ github.event_name }}
           STORES: ${{ inputs.stores }}
           DRY_RUN: ${{ inputs.dry_run }}
-          CHROME_API_VERSION: v2
-          # The existing Chrome Web Store item. It's public, and the manifest key in wxt.config.ts
-          # derives the same ID, so unpacked and store installs share their synced links.
-          CHROME_EXTENSION_ID: daineogimblkodikpoginajhbaglipol
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
           CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
@@ -140,10 +122,6 @@ jobs:
           EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
           EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
         run: |
-          # The service account JSON stores the key with "\n" escapes; accept either form.
-          export CHROME_SERVICE_ACCOUNT_PRIVATE_KEY="${CHROME_SERVICE_ACCOUNT_PRIVATE_KEY//\\n/$'\n'}"
-
-          args=()
           if [ "$EVENT" = "release" ]; then
             # A release ships to every store that's set up, so it works before Edge's first upload.
             DRY_RUN=false
@@ -166,6 +144,52 @@ jobs:
             fi
           fi
           if [ "$STORES" != "edge" ]; then
+            # Fails with a description of what's wrong, never the key itself.
+            node .github/scripts/chrome-key.mjs --check
+          fi
+          echo "stores=$STORES" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          echo "Publishing to: $STORES (dry run: $DRY_RUN)."
+
+      - name: Package extension
+        working-directory: apps/extension
+        env:
+          WXT_API_KEY: ${{ secrets.EXTENSION_API_KEY }}
+        run: |
+          pnpm zip
+          pnpm zip:edge
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: publish-${{ github.sha }}
+          path: apps/extension/.output/*.zip
+          if-no-files-found: error
+          # WXT writes to .output, which upload-artifact skips as hidden by default.
+          include-hidden-files: true
+          retention-days: 30
+
+      - name: Submit to the stores
+        working-directory: apps/extension
+        env:
+          STORES: ${{ steps.stores.outputs.stores }}
+          DRY_RUN: ${{ steps.stores.outputs.dry_run }}
+          CHROME_API_VERSION: v2
+          # The existing Chrome Web Store item. It's public, and the manifest key in wxt.config.ts
+          # derives the same ID, so unpacked and store installs share their synced links.
+          CHROME_EXTENSION_ID: daineogimblkodikpoginajhbaglipol
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          args=()
+          if [ "$STORES" != "edge" ]; then
+            # The key as a PEM block, from whichever form the secret holds.
+            CHROME_SERVICE_ACCOUNT_PRIVATE_KEY="$(node ../../.github/scripts/chrome-key.mjs)"
+            export CHROME_SERVICE_ACCOUNT_PRIVATE_KEY
             args+=(--chrome-zip "$(ls .output/*-chrome*.zip)")
           fi
           if [ "$STORES" != "chrome" ]; then
