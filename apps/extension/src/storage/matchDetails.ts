@@ -8,7 +8,13 @@ import { type SettledDetails, withSettled } from "./settledDetails";
  * Details of settled matches, kept on this browser profile so opening one again never calls the
  * API. A match counts as settled once the API says its details won't change for at least a week.
  */
-export const settledDetailsKey = "settledMatchDetails";
+export const settledDetailsKey = "settledMatchDetails2";
+
+/**
+ * The key before the API decoded escaped names such as "O&apos;Nien". Dropped on the next save, so
+ * those matches are fetched again with the names fixed.
+ */
+const oldSettledDetailsKey = "settledMatchDetails";
 
 const storedSchema = z.record(z.string(), matchDetailsSchema);
 
@@ -27,4 +33,5 @@ export async function saveSettledDetails(details: MatchDetails): Promise<void> {
 	const raw = await browser.storage.local.get(settledDetailsKey);
 	const stored = withSettled(parseSettledDetails(raw[settledDetailsKey]), details);
 	await browser.storage.local.set({ [settledDetailsKey]: stored });
+	await browser.storage.local.remove(oldSettledDetailsKey);
 }
