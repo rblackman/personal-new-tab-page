@@ -170,6 +170,15 @@ describe("readHead", () => {
 		assert.ok(links.every((link) => !Object.keys(link).some((key) => key.startsWith("on"))));
 	});
 
+	it("doesn't join the text around a skipped block into a new tag", () => {
+		const html = [
+			'<lin<script>x</script>k rel="icon" href="/joined.png">',
+			'<!-- unclosed <link rel="icon" href="/in-comment.png">',
+		].join("");
+		assert.deepEqual(readHead(html).links, []);
+		assert.deepEqual(readHead('<script>never closed <link rel="icon" href="/a.png">').links, []);
+	});
+
 	it("copes with a page that has no head or no icons", () => {
 		assert.deepEqual(readHead(""), { manifestHref: null, links: [] });
 		assert.deepEqual(readHead("<p>hello</p>"), { manifestHref: null, links: [] });

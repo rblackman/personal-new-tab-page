@@ -165,9 +165,14 @@ export function patternHosts(patterns: readonly string[]): string[] {
 	return [...new Set(patterns.map(patternHost))];
 }
 
-/** Script, style and comment bodies can hold text that looks like a tag, so they're dropped first. */
-const ignoredBlocks = /<!--[\s\S]*?-->|<(script|style|template|noscript|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
-const linkTag = /<link\b([^>]*)>/gi;
+/**
+ * One pass over the head: a comment, or a script, style or similar block (whose text can look like
+ * a tag), is matched whole and skipped; a `<link>` tag is read. Nothing is cut out of the page, so
+ * no removal can join two pieces into a new tag. An unclosed comment or block runs to the end, as
+ * it does in a browser.
+ */
+const headToken =
+	/<!--[\s\S]*?(?:-->|$)|<(script|style|template|noscript|textarea|title)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)|<link\b([^>]*)>/gi;
 const attribute = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const namedEntities: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
 
@@ -201,11 +206,15 @@ function readAttributes(source: string): Map<string, string> {
  */
 export function readHead(html: string): { manifestHref: string | null; links: HeadLink[] } {
 	const end = html.search(/<\/head\s*>|<body[\s>]/i);
-	const head = (end === -1 ? html : html.slice(0, end)).replace(ignoredBlocks, "");
+	const head = end === -1 ? html : html.slice(0, end);
 	let manifestHref: string | null = null;
 	const links: HeadLink[] = [];
-	for (const match of head.matchAll(linkTag)) {
-		const attributes = readAttributes(match[1] ?? "");
+	for (const match of head.matchAll(headToken)) {
+		const tag = match[2];
+		if (tag === undefined) {
+			continue;
+		}
+		const attributes = readAttributes(tag);
 		const rel = attributes.get("rel");
 		const href = attributes.get("href");
 		if (!rel || !href) {
