@@ -12,8 +12,9 @@ export default function Team({ name, logo, team }: Props) {
 
 	return (
 		<div className={classes}>
-			<img src={logo} alt={`${name} logo`} className={styles.img} />
-			<h2 className={styles.teamName}>{name}</h2>
+			{/* The team's name is right below its crest. */}
+			<img src={logo} alt="" className={styles.img} />
+			<p className={styles.teamName}>{name}</p>
 		</div>
 	);
 }

@@ -1,26 +1,25 @@
 /*
- * The options page scrolls like a document, unlike the new tab page, which fills one screen.
- * Text sizes are in rem against the 20px root, so 0.8rem is 16px.
+ * The options page scrolls like a document. Text sizes are in rem against the root, which is
+ * 125% of the browser's font size, so 0.8rem is 16px at the default size. Colors come from the
+ * shared tokens in global.css, so the page follows the system's light or dark setting.
  */
-:global(html),
-:global(body) {
-	height: auto;
-	min-height: 100vh;
-	display: block;
+
+/* Keeps a focused field from scrolling in under the sticky save bar (WCAG 2.4.11). */
+:global(html) {
+	scroll-padding-block-end: 7rem;
 }
 
-/* The dialog renders outside .page, so it gets the same colors. */
+/* The dialog renders outside .page, so it gets the same names. */
 .page,
 .overlay {
-	--ink: #1b1b1b;
-	--muted: #555;
-	--accent: #245a8a;
-	--accent-soft: rgba(36, 90, 138, 0.1);
-	--line: #8a8a8a;
-	--line-soft: #d6d6d6;
-	--surface: #fff;
-	--danger: #a8322a;
-	--focus: 0.125rem solid var(--accent);
+	--ink: var(--text);
+	--muted: var(--text-muted);
+	--accent: var(--link);
+	--line: var(--border-strong);
+	--line-soft: var(--border);
+	--surface: var(--surface-solid);
+	--danger: var(--bad);
+	--focus: var(--focus-width) solid var(--focus-color);
 }
 
 .page {
@@ -108,28 +107,28 @@
 }
 
 .button[data-pressed] {
-	background: rgba(36, 90, 138, 0.2);
+	background: var(--accent-strong);
 }
 
 .button[data-disabled] {
 	border-color: var(--line-soft);
-	color: #6b6b6b;
+	color: var(--disabled);
 	cursor: not-allowed;
 	background: var(--surface);
 }
 
 .primary {
 	background: var(--accent);
-	color: #fff;
+	color: var(--accent-contrast);
 }
 
 .primary[data-hovered] {
-	background: #1b4669;
+	background: var(--link-hover);
 }
 
 .primary[data-disabled] {
-	background: var(--line-soft);
-	color: #4a4a4a;
+	background: var(--disabled-bg);
+	color: var(--disabled);
 }
 
 .quiet {
@@ -261,7 +260,7 @@
 }
 
 .row[data-hovered] {
-	background: #f3f3f3;
+	background: var(--surface-hover);
 }
 
 .row[data-focus-visible] {
@@ -360,7 +359,7 @@
 	display: grid;
 	place-items: center;
 	padding: 1rem;
-	background: rgba(0, 0, 0, 0.45);
+	background: var(--backdrop);
 }
 
 .overlay[data-entering] {
@@ -369,12 +368,12 @@
 
 .modal {
 	width: min(100%, 34rem);
-	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
 	overflow: auto;
 	border-radius: 0.75rem;
 	background: var(--surface);
-	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
-	color: #1b1b1b;
+	box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 30%);
+	color: var(--ink);
 	font-size: 0.8rem;
 	line-height: 1.5;
 }
@@ -554,8 +553,8 @@
 	padding: 0.75rem 1rem;
 	border: 0.0625rem solid var(--line-soft);
 	border-radius: 0.75rem;
-	background: rgba(255, 255, 255, 0.96);
-	box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.08);
+	background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+	box-shadow: 0 -0.25rem 1rem rgb(0 0 0 / 8%);
 }
 
 .meter {

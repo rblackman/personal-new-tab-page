@@ -100,6 +100,11 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Switched-off backgrounds live in `storage.sync` under `hiddenBackgrounds`. A new background needs
   its SVG in `public/bg`, a class in `bg.module.css` and an entry in `src/storage/backgrounds.ts`; a
   test checks all three match.
+- Use the tokens in `src/global.css` for color, spacing and focus; never hard-code a color in a
+  component, or dark mode breaks. Check new text colors for 4.5:1 against `--surface` in both
+  schemes, and keep tap targets at least 24 CSS px (WCAG 2.2 AA).
+- Hide text for screen readers with the global `visually-hidden` class, and keep a decorative
+  image's `alt` empty when its name is right beside it.
 - The options page uses react-aria-components for its form, lists and dialog. Use its components
   rather than hand-rolled ARIA, and keep it out of the new tab page bundle.
 

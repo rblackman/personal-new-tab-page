@@ -1,32 +1,36 @@
 .link {
-	--link-color: var(--blue);
 	--link-size: 1.75rem;
 	list-style: none;
 	margin: 0;
 	display: flex;
-	flex-flow: row nowrap;
+	flex-flow: row wrap;
+	align-items: center;
+	gap: 0 var(--space-2);
 }
 
 .link + .link {
-	margin-top: 0.75rem;
+	margin-block-start: var(--space-3);
 }
 
 .a {
-	color: var(--link-color);
-	height: var(--link-size);
-	line-height: var(--link-size);
+	color: var(--link);
+	min-block-size: var(--link-size);
 	font-size: 1.125rem;
-	flex: 0 0 auto;
+	line-height: 1.2;
+	flex: 0 1 auto;
+	min-inline-size: 0;
 	display: flex;
 	flex-flow: row nowrap;
 	align-items: center;
 	text-decoration: none;
+	border-radius: var(--radius-sm);
 }
 
 .text {
 	flex: 1 1 auto;
+	overflow-wrap: anywhere;
 }
 
-a:hover .text {
+.a:hover .text {
 	text-decoration: underline;
 }

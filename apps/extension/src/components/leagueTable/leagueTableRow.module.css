@@ -1,7 +1,9 @@
 .img {
-	height: 1.25rem;
+	block-size: 1.25rem;
+	inline-size: 1.25rem;
+	object-fit: contain;
 	display: block;
-	margin-right: 0.2rem;
+	margin-inline-end: 0.2rem;
 }
 
 .team {
@@ -9,45 +11,53 @@
 	align-items: center;
 }
 
+/* The team cell is the row's header; it keeps the look of an ordinary cell. */
+.teamCell {
+	font-weight: 400;
+}
+
 .sm {
-	width: auto;
+	inline-size: auto;
 	white-space: nowrap;
 }
 
 .smr {
-	width: auto;
+	inline-size: auto;
 	white-space: nowrap;
-	text-align: right;
+	text-align: end;
 }
 
 .lg {
-	width: 100%;
+	inline-size: 100%;
 }
 
-.highlight {
-	background-color: rgba(var(--teal-r), var(--teal-g), var(--teal-b), 0.2);
+.highlight > * {
+	background-color: var(--highlight);
 }
 
+/*
+ * The league zones differ in line style as well as color, so they don't rely on color alone
+ * (WCAG 1.4.1). The table card's legend uses the same marks.
+ */
 .modifier {
-	border-left: 0.2rem solid transparent;
+	border-inline-start: 0.25rem solid transparent;
 }
 
 .cl {
-	border-left-color: var(--cl);
+	border-inline-start-color: var(--zone-cl);
 }
 
 .el {
-	border-left-color: var(--el);
+	border-inline-start-style: dashed;
+	border-inline-start-color: var(--zone-el);
 }
 
 .ecl {
-	border-left-color: var(--ecl);
-}
-
-.mid {
-	border-left-color: var(--mid);
+	border-inline-start-style: dotted;
+	border-inline-start-color: var(--zone-ecl);
 }
 
 .rel {
-	border-left-color: var(--rel);
+	border-inline-start-style: double;
+	border-inline-start-color: var(--zone-rel);
 }

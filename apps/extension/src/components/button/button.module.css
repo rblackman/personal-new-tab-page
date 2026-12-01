@@ -1,48 +1,40 @@
 .button {
-	--button-r: var(--grey-r);
-	--button-g: var(--grey-g);
-	--button-b: var(--grey-b);
-	--button-color: rgb(var(--button-r), var(--button-g), var(--button-b));
-	--button-contrast: var(--white);
+	--button-color: var(--text-muted);
+	--button-contrast: var(--accent-contrast);
 	--button-bg: var(--button-color);
 	--button-text: var(--button-contrast);
-	--button-border: var(--button-color);
-	--button-outline: transparent;
 
-	-webkit-appearance: none;
+	appearance: none;
 	text-decoration: none;
-
-	outline: 0.2rem solid var(--button-outline);
-	outline-offset: 0.2rem;
 
 	background-color: var(--button-bg);
 	color: var(--button-text);
-	border: 1px solid var(--button-border);
+	border: 0.0625rem solid var(--button-color);
 
+	font: inherit;
 	font-size: 1rem;
-	border-radius: 0.25rem;
+	border-radius: var(--radius-sm);
 	padding: 0.75rem 1rem 0.7rem;
 	line-height: 1;
+	min-block-size: 1.2rem;
 
 	display: inline-flex;
 	justify-content: center;
 	align-items: center;
+	cursor: pointer;
 
-	transition: all var(--animate-duration) ease-out;
-}
-
-.button:hover,
-.button:focus-visible {
-	transition: var(--animate-duration) ease-in;
+	transition:
+		background-color var(--animate-duration) ease-out,
+		color var(--animate-duration) ease-out;
 }
 
 .button:focus-visible {
-	--button-outline: var(--button-color);
+	outline-color: var(--button-color);
 }
 
-.button:disabled,
-.button.button.disabled {
+.button:disabled {
 	cursor: not-allowed;
+	--button-color: var(--disabled);
 }
 
 .button.outline {
@@ -50,33 +42,26 @@
 	--button-text: var(--button-color);
 }
 
-.button.outline:hover {
-	--button-bg: rgba(var(--button-r), var(--button-g), var(--button-b), 0.075);
+.button.outline:hover:not(:disabled) {
+	--button-bg: color-mix(in srgb, var(--button-color) 10%, transparent);
 }
 
 .button.red {
-	--button-r: var(--red-r);
-	--button-g: var(--red-g);
-	--button-b: var(--red-b);
+	--button-color: var(--bad);
 }
+
 .button.teal {
-	--button-r: var(--teal-r);
-	--button-g: var(--teal-g);
-	--button-b: var(--teal-b);
+	--button-color: var(--teal-text);
 }
+
 .button.green {
-	--button-r: var(--green-r);
-	--button-g: var(--green-g);
-	--button-b: var(--green-b);
+	--button-color: var(--good);
 }
 
 .button.blue {
-	--button-r: var(--blue-r);
-	--button-g: var(--blue-g);
-	--button-b: var(--blue-b);
+	--button-color: var(--link);
 }
+
 .button.default {
-	--button-r: var(--grey-r);
-	--button-g: var(--grey-g);
-	--button-b: var(--grey-b);
+	--button-color: var(--text-muted);
 }

@@ -1,9 +1,9 @@
 .icon {
 	--icon-size: 1.75rem;
 	display: block;
-	width: var(--icon-size);
-	height: var(--icon-size);
-	margin: 0 0.5rem 0 0;
+	inline-size: var(--icon-size);
+	block-size: var(--icon-size);
+	margin-inline-end: var(--space-2);
 	flex: 0 0 auto;
 	object-fit: contain;
 }
@@ -11,9 +11,9 @@
 .letter {
 	display: grid;
 	place-items: center;
-	border-radius: 0.375rem;
-	background-color: rgba(var(--blue-r), var(--blue-g), var(--blue-b), 0.12);
-	color: var(--link-color, var(--blue));
+	border-radius: var(--radius-sm);
+	background-color: var(--accent-soft);
+	color: var(--link);
 	font-size: 0.875rem;
 	font-weight: 600;
 	line-height: 1;

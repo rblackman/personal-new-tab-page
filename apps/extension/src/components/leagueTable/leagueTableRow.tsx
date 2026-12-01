@@ -3,6 +3,7 @@ import clsx from "clsx";
 import highlightTeam from "../../consts/highlightTeam";
 import Form from "./form";
 import styles from "./leagueTableRow.module.css";
+import { zoneFor } from "./zones";
 
 interface Props extends Standing {
 	small: boolean;
@@ -11,7 +12,7 @@ interface Props extends Standing {
 }
 
 export default function LeagueTableRow({ team, stats, small, form, noHighlight }: Props) {
-	const { id, name, shortName, logo } = team;
+	const { id, shortName, logo } = team;
 	const {
 		currentPosition,
 		goalDifference,
@@ -25,25 +26,21 @@ export default function LeagueTableRow({ team, stats, small, form, noHighlight }
 		form: leagueForm,
 		standingModifier,
 	} = stats;
-
-	const modifierClasses = clsx(
-		styles.smr,
-		styles.modifier,
-		standingModifier === "Champion's League" && styles.cl,
-		standingModifier === "Europa League" && styles.el,
-		standingModifier === "Europa Conference League" && styles.ecl,
-		standingModifier === "Relegation" && styles.rel,
-	);
+	const zone = zoneFor(standingModifier);
 
 	return (
 		<tr className={clsx(highlightTeam === id && !noHighlight && styles.highlight)}>
-			<td className={modifierClasses}>{currentPosition}</td>
-			<td className={styles.lg}>
+			<td className={clsx(styles.smr, styles.modifier, zone && styles[zone.key])} title={zone?.label}>
+				{currentPosition}
+				{zone && <span className="visually-hidden">, {zone.label} place</span>}
+			</td>
+			<th scope="row" className={clsx(styles.lg, styles.teamCell)}>
 				<span className={styles.team}>
-					<img className={styles.img} src={logo} alt={`${name} logo`} />
+					{/* The team's name is right beside its crest. */}
+					<img className={styles.img} src={logo} alt="" />
 					<span>{shortName}</span>
 				</span>
-			</td>
+			</th>
 			{!small && <td className={styles.smr}>{gamesPlayed}</td>}
 			{!small && <td className={styles.smr}>{win}</td>}
 			{!small && <td className={styles.smr}>{draw}</td>}

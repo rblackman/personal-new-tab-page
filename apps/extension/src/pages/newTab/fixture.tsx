@@ -13,15 +13,18 @@ import styles from "./fixture.module.css";
 
 interface Props {
 	fixture: Result | Upcoming;
+	/** The card's heading, for screen readers: "Last result", "Next fixture" and so on. */
+	label: string;
 }
 
-export default function Fixture({ fixture }: Props) {
+export default function Fixture({ fixture, label }: Props) {
 	const data = useAtomValue(matchDataAtom);
 	const hasScore = isResult(fixture);
 	const standings = hasScore || !data ? [] : standingsForFixture(data.table.fullTable, fixture);
 
 	return (
 		<Card>
+			<h3 className="visually-hidden">{label}</h3>
 			<div className={clsx(styles.fixtureWrap, hasScore && styles.past)}>
 				<Matchup fixture={fixture} />
 				<div className={styles.info}>

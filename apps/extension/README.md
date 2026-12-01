@@ -45,7 +45,7 @@ instead. Icons stay on this browser profile; links without one show their first 
 for links without one does the lookup for every link at once.
 
 Under Backgrounds, untick any you don't want. Each new tab picks one of the ones left on; with none
-on, it's plain white. This choice syncs too, but isn't part of the JSON backup.
+on, it's plain. This choice syncs too, but isn't part of the JSON backup.
 
 The JSON section copies the settings out as a backup and loads one back in. They look like this,
 where `icon` is the id of a stored icon:

@@ -23,7 +23,7 @@ export default function BackgroundPicker({ enabled, onChange }: Props) {
 		>
 			<Label className={clsx(styles.sectionTitle)}>Backgrounds</Label>
 			<Text slot="description" className={clsx(styles.hint)}>
-				Each new tab picks one of the backgrounds that are on. With none on, new tabs are plain white.
+				Each new tab picks one of the backgrounds that are on. With none on, new tabs are plain.
 			</Text>
 			<div className={clsx(styles.swatches)}>
 				{backgroundIds.map((id) => (

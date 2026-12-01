@@ -5,6 +5,8 @@ interface Props {
 	leagueForm: string;
 }
 
+const words: Record<string, string> = { W: "won", D: "drew", L: "lost" };
+
 function FormItem({ form }: { form: string }) {
 	const classes = clsx(
 		form === "W" && styles.win,
@@ -13,7 +15,12 @@ function FormItem({ form }: { form: string }) {
 		styles.form,
 	);
 
-	return <span className={classes}>{form}</span>;
+	return (
+		<span className={classes}>
+			<span aria-hidden="true">{form}</span>
+			<span className="visually-hidden">{words[form] ?? form}</span>
+		</span>
+	);
 }
 
 export default function Form({ leagueForm }: Props) {

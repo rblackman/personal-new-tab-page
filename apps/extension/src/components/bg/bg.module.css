@@ -1,4 +1,5 @@
 .bg {
+	min-block-size: 100dvh;
 	background-attachment: fixed;
 	background-size: cover;
 	background-position: center;
@@ -7,6 +8,7 @@
 /* A swatch scrolls with its box; a fixed background would be positioned against the window. */
 .bg.swatch {
 	display: block;
+	min-block-size: 0;
 	background-attachment: scroll;
 }
 
@@ -51,5 +53,5 @@
 
 .noBg {
 	background-image: none;
-	background-color: var(--white);
+	background-color: var(--page-bg);
 }

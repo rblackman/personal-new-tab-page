@@ -84,7 +84,7 @@ way and shows a notice, never a blank page, when the JSON is missing or invalid.
 The new tab page picks one of the eight backgrounds in `public/bg` at random, from those switched
 on in the options page. `storage.sync` holds the ones switched off, under `hiddenBackgrounds`, so a
 background added later starts out on. The page reads that list before its first render, so it never
-shows a background that's off; with all of them off it's plain white. The list sits apart from
+shows a background that's off; with all of them off it's plain. The list sits apart from
 `jsonData`, so it isn't in the JSON backup and doesn't count toward the links' 8 KB.
 
 ### Link icons
@@ -112,9 +112,28 @@ back when the lookup ends or the page closes.
   boundary with Try again if rendering fails.
 - Until the first successful fetch, each card keeps its skeleton and a status card above them says
   why the update failed.
-- The page has a fixed width (`min(100%, 72rem)` in `layout.module.css`), so skeletons and loaded
+- The page has a fixed width (`min(100%, 72rem)` in `layout.module.css`) at most, so skeletons and loaded
   cards take the same space.
 - Skeleton animation stops under `prefers-reduced-motion`.
+
+---
+
+## Styles and accessibility
+
+- `src/global.css` holds the shared tokens for both pages, in the RyanBakes style: spacing
+  (`--space-1` to `--space-7`), type sizes, radius, focus ring and motion. Colors use
+  `light-dark()`, so both pages follow the system's light or dark setting. The build turns that
+  into a `prefers-color-scheme` fallback.
+- Cards sit on busy backgrounds, so `--surface` is nearly opaque. Text colors keep at least 4.5:1
+  against it over any background; `--teal` is for backgrounds only and `--teal-text` is the
+  readable one.
+- The root font size is 125% of the browser's, not a fixed 20px, so a larger browser font makes
+  the page larger. The page scrolls rather than clipping, the links drop to one column below
+  50rem, and the Tottenham cards lay out by a container query on their own section.
+- The new tab page has a skip link to the Tottenham section, a hidden `h1`, and hidden headings
+  for each card. League table headings have full names for screen readers, and league zones
+  differ in line style as well as color, with a legend under the table.
+- `.visually-hidden` and `.skip-link` are global classes in `global.css`.
 
 ---
 

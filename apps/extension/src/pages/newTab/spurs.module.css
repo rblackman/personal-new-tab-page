@@ -1,10 +1,13 @@
+/* The cards lay out by the room this section has, not by the window. */
+.spurs {
+	container-type: inline-size;
+}
+
 .infoGrid {
 	display: grid;
-	grid-template-columns: 3fr 2fr 2fr 2fr;
-	grid-template-rows: 1fr;
-	grid-gap: 1rem;
-	justify-content: center;
-	align-items: flex-start;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-4);
+	align-items: start;
 }
 
 .status {
@@ -13,4 +16,31 @@
 
 .status:empty {
 	display: none;
+}
+
+/* Three fixtures side by side, with the table across the top. */
+@container (min-width: 40rem) {
+	.infoGrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.table {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Everything on one row. */
+@container (min-width: 62rem) {
+	.infoGrid {
+		grid-template-columns: 3fr 2fr 2fr 2fr;
+	}
+
+	.table {
+		grid-column: auto;
+	}
+}
+
+/* The skip link focuses this section; a ring around the whole section only adds noise. */
+.spurs:focus:not(:focus-visible) {
+	outline: none;
 }
