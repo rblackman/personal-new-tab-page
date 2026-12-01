@@ -32,7 +32,7 @@ The background service worker fetches from the API on an alarm (5 to 60 minutes,
 read storage and update when it changes. A new tab that finds missing or stale data asks the
 background to refresh, and a failed update leaves the last good data on screen with a retry button.
 
-## Links and icons
+## Links, icons and backgrounds
 
 Right-click the extension's icon and choose Options, or use the button on an empty new tab page.
 Each column has a title and a list of links. Drag a link by its handle to reorder it or move it to
@@ -43,6 +43,9 @@ For an icon, Find on the site asks the browser for access to that one site, read
 manifest and icon tags, and keeps the best match as a small PNG. Upload uses an image you pick
 instead. Icons stay on this browser profile; links without one show their first letter. Find icons
 for links without one does the lookup for every link at once.
+
+Under Backgrounds, untick any you don't want. Each new tab picks one of the ones left on; with none
+on, it's plain white. This choice syncs too, but isn't part of the JSON backup.
 
 The JSON section copies the settings out as a backup and loads one back in. They look like this,
 where `icon` is the id of a stored icon:

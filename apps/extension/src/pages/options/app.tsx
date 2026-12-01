@@ -3,6 +3,13 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
+import {
+	type BackgroundId,
+	enabledBackgrounds,
+	hiddenFromEnabled,
+	loadHiddenBackgrounds,
+	saveHiddenBackgrounds,
+} from "../../storage/backgrounds";
 import { type Icons, loadIcons, newIconId, saveIcons } from "../../storage/icons";
 import {
 	loadSettingsText,
@@ -13,6 +20,7 @@ import {
 	stringifySettings,
 	syncItemQuotaBytes,
 } from "../../storage/settings";
+import BackgroundPicker from "./backgroundPicker";
 import ColumnEditor from "./columnEditor";
 import {
 	type DraftColumn,
@@ -39,11 +47,13 @@ import { describeFinder, useIconFinder } from "./useIconFinder";
 interface Stored {
 	text: string;
 	icons: Icons;
+	hiddenBackgrounds: BackgroundId[];
 }
 
 interface Saved {
 	settings: Settings;
 	icons: Icons;
+	backgrounds: BackgroundId[];
 }
 
 type Status = { kind: "idle" } | { kind: "info"; text: string } | { kind: "error"; text: string };
@@ -60,7 +70,9 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [saved, setSaved] = useState<Saved>(() => ({
 		settings: loaded.settings,
 		icons: pruneIcons(initial.icons, loaded.settings),
+		backgrounds: enabledBackgrounds(initial.hiddenBackgrounds),
 	}));
+	const [backgrounds, setBackgrounds] = useState<BackgroundId[]>(saved.backgrounds);
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
 	const [icons, setIcons] = useState<Icons>(initial.icons);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
@@ -81,7 +93,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const dirty =
 		brokenSaved ||
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
-		!sameIcons(pruneIcons(icons, settings), saved.icons);
+		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
+		backgrounds.join() !== saved.backgrounds.join();
 
 	useEffect(() => {
 		if (!dirty) {
@@ -140,7 +153,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			await saveIcons(icons);
 			await saveSettings(settings);
 			await saveIcons(keptIcons);
-			setSaved({ settings, icons: keptIcons });
+			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
+			setSaved({ settings, icons: keptIcons, backgrounds });
 			setIcons(keptIcons);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
@@ -155,6 +169,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	function discard(): void {
 		setColumns(toDraft(saved.settings));
 		setIcons(saved.icons);
+		setBackgrounds(saved.backgrounds);
 		setStatus({ kind: "info", text: "Changes discarded." });
 	}
 
@@ -224,6 +239,14 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 				))}
 			</div>
 
+			<BackgroundPicker
+				enabled={backgrounds}
+				onChange={(next) => {
+					setBackgrounds(next);
+					setStatus({ kind: "idle" });
+				}}
+			/>
+
 			<JsonPanel
 				current={settings}
 				brokenText={loaded.ok ? undefined : initial.text}
@@ -285,8 +308,12 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 }
 
 async function loadStored(): Promise<Stored> {
-	const [text, icons] = await Promise.all([loadSettingsText(), loadIcons()]);
-	return { text, icons };
+	const [text, icons, hiddenBackgrounds] = await Promise.all([
+		loadSettingsText(),
+		loadIcons(),
+		loadHiddenBackgrounds(),
+	]);
+	return { text, icons, hiddenBackgrounds };
 }
 
 export default function App() {
@@ -295,7 +322,7 @@ export default function App() {
 	return (
 		<Layout bg="none">
 			<main className={clsx(styles.page)}>
-				<h1 className={clsx(styles.title)}>Your links</h1>
+				<h1 className={clsx(styles.title)}>New tab settings</h1>
 				<Suspense fallback={<SkeletonCard label="settings" lines={8} />}>
 					<Editor stored={stored} />
 				</Suspense>

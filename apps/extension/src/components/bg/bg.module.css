@@ -4,6 +4,12 @@
 	background-position: center;
 }
 
+/* A swatch scrolls with its box; a fixed background would be positioned against the window. */
+.bg.swatch {
+	display: block;
+	background-attachment: scroll;
+}
+
 .og {
 	background-image: url("/bg/og.svg");
 	background-color: var(--teal);

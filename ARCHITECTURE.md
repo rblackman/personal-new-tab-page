@@ -79,6 +79,14 @@ Save, which validates with `settingsSchema`; Discard goes back to what's stored.
 section copies the settings out and loads a backup into the form. The new tab page parses the same
 way and shows a notice, never a blank page, when the JSON is missing or invalid.
 
+### Backgrounds
+
+The new tab page picks one of the eight backgrounds in `public/bg` at random, from those switched
+on in the options page. `storage.sync` holds the ones switched off, under `hiddenBackgrounds`, so a
+background added later starts out on. The page reads that list before its first render, so it never
+shows a background that's off; with all of them off it's plain white. The list sits apart from
+`jsonData`, so it isn't in the JSON backup and doesn't count toward the links' 8 KB.
+
 ### Link icons
 
 A link's `icon` is the id of an icon in `storage.local` under `linkIcons`, a map of id to a 64 px PNG

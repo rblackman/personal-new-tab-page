@@ -97,6 +97,9 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
   item is capped at 8 KB.
 - Link icons live in `storage.local` under `linkIcons` as 64 px PNG data URLs, keyed by the id in a
   link's `icon`. Never store a remote icon URL; draw it through `src/icons/normalizeIcon.ts`.
+- Switched-off backgrounds live in `storage.sync` under `hiddenBackgrounds`. A new background needs
+  its SVG in `public/bg`, a class in `bg.module.css` and an entry in `src/storage/backgrounds.ts`; a
+  test checks all three match.
 - The options page uses react-aria-components for its form, lists and dialog. Use its components
   rather than hand-rolled ARIA, and keep it out of the new tab page bundle.
 
