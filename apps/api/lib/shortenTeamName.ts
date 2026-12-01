@@ -18,6 +18,8 @@ export default function shortenTeamName(name: string) {
 			return "QPR";
 		case "Nottingham Forest":
 			return "Forest";
+		case "Hull City":
+			return "Hull";
 		default:
 			return name;
 	}
