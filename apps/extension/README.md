@@ -17,11 +17,13 @@ rebuild. The build puts that origin in both the fetch URL and the manifest's `ho
 
 ## Layout
 
-- `wxt.config.ts`: the manifest (permissions, CSP, icons) and build settings.
+- `wxt.config.ts`: the manifest (permissions, optional site access, CSP, logo) and build settings.
 - `src/entrypoints`: `newtab`, `options` and the `background` service worker.
 - `src/state`: Jotai atoms that mirror `chrome.storage` and suspend until it answers.
-- `src/storage`: Zod schemas for settings and stored match data, with safe fallbacks.
-- `public/`: icons and backgrounds, copied as is.
+- `src/storage`: Zod schemas for settings, link icons and stored match data, with safe fallbacks.
+- `src/icons`: finds a site's icon and redraws it as a 64 px PNG.
+- `src/pages/options`: the settings form; `editorState.ts` holds its draft logic.
+- `public/`: the extension logo and backgrounds, copied as is.
 
 ## How data flows
 
@@ -30,20 +32,30 @@ The background service worker fetches from the API on an alarm (5 to 60 minutes,
 read storage and update when it changes. A new tab that finds missing or stale data asks the
 background to refresh, and a failed update leaves the last good data on screen with a retry button.
 
-## Options format
+## Links and icons
 
-The options page edits two columns of links as JSON for now. Saving checks the format and says what
-is wrong. `icon` names a file in `public/icon` without the extension.
+Right-click the extension's icon and choose Options, or use the button on an empty new tab page.
+Each column has a title and a list of links. Drag a link by its handle to reorder it or move it to
+the other column; with a keyboard, focus the handle, press Enter, then use the arrow keys. Edit a
+link to change its name, address, sub-links and icon. Nothing is stored until you press Save.
+
+For an icon, Find on the site asks the browser for access to that one site, reads its web app
+manifest and icon tags, and keeps the best match as a small PNG. Upload uses an image you pick
+instead. Icons stay on this browser profile; links without one show their first letter. Find icons
+for links without one does the lookup for every link at once.
+
+The JSON section copies the settings out as a backup and loads one back in. They look like this,
+where `icon` is the id of a stored icon:
 
 ```json
 [
   {
     "title": "Left",
     "links": [
-      { "href": "https://facebook.com/", "icon": "fb", "text": "Facebook" },
+      { "href": "https://facebook.com/", "icon": "3f9a1c07", "text": "Facebook" },
       {
         "href": "https://www.reddit.com/",
-        "icon": "reddit",
+        "icon": "b41e66d2",
         "text": "Reddit",
         "subLinks": [
           { "href": "https://www.reddit.com/r/coys/", "text": "COYS" },
@@ -54,7 +66,7 @@ is wrong. `icon` names a file in `public/icon` without the extension.
   },
   {
     "title": "Right",
-    "links": [{ "href": "https://www.tottenhamhotspur.com/", "icon": "spurs", "text": "Spurs" }]
+    "links": [{ "href": "https://www.tottenhamhotspur.com/", "text": "Spurs" }]
   }
 ]
 ```

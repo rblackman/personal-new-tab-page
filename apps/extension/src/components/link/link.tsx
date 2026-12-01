@@ -7,7 +7,7 @@ export default function Link({ href, text, icon, subLinks }: LinkType) {
 	return (
 		<li className={styles.link}>
 			<a className={styles.a} href={href}>
-				<Icon icon={icon} />
+				<Icon icon={icon} text={text} />
 				<span className={styles.text}>{text}</span>
 			</a>
 			<SubLinks subLinks={subLinks} />

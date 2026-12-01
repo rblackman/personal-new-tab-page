@@ -1,0 +1,547 @@
+/*
+ * The options page scrolls like a document, unlike the new tab page, which fills one screen.
+ * Text sizes are in rem against the 20px root, so 0.8rem is 16px.
+ */
+:global(html),
+:global(body) {
+	height: auto;
+	min-height: 100vh;
+	display: block;
+}
+
+/* The dialog renders outside .page, so it gets the same colors. */
+.page,
+.overlay {
+	--ink: #1b1b1b;
+	--muted: #555;
+	--accent: #245a8a;
+	--accent-soft: rgba(36, 90, 138, 0.1);
+	--line: #8a8a8a;
+	--line-soft: #d6d6d6;
+	--surface: #fff;
+	--danger: #a8322a;
+	--focus: 0.125rem solid var(--accent);
+}
+
+.page {
+	display: grid;
+	gap: 1.25rem;
+	height: auto;
+	min-height: 0;
+	width: min(100%, 60rem);
+	margin: 0 auto;
+	place-content: start stretch;
+	color: var(--ink);
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+
+.title {
+	margin: 0;
+}
+
+.intro,
+.hint,
+.notice {
+	margin: 0;
+	color: var(--muted);
+}
+
+.notice {
+	padding: 0.5rem 0.75rem;
+	border-left: 0.25rem solid var(--accent);
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+
+.hint:empty {
+	display: none;
+}
+
+.alert {
+	padding: 0.75rem 1rem;
+	border: 0.0625rem solid var(--danger);
+	border-radius: 0.5rem;
+}
+
+.alert p {
+	margin: 0 0 0.5rem;
+}
+
+.error {
+	margin: 0;
+	white-space: pre-wrap;
+	color: var(--danger);
+	font: inherit;
+}
+
+.toolbar {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.buttonRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+/* Buttons */
+
+.button {
+	min-height: 2rem;
+	padding: 0.25rem 0.75rem;
+	border: 0.0625rem solid var(--accent);
+	border-radius: 0.375rem;
+	background: var(--surface);
+	color: var(--accent);
+	font: inherit;
+	cursor: pointer;
+	transition:
+		background-color var(--animate-duration) ease-out,
+		color var(--animate-duration) ease-out;
+}
+
+.button[data-hovered] {
+	background: var(--accent-soft);
+}
+
+.button[data-pressed] {
+	background: rgba(36, 90, 138, 0.2);
+}
+
+.button[data-disabled] {
+	border-color: var(--line-soft);
+	color: #6b6b6b;
+	cursor: not-allowed;
+	background: var(--surface);
+}
+
+.primary {
+	background: var(--accent);
+	color: #fff;
+}
+
+.primary[data-hovered] {
+	background: #1b4669;
+}
+
+.primary[data-disabled] {
+	background: var(--line-soft);
+	color: #4a4a4a;
+}
+
+.quiet {
+	border-color: transparent;
+}
+
+.add {
+	justify-self: start;
+}
+
+/* Fields */
+
+.field {
+	display: grid;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.label {
+	font-weight: 600;
+}
+
+.input {
+	width: 100%;
+	min-height: 2rem;
+	padding: 0.25rem 0.5rem;
+	border: 0.0625rem solid var(--line);
+	border-radius: 0.375rem;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+}
+
+.input[data-invalid] {
+	border-color: var(--danger);
+	border-width: 0.125rem;
+}
+
+.button[data-focus-visible],
+.input[data-focus-visible],
+.input:focus-visible,
+.handle[data-focus-visible],
+.disclosureTrigger[data-focus-visible] {
+	outline: var(--focus);
+	outline-offset: 0.125rem;
+}
+
+.fieldError {
+	color: var(--danger);
+}
+
+.json {
+	font-family: "Source Code Pro", monospace;
+	font-size: 0.7rem;
+	resize: vertical;
+}
+
+.fieldset {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.75rem;
+	border: 0.0625rem solid var(--line-soft);
+	border-radius: 0.5rem;
+	min-width: 0;
+}
+
+/* Columns and link rows */
+
+.columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 1.25rem;
+	align-items: start;
+}
+
+.column {
+	display: grid;
+	gap: 0.75rem;
+	padding: 1rem;
+	border: 0.0625rem solid var(--line-soft);
+	border-radius: 0.75rem;
+	background: var(--surface);
+	min-width: 0;
+}
+
+.columnHeader {
+	display: flex;
+	gap: 0.5rem;
+	align-items: end;
+}
+
+.columnHeader .field {
+	flex: 1 1 auto;
+}
+
+.list {
+	display: grid;
+	gap: 0.25rem;
+	min-height: 3.5rem;
+	padding: 0.25rem;
+	border: 0.0625rem dashed transparent;
+	border-radius: 0.5rem;
+}
+
+.list[data-drop-target] {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+
+.list[data-focus-visible] {
+	outline: var(--focus);
+}
+
+.empty {
+	margin: 0;
+	padding: 0.75rem;
+	color: var(--muted);
+	text-align: center;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0.375rem;
+	border-radius: 0.375rem;
+	cursor: default;
+}
+
+.row[data-hovered] {
+	background: #f3f3f3;
+}
+
+.row[data-focus-visible] {
+	outline: var(--focus);
+	outline-offset: -0.125rem;
+}
+
+.row[data-dragging] {
+	opacity: 0.5;
+}
+
+.rowText {
+	display: grid;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.rowName,
+.rowHost {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rowHost {
+	color: var(--muted);
+	font-size: 0.7rem;
+}
+
+.handle {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 1.5rem;
+	height: 2rem;
+	padding: 0;
+	border: 0;
+	border-radius: 0.25rem;
+	background: transparent;
+	color: var(--muted);
+	fill: currentColor;
+	cursor: grab;
+}
+
+.dropIndicator {
+	height: 0;
+	outline: 0.0625rem solid transparent;
+}
+
+.dropIndicator[data-drop-target] {
+	outline: 0.125rem solid var(--accent);
+}
+
+/* Icons */
+
+.icon {
+	display: block;
+	flex: 0 0 auto;
+	width: 1.4rem;
+	height: 1.4rem;
+	object-fit: contain;
+}
+
+.iconLarge {
+	width: 3.2rem;
+	height: 3.2rem;
+}
+
+.letter {
+	display: grid;
+	place-items: center;
+	border-radius: 0.375rem;
+	background: var(--accent-soft);
+	color: var(--accent);
+	font-weight: 600;
+	line-height: 1;
+}
+
+.iconLarge.letter {
+	font-size: 1.4rem;
+}
+
+.iconRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+/* Link dialog */
+
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+	background: rgba(0, 0, 0, 0.45);
+}
+
+.overlay[data-entering] {
+	animation: fade var(--animate-duration) ease-out;
+}
+
+.modal {
+	width: min(100%, 34rem);
+	max-height: calc(100vh - 2rem);
+	overflow: auto;
+	border-radius: 0.75rem;
+	background: var(--surface);
+	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
+	color: #1b1b1b;
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+
+.dialog {
+	padding: 1.25rem;
+	outline: none;
+}
+
+.form {
+	display: grid;
+	gap: 1rem;
+}
+
+.dialogTitle {
+	margin: 0;
+	font-size: 1.1rem;
+	font-weight: 600;
+}
+
+.subLinks {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.subLink {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)) auto;
+	gap: 0.5rem;
+	align-items: end;
+}
+
+.dialogActions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+/* JSON backup */
+
+.disclosure {
+	border-top: 0.0625rem solid var(--line-soft);
+	padding-top: 0.75rem;
+}
+
+.disclosureHeading {
+	margin: 0;
+	font-size: inherit;
+}
+
+.disclosureTrigger {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+	min-height: 2rem;
+	padding: 0.25rem;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.disclosureTrigger svg {
+	transition: transform var(--animate-duration) ease-out;
+}
+
+.disclosure[data-expanded] .disclosureTrigger svg {
+	transform: rotate(90deg);
+}
+
+.disclosurePanel {
+	display: grid;
+	gap: 0.75rem;
+	justify-items: start;
+	padding-top: 0.5rem;
+}
+
+.disclosurePanel .field {
+	width: 100%;
+}
+
+.statusLine:empty {
+	display: none;
+}
+
+/* Save bar */
+
+.saveBar {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.25rem;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.75rem 1rem;
+	border: 0.0625rem solid var(--line-soft);
+	border-radius: 0.75rem;
+	background: rgba(255, 255, 255, 0.96);
+	box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.meter {
+	display: grid;
+	gap: 0.25rem;
+	flex: 1 1 12rem;
+}
+
+.meterLabels {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.7rem;
+	color: var(--muted);
+}
+
+.meterTrack {
+	height: 0.4rem;
+	border-radius: 0.2rem;
+	background: var(--line-soft);
+	overflow: hidden;
+}
+
+.meterFill {
+	height: 100%;
+	background: var(--accent);
+}
+
+.meterOver {
+	background: var(--danger);
+}
+
+.saveStatus {
+	flex: 2 1 14rem;
+	min-height: 1.5em;
+}
+
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.overlay[data-entering] {
+		animation: none;
+	}
+
+	.button,
+	.disclosureTrigger svg {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.letter,
+	.meterFill {
+		forced-color-adjust: none;
+	}
+
+	.list[data-drop-target],
+	.dropIndicator[data-drop-target] {
+		outline-color: Highlight;
+	}
+}

@@ -1,4 +1,5 @@
 import { defineConfig } from "wxt";
+import { iconSitePatterns } from "./src/icons/sitePermissions";
 
 /**
  * Locks the extension ID for unpacked installs, so stored settings survive a reinstall. The stores
@@ -52,6 +53,9 @@ export default defineConfig({
 		minimum_chrome_version: "130",
 		permissions: ["alarms", "storage"],
 		host_permissions: [`${apiOrigin()}/api/fixtures`],
+		// Asked for one site at a time, only when the options page looks up a link's icon, and given
+		// back afterward. The extension holds no site access the rest of the time.
+		optional_host_permissions: [...iconSitePatterns],
 		icons: {
 			32: "logo-32.png",
 			64: "logo-64.png",

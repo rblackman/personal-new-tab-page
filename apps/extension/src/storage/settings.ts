@@ -10,8 +10,12 @@ export type SubLink = z.infer<typeof subLinkSchema>;
 export const linkSchema = z.object({
 	text: z.string().min(1),
 	href: z.string().min(1),
-	/** Name of an icon in public/icon, without the extension. */
-	icon: z.string(),
+	/**
+	 * Id of this link's icon in local storage (see storage/icons.ts). Older settings hold the name of
+	 * an icon that used to ship with the extension; those no longer match anything and show the
+	 * link's first letter until a new icon is found or uploaded.
+	 */
+	icon: z.string().optional(),
 	subLinks: z.array(subLinkSchema).optional(),
 });
 export type Link = z.infer<typeof linkSchema>;
@@ -31,8 +35,11 @@ export type SettingsResult =
 	/** What's stored can't be used, so the page falls back to no links and says why. */
 	| { ok: false; settings: Settings; problem: string };
 
-/** Settings live in sync storage as pretty-printed JSON, so they follow the user between browsers. */
+/** Settings live in sync storage as JSON text, so they follow the user between browsers. */
 export const settingsKey = "jsonData";
+
+/** Chrome and Edge allow one sync item this many bytes, counting its key and its JSON. */
+export const syncItemQuotaBytes = 8192;
 
 /** Turns stored or typed JSON into settings, never throwing. Nothing stored yet is not a problem. */
 export function parseSettings(raw: unknown): SettingsResult {
@@ -58,8 +65,19 @@ export function parseSettings(raw: unknown): SettingsResult {
 	return { ok: true, settings: parsed.data };
 }
 
+/** Compact, because a sync item is capped at 8 KB. */
 export function stringifySettings(settings: Settings): string {
+	return JSON.stringify(settings);
+}
+
+/** Indented, for people to read and edit. */
+export function formatSettings(settings: Settings): string {
 	return JSON.stringify(settings, null, "\t");
+}
+
+/** How much of the sync item quota these settings use, measured the way the browser does. */
+export function settingsSyncBytes(settings: Settings): number {
+	return new TextEncoder().encode(settingsKey + JSON.stringify(stringifySettings(settings))).length;
 }
 
 export async function loadSettingsText(): Promise<string> {

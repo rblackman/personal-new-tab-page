@@ -77,6 +77,8 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Built with WXT (`apps/extension/wxt.config.ts` holds the manifest). Entrypoints live in
   `src/entrypoints`: `newtab`, `options` and `background`. Imports are explicit (`imports: false`).
 - Permissions stay at `alarms` and `storage` plus the API host. Adding one needs a reason in the PR.
+  The one optional permission is site access for icon lookups: ask for it in a click handler before
+  any `await`, and give it back with `releaseAccess` when done.
 - The API host comes from `WXT_API_ORIGIN` at build time, defaulting to
   `https://tottenham-api.vercel.app`. Never hard-code a host: `wxt.config.ts` feeds it to both the
   fetch URL and `host_permissions`.
@@ -91,7 +93,12 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Skeletons must take the same space as the card they stand in for. The page width is fixed in
   `layout.module.css`, so never let it depend on content.
 - Settings live in `storage.sync` under `jsonData`. Never rename that key or change the manifest
-  `key` without migrating, or every user loses their links.
+  `key` without migrating, or every user loses their links. Keep the stored JSON compact: a sync
+  item is capped at 8 KB.
+- Link icons live in `storage.local` under `linkIcons` as 64 px PNG data URLs, keyed by the id in a
+  link's `icon`. Never store a remote icon URL; draw it through `src/icons/normalizeIcon.ts`.
+- The options page uses react-aria-components for its form, lists and dialog. Use its components
+  rather than hand-rolled ARIA, and keep it out of the new tab page bundle.
 
 ---
 
