@@ -17,7 +17,7 @@ const contentSecurityPolicy = ["script-src 'self'", "object-src 'none'", "base-u
 	"; ",
 );
 
-/** The API the extension calls when the build doesn't set WXT_API_ORIGIN. */
+/** The API the extension calls when the build doesn't set WXT_API_ORIGIN, and always in store packages. */
 const defaultApiOrigin = "https://tottenham-api.vercel.app";
 
 /** `wxt zip --mode store` builds the packages that go to the Chrome and Edge stores. */
@@ -27,10 +27,13 @@ const storeMode = "store";
  * Reads WXT_API_ORIGIN from the environment or a .env file, so a build can point at another host
  * without a code change. WXT loads the .env files before it calls the manifest and vite functions,
  * so read it there, not at the top of this file.
+ *
+ * Store packages always use the default API, so a local .env.local can't leak another host into an
+ * upload. Development and plain builds keep the override.
  */
-function apiOrigin(): string {
+function apiOrigin(mode: string): string {
 	const value = process.env.WXT_API_ORIGIN?.trim();
-	if (!value) {
+	if (!value || mode === storeMode) {
 		return defaultApiOrigin;
 	}
 	const url = new URL(value);
@@ -57,10 +60,11 @@ export default defineConfig({
 	imports: false,
 	modules: ["@wxt-dev/module-react"],
 	manifest: ({ mode }) => {
-		const origin = apiOrigin();
-		if (mode === storeMode && origin !== defaultApiOrigin) {
-			// Usually a local .env.local pointing at another host. Fine for testing, not for the stores.
-			console.warn(`Store package built for ${origin}, not ${defaultApiOrigin}. Check WXT_API_ORIGIN.`);
+		const origin = apiOrigin(mode);
+		const override = process.env.WXT_API_ORIGIN?.trim();
+		if (mode === storeMode && override && override !== defaultApiOrigin) {
+			// Usually a local .env.local pointing at another host. Say so, so the zip isn't a surprise.
+			console.info(`Store package uses ${defaultApiOrigin}. WXT_API_ORIGIN applies to other builds only.`);
 		}
 		if (apiKey() === "") {
 			if (mode === storeMode) {
@@ -76,7 +80,9 @@ export default defineConfig({
 			author: { email: "rblackman24@gmail.com" },
 			...(mode === storeMode ? {} : { key: publicKey }),
 			minimum_chrome_version: "130",
-			permissions: ["alarms", "storage"],
+			// activeTab: the toolbar button's popup reads the current tab's title and address when clicked.
+			// search: the new tab page's search box hands the text to the browser's default engine.
+			permissions: ["activeTab", "alarms", "search", "storage"],
 			// Match data and match details. Path parts don't change the install warning, which names the host.
 			host_permissions: [`${origin}/api/*`],
 			// Asked for one site at a time, only when the options page looks up a link's icon, and given
@@ -95,10 +101,10 @@ export default defineConfig({
 			},
 		};
 	},
-	vite: () => ({
+	vite: ({ mode }) => ({
 		define: {
 			// Always set, so the code gets the default when the build doesn't override it.
-			"import.meta.env.WXT_API_ORIGIN": JSON.stringify(apiOrigin()),
+			"import.meta.env.WXT_API_ORIGIN": JSON.stringify(apiOrigin(mode)),
 			"import.meta.env.WXT_API_KEY": JSON.stringify(apiKey()),
 		},
 		build: {

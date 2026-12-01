@@ -10,9 +10,8 @@ and the privacy policy at `apps/api/app/privacy/page.tsx`.
   `key` out. The Chrome Web Store refuses a package that has one.
 - The zips need `WXT_API_KEY`, the key the production API expects. CI takes it from the repo's
   `EXTENSION_API_KEY` secret.
-- The zips use `WXT_API_ORIGIN` when it's set, including from a local `.env.local`, and warn when it
-  isn't the default API. Upload the zips from CI's `extension-<sha>` artifact, or build without a
-  `.env.local`.
+- The zips always call `https://tottenham-api.vercel.app` and ignore `WXT_API_ORIGIN`, so a local
+  `.env.local` pointing at another host can't end up in an upload.
 - An unpacked install keeps its ID through the key, so its links stay. A new store install gets its
   own ID and starts with no links: copy them across with the JSON panel on the options page.
 
@@ -54,6 +53,8 @@ Spurs New Tab Page replaces your new tab with a page made for Tottenham Hotspur 
 - The last result and the next two fixtures, with kickoff times in your time zone
 - Match details when you want them: goals, cards, stats and line-ups after a match, and the table, past meetings and team news before one
 - Your own links in two columns, with icons found on each site or uploaded by you
+- A search box that uses your browser's default search engine, which you can switch off
+- A toolbar button that adds the page you're on to your links, with a badge showing when Spurs next kick off
 - Light, dark or system theme, and a choice of backgrounds
 
 Your links and choices sync through your browser's own sync. There are no accounts, ads, analytics or tracking.
@@ -75,7 +76,12 @@ user's own links.
 - `storage`: Saves the user's links, theme and background choices in sync storage, and the latest
   match data and link icons in local storage.
 - `alarms`: Refreshes match data in the background on a schedule that follows kickoff times, so a
-  new tab shows current data without a request every time it opens.
+  new tab shows current data without a request every time it opens. Each refresh also updates the
+  toolbar badge with the next kickoff.
+- `activeTab`: When the user clicks the toolbar button, its popup reads that tab's title and address
+  so the user can add it to their links. Nothing is read from any tab otherwise.
+- `search`: The new tab page's search box passes what the user types to the browser's default search
+  engine. The extension doesn't see the results or choose the engine. The box can be switched off.
 - Host permission for the extension's API: Fetches the fixtures, results, league table and match
   details from the developer's own API. No user data is sent.
 - Optional host permissions (`https://*/*`, `http://*/*`): Never granted at install. When the user
@@ -88,10 +94,36 @@ user's own links.
 **Data usage:** Collects none of the listed kinds of data. Tick the three certifications only if
 they still hold when you submit.
 
+## Publishing from GitHub
+
+The Publish extension workflow (`.github/workflows/publish.yml`) builds both zips and submits them
+for review. It runs only when you start it from the Actions tab. Its dry run (on by default) uploads
+nothing and checks only the Chrome Web Store sign-in: it makes no Edge request, so a wrong Edge key
+first shows up on a real run.
+
+1. **First release, by hand.** Neither store's API can create an extension. Upload the first zips
+   from CI's `extension-<sha>` artifact yourself, fill in the listing from this page, and submit.
+2. **Add the secrets** under Settings, Secrets and variables, Actions. Never paste them anywhere
+   else.
+3. **Each later release:** bump `version` in `apps/extension/package.json`, merge, then run the
+   workflow once as a dry run and once with the dry run off.
+
+| Secret | Where it comes from |
+| --- | --- |
+| `CHROME_EXTENSION_ID` | The item's ID, shown on its page in the Chrome Web Store developer dashboard. |
+| `CHROME_PUBLISHER_ID` | The ID in the dashboard's address after you pick your publisher: `devconsole/<publisher-id>`. |
+| `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` from a Google Cloud service account's JSON key. Set it up with Google's [service account guide](https://developer.chrome.com/docs/webstore/service-accounts), following "Use a JSON Web Token" and stopping once the JSON file is downloaded. |
+| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. `jq -r .private_key key.json \| gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` sets it without a copy and paste. Delete the JSON file afterwards. |
+| `EDGE_PRODUCT_ID` | Shown under the extension's name at the top of its Partner Center overview page. |
+| `EDGE_CLIENT_ID` and `EDGE_API_KEY` | Partner Center, Microsoft Edge, Publish API: create API credentials. See Microsoft's [Add-ons API guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/api/using-addons-api#before-you-begin). The API key expires, so renew it there when a run says it's refused. |
+| `EXTENSION_API_KEY` | Already set: the key the production API expects. |
+
+The workflow keeps the packages it submitted as the run's `publish-<sha>` artifact.
+
 ## Edge certification notes
 
 ```text
-No account or sign-in is needed. Open a new tab to see the page; the match cards fill in from the developer's API within a few seconds. Press "Add them in Options" (or open the extension's options from the extensions page) to add links. In a link's dialog, "Find on the site" asks for permission for that one site and removes it afterward.
+No account or sign-in is needed. Open a new tab to see the page; the match cards fill in from the developer's API within a few seconds. Press "Add them in Options" (or open the extension's options from the extensions page) to add links, or open any website and press the extension's toolbar button to add that page. In a link's dialog, "Find on the site" asks for permission for that one site and removes it afterward. The toolbar badge shows when the next match kicks off; hover over the button for the fixture.
 ```
 
 ## What could slow review

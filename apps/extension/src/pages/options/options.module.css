@@ -545,6 +545,72 @@
 	background: radial-gradient(circle, var(--accent) 0 40%, var(--surface) 45%);
 }
 
+/* Search */
+
+.searchSetting {
+	display: grid;
+	gap: 0.5rem;
+	border-top: 0.0625rem solid var(--line-soft);
+	padding-top: 0.75rem;
+}
+
+.searchSetting .sectionTitle {
+	margin: 0;
+	font-size: inherit;
+}
+
+.switch {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	justify-self: start;
+	min-block-size: 2.25rem;
+	cursor: pointer;
+}
+
+.switchTrack {
+	display: flex;
+	align-items: center;
+	flex: none;
+	inline-size: 2.25rem;
+	block-size: 1.25rem;
+	padding: 0.125rem;
+	border: 0.125rem solid var(--line);
+	border-radius: 999rem;
+	background: var(--surface);
+	transition: background var(--animate-duration);
+}
+
+.switchThumb {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	border-radius: 50%;
+	background: var(--line);
+	transition: transform var(--animate-duration);
+}
+
+.switch[data-selected] .switchTrack {
+	border-color: var(--accent);
+	background: var(--accent);
+}
+
+.switch[data-selected] .switchThumb {
+	background: var(--surface);
+	transform: translateX(1rem);
+}
+
+.switch[data-focus-visible] .switchTrack {
+	outline: var(--focus);
+	outline-offset: 0.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.switchTrack,
+	.switchThumb {
+		transition: none;
+	}
+}
+
 /* JSON backup */
 
 .disclosure {
