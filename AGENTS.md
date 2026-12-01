@@ -11,7 +11,8 @@ other agents read it directly.
 - **What it is:** a personal Chrome/Edge new tab page (`apps/extension`) that shows Tottenham
   fixtures, results and the league table from a small Next.js proxy (`apps/api`) in front of
   API-Football. Response types shared by both live in `packages/api-types`. pnpm monorepo, Node 26.
-- **Read next, as needed:** [`README.md`](./README.md) for setup, commands and deployment.
+- **Read next, as needed:** [`README.md`](./README.md) for setup, commands and deployment;
+  [`ARCHITECTURE.md`](./ARCHITECTURE.md) for how data flows, caching and loading states.
 
 ## Commands
 
@@ -35,8 +36,8 @@ defaults to the bundled sample data, so local work never spends the API's daily 
 1. `pnpm ci:verify` passes.
 2. `pnpm build` passes if you touched a route, env handling, `next.config.mjs`, `wxt.config.ts`
    (which holds the extension manifest) or an extension entrypoint.
-3. Docs match the code: update `README.md` or this file in the same change when you add a command,
-   env var or convention.
+3. Docs match the code: update `README.md`, `ARCHITECTURE.md` or this file in the same change when
+   you add a command, env var, data flow or convention.
 4. The commit message passes commitlint (see [Commits](#commits)).
 
 CI is the arbiter. Never weaken a check to get green: fix the types or the code.
@@ -76,12 +77,21 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Built with WXT (`apps/extension/wxt.config.ts` holds the manifest). Entrypoints live in
   `src/entrypoints`: `newtab`, `options` and `background`. Imports are explicit (`imports: false`).
 - Permissions stay at `alarms` and `storage` plus the API host. Adding one needs a reason in the PR.
+- The API host comes from `WXT_API_ORIGIN` at build time, defaulting to
+  `https://tottenham-api.vercel.app`. Never hard-code a host: `wxt.config.ts` feeds it to both the
+  fetch URL and `host_permissions`.
+- The background is a classic service worker (no `type: "module"`), bundled into one file with no
+  imports. The module build failed to register in Edge. Keep it that way.
 - The background service worker is the only code that calls the API. It writes `storage.local`;
   pages read storage through Jotai atoms (`src/state`) and follow `storage.onChanged`.
 - Anything read from storage or the network goes through a Zod schema with a safe fallback, so bad
   data shows a message instead of a blank page.
 - Each card on the new tab page sits in `CardBoundary`: a skeleton while it loads and a retry button
   if it fails. Skeleton animation stops under `prefers-reduced-motion`.
+- Skeletons must take the same space as the card they stand in for. The page width is fixed in
+  `layout.module.css`, so never let it depend on content.
+- Settings live in `storage.sync` under `jsonData`. Never rename that key or change the manifest
+  `key` without migrating, or every user loses their links.
 
 ---
 
