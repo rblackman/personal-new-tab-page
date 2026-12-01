@@ -29,6 +29,7 @@ describe("apiKeyMatches", () => {
 		assert.equal(apiKeyMatches("new-ke", accepted), false);
 		assert.equal(apiKeyMatches(null, accepted), false);
 		assert.equal(apiKeyMatches("", accepted), false);
+		assert.equal(apiKeyMatches("new-key-and-more", accepted), false);
 	});
 
 	it("refuses everything when no key is configured", () => {
