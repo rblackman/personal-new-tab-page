@@ -26,6 +26,21 @@ export default function LinkColumns() {
 		);
 	}
 
+	if (result.settings.length === 0) {
+		return (
+			<GridItem location="left">
+				<Card>
+					<div className={styles.notice}>
+						<p>No links saved yet.</p>
+						<button type="button" className={styles.linkButton} onClick={() => void browser.runtime.openOptionsPage()}>
+							Add them in Options
+						</button>
+					</div>
+				</Card>
+			</GridItem>
+		);
+	}
+
 	return (
 		<>
 			{left && <LinkList {...left} placement="left" />}

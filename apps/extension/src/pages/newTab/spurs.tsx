@@ -5,15 +5,16 @@ import CardBoundary from "../../components/cardBoundary/cardBoundary";
 import GridItem from "../../components/grid/gridItem";
 import LeagueTable from "../../components/leagueTable/leagueTable";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
-import { lastResultAtom, matchDataAtom, nextFixturesAtom } from "../../state/atoms";
+import { matchDataAtom } from "../../state/atoms";
 import Fixture from "./fixture";
 import MatchDataStatus from "./matchDataStatus";
 import styles from "./spurs.module.css";
 
+// Until the first fetch succeeds, each card keeps its skeleton; the status card says why if it failed.
+
 function TableCard() {
 	const data = useAtomValue(matchDataAtom);
 	if (!data) {
-		// Nothing fetched yet; the status card says why if it failed.
 		return <SkeletonCard label="league table" lines={6} />;
 	}
 	return (
@@ -24,13 +25,26 @@ function TableCard() {
 }
 
 function LastResult() {
-	const result = useAtomValue(lastResultAtom);
+	const data = useAtomValue(matchDataAtom);
+	if (!data) {
+		return <SkeletonCard label="last result" />;
+	}
+	const result = data.previousMatches[0];
 	return result ? <Fixture fixture={result} /> : null;
 }
 
-function NextFixtures() {
-	const fixtures = useAtomValue(nextFixturesAtom);
-	return fixtures.map((fixture) => <Fixture key={`${fixture.date}-${fixture.home.id}`} fixture={fixture} />);
+interface NextFixtureProps {
+	/** 0 for the next match, 1 for the one after. */
+	index: number;
+}
+
+function NextFixture({ index }: NextFixtureProps) {
+	const data = useAtomValue(matchDataAtom);
+	if (!data) {
+		return <SkeletonCard label="next fixture" />;
+	}
+	const fixture = data.upcomingMatches[index];
+	return fixture ? <Fixture fixture={fixture} /> : null;
 }
 
 export default function Spurs() {
@@ -48,8 +62,11 @@ export default function Spurs() {
 				<CardBoundary label="last result">
 					<LastResult />
 				</CardBoundary>
-				<CardBoundary label="next fixtures">
-					<NextFixtures />
+				<CardBoundary label="next fixture">
+					<NextFixture index={0} />
+				</CardBoundary>
+				<CardBoundary label="fixture after next">
+					<NextFixture index={1} />
 				</CardBoundary>
 			</div>
 		</GridItem>
