@@ -312,6 +312,11 @@ async function main(): Promise<void> {
 			.first()
 			.waitFor();
 
+		// The page is meant to fit a laptop window without scrolling, so say when it doesn't.
+		const height = await page.evaluate(() => document.documentElement.scrollHeight);
+		const fit = height > viewport.height ? "so it scrolls" : "so it fits";
+		console.log(`The new tab page is ${height}px tall in a ${viewport.height}px window, ${fit}.`);
+
 		await shoot(page, "01-new-tab-light.png");
 
 		await openDialog(page, /Match details for/, "match-stats");

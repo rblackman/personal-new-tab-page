@@ -22,11 +22,13 @@ rebuild. The build puts that origin in both the fetch URL and the manifest's `ho
 ## Layout
 
 - `wxt.config.ts`: the manifest (permissions, optional site access, CSP, logo) and build settings.
-- `src/entrypoints`: `newtab`, `options` and the `background` service worker.
+- `src/entrypoints`: `newtab`, `options`, the toolbar button's `popup` and the `background` service
+  worker.
 - `src/state`: Jotai atoms that mirror `chrome.storage` and suspend until it answers.
 - `src/storage`: Zod schemas for settings, link icons and stored match data, with safe fallbacks.
 - `src/icons`: finds a site's icon and redraws it as a 64 px PNG.
 - `src/pages/options`: the settings form; `editorState.ts` holds its draft logic.
+- `src/pages/popup`: the quick-add popup; `quickAdd.ts` holds its settings logic.
 - `public/`: the extension logo and backgrounds, copied as is.
 
 ## How data flows
@@ -35,6 +37,9 @@ The background service worker fetches from the API on an alarm (5 to 60 minutes,
 `refreshAfter`), validates the response and saves it to `storage.local`. Pages never fetch: they
 read storage and update when it changes. A new tab that finds missing or stale data asks the
 background to refresh, and a failed update leaves the last good data on screen with a retry button.
+
+The same updates set the toolbar button's badge to the next kickoff: the time on match day, the
+weekday within a week, the date further out. Hover over the button for the fixture.
 
 Match details are the one exception. A fixture card's Match details or Match preview button opens
 a dialog, and only then does the page call `/api/match/[id]`. Details of a settled match are kept in
@@ -51,6 +56,14 @@ For an icon, Find on the site asks the browser for access to that one site (and 
 manifest and icon tags, and keeps the best match as a small PNG. Upload uses an image you pick
 instead. Icons stay on this browser profile; links without one show their first letter. Find icons
 for links without one does the lookup for every link at once.
+
+To add the page you're on, press the extension's toolbar button. Its popup takes the tab's title
+and address (through `activeTab`, only when clicked), lets you pick a column and adds the link at
+the end. It looks for the icon too, but most sites need the access Options asks for, so the link
+usually shows its letter until Find icons for links without one picks it up.
+
+Under Search, switch the new tab page's search box on or off. It hands what you type to the
+browser's default search engine with `chrome.search`, so the extension never sees the results.
 
 Under Backgrounds, untick any you don't want. Each new tab picks one of the ones left on; with none
 on, it's plain. This choice syncs too, but isn't part of the JSON backup.
