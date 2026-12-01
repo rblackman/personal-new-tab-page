@@ -1,0 +1,90 @@
+name: Store assets
+
+# Takes the Chrome Web Store and Edge Add-ons screenshots, promo tile and store
+# logo (apps/extension/scripts/storeScreenshots.ts). The extension is built
+# against a made-up API host and every call to it is answered from the API
+# running here on its sample data, so no upstream quota is spent and nothing
+# reaches production. Download the PNGs from the run's artifacts.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/extension/**"
+      - "apps/api/**"
+      - "packages/**"
+      - ".github/workflows/store-assets.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Store screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      # Any value works; the API and the screenshot script just have to agree.
+      API_KEY: store-assets
+      SAMPLE_API_KEY: store-assets
+      SAMPLE_API_URL: http://localhost:3000
+      SCREENSHOT_API_ORIGIN: https://api.screenshots.invalid
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node + pnpm
+        uses: ./.github/actions/setup
+
+      - name: Write API .env (sample data)
+        run: cp apps/api/.env.example apps/api/.env.local
+
+      - name: Build API
+        run: pnpm --filter api build
+
+      - name: Start API
+        run: |
+          nohup pnpm --filter api start > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl --silent --fail --output /dev/null "$SAMPLE_API_URL/"; then
+              echo "API is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "The API didn't start in 30 seconds"
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Build extension for screenshots
+        run: pnpm --filter extension build
+        env:
+          WXT_API_ORIGIN: ${{ env.SCREENSHOT_API_ORIGIN }}
+
+      - name: Install Chromium
+        run: pnpm --filter extension exec playwright install --with-deps chromium
+
+      - name: Take screenshots
+        run: pnpm --filter extension store-assets
+
+      - name: Upload store assets
+        uses: actions/upload-artifact@v5
+        with:
+          name: store-assets-${{ github.sha }}
+          path: apps/extension/.output/store-assets/*.png
+          if-no-files-found: error
+          # WXT writes to .output, which upload-artifact skips as hidden by default.
+          include-hidden-files: true
+          retention-days: 30
+
+      - name: API log
+        if: failure()
+        run: cat "$RUNNER_TEMP/api.log"

@@ -1,3 +1,4 @@
+import "../zodConfig";
 import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";

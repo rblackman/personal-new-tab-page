@@ -93,8 +93,8 @@ imports. The module build failed to register in Edge (status code 10).
 Links live in `storage.sync` under the key `jsonData`, as compact JSON text, so they follow the
 user between browsers signed in to the same account. A sync item is capped at 8 KB (key plus
 value), so the options page shows how much of that the links use and refuses to save past it. Storage belongs to the extension ID, which the
-manifest's public `key` keeps stable for unpacked installs; a store install has its own ID and its
-own settings.
+manifest's public `key` keeps stable for unpacked installs. Store zips leave the key out, so a store
+install has its own ID and its own settings.
 
 The options page is a form built with react-aria-components: a title and a list of links per column,
 drag (or keyboard drag) to reorder or move links between columns, and a dialog to edit a link's
@@ -201,7 +201,10 @@ back when the lookup ends or the page closes.
 ## Build and CI
 
 - `pnpm build` builds both apps. The extension lands in `apps/extension/.output/chrome-mv3`, and
-  `pnpm --filter extension zip` makes the Chrome and Edge store zips.
+  `pnpm --filter extension zip` makes the Chrome and Edge store zips. Zips build in WXT's `store`
+  mode, which leaves the manifest `key` out because the Chrome Web Store refuses it.
+- `.github/workflows/store-assets.yml` takes the store screenshots and art on PRs that touch the
+  apps, from the API's sample data (see `apps/extension/STORE.md`).
 - CI (`.github/workflows/ci.yml`) runs Verify (Biome, type checks, unit tests), then Build with
   sample data, packages the extension and keeps the zips as a workflow artifact. Dependency review,
   actionlint, PR title checks and CodeQL run alongside.

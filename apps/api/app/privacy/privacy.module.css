@@ -1,0 +1,32 @@
+/* Body text in a plain system font, since the site's display font is set for headings. */
+.policy {
+	font-family: system-ui, sans-serif;
+	font-weight: 400;
+	display: grid;
+	gap: 1rem;
+	padding-bottom: 3rem;
+}
+
+.policy h1,
+.policy h2 {
+	line-height: 1.2;
+}
+
+.policy h1 {
+	font-size: 2.25rem;
+}
+
+.policy h2 {
+	font-size: 1.375rem;
+	margin-top: 1rem;
+}
+
+.policy ul {
+	display: grid;
+	gap: 0.5rem;
+	padding-left: 1.25rem;
+}
+
+.updated {
+	color: #3d4f6e;
+}

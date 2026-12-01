@@ -2,8 +2,9 @@ import { defineConfig } from "wxt";
 import { iconSitePatterns } from "./src/icons/sitePermissions";
 
 /**
- * Locks the extension ID for unpacked installs, so stored settings survive a reinstall. The stores
- * assign their own ID and ignore this. It's the public half of the key, not a secret.
+ * Locks the extension ID for unpacked installs, so stored settings survive a reinstall. It's the
+ * public half of the key, not a secret. Store packages leave it out (see storeMode), because the
+ * Chrome Web Store refuses an upload whose manifest has a key.
  */
 const publicKey =
 	"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhOMjYNi3qeEKZgL+1cJKlBYh1uf2tUQXBodu3WytvMuY8sHo8marMDd5LcgWJ0FaCjLq+YAKmZgrHuXEBR3OEdcXefiFz3wjX0lNlFY1P2ODkWg9KRZTc3qp3Km4IWWJOwv3IrXpG2zwPp9PdlmX5Nd8tM9KdTmqHkmhHHJHd38yk7lkN2w+EHoQmY4CZ7NpA4AwOxoEZltS/2/bpvQXMeKPbRrbinRWNswOox9Hn2pV5Os7MGXCgiWAEkUoy+gbad75niTxxiHvC6un4xP4E0JJTf8UPm6fUpn1f07ZHqaYPIk6b0RFGdyT6F3oQlZ1jxXeAQdGnZ10LGR5omwojQIDAQAB";
@@ -18,6 +19,9 @@ const contentSecurityPolicy = ["script-src 'self'", "object-src 'none'", "base-u
 
 /** The API the extension calls when the build doesn't set WXT_API_ORIGIN. */
 const defaultApiOrigin = "https://tottenham-api.vercel.app";
+
+/** `wxt zip --mode store` builds the packages that go to the Chrome and Edge stores. */
+const storeMode = "store";
 
 /**
  * Reads WXT_API_ORIGIN from the environment or a .env file, so a build can point at another host
@@ -43,30 +47,39 @@ export default defineConfig({
 	// Explicit imports keep files readable without knowing WXT's auto-import list.
 	imports: false,
 	modules: ["@wxt-dev/module-react"],
-	manifest: () => ({
-		name: "Spurs New Tab Page",
-		short_name: "COYS Tab",
-		description:
-			"Personalizable new tab page for Tottenham fans. Keep track of the league results and fixtures. Add links to your most visited sites.",
-		author: { email: "rblackman24@gmail.com" },
-		key: publicKey,
-		minimum_chrome_version: "130",
-		permissions: ["alarms", "storage"],
-		// Match data and match details. Path parts don't change the install warning, which names the host.
-		host_permissions: [`${apiOrigin()}/api/*`],
-		// Asked for one site at a time, only when the options page looks up a link's icon, and given
-		// back afterward. The extension holds no site access the rest of the time.
-		optional_host_permissions: [...iconSitePatterns],
-		icons: {
-			32: "logo-32.png",
-			64: "logo-64.png",
-			128: "logo-128.png",
-			512: "logo-512.png",
-		},
-		content_security_policy: {
-			extension_pages: contentSecurityPolicy,
-		},
-	}),
+	manifest: ({ mode }) => {
+		const origin = apiOrigin();
+		if (mode === storeMode && origin !== defaultApiOrigin) {
+			// Usually a local .env.local pointing at another host. Fine for testing, not for the stores.
+			console.warn(`Store package built for ${origin}, not ${defaultApiOrigin}. Check WXT_API_ORIGIN.`);
+		}
+		return {
+			name: "Spurs New Tab Page",
+			short_name: "COYS Tab",
+			description:
+				"Unofficial Tottenham Hotspur new tab page: league table, results, fixtures and your own links. Not affiliated with the club.",
+			author: { email: "rblackman24@gmail.com" },
+			...(mode === storeMode ? {} : { key: publicKey }),
+			minimum_chrome_version: "130",
+			permissions: ["alarms", "storage"],
+			// Match data and match details. Path parts don't change the install warning, which names the host.
+			host_permissions: [`${origin}/api/*`],
+			// Asked for one site at a time, only when the options page looks up a link's icon, and given
+			// back afterward. The extension holds no site access the rest of the time.
+			optional_host_permissions: [...iconSitePatterns],
+			icons: {
+				16: "logo-16.png",
+				32: "logo-32.png",
+				48: "logo-48.png",
+				64: "logo-64.png",
+				128: "logo-128.png",
+				512: "logo-512.png",
+			},
+			content_security_policy: {
+				extension_pages: contentSecurityPolicy,
+			},
+		};
+	},
 	vite: () => ({
 		define: {
 			// Always set, so the code gets the default when the build doesn't override it.

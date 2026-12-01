@@ -9,9 +9,10 @@
 		"build:edge": "wxt build -b edge",
 		"dev": "wxt",
 		"dev:edge": "wxt -b edge",
-		"zip": "wxt zip",
-		"zip:edge": "wxt zip -b edge",
+		"zip": "wxt zip --mode store",
+		"zip:edge": "wxt zip -b edge --mode store",
 		"bg:dark": "node scripts/darkBackgrounds.ts",
+		"store-assets": "node scripts/storeScreenshots.ts",
 		"postinstall": "wxt prepare",
 		"typecheck": "wxt prepare && tsc --noEmit",
 		"test": "node --test \"src/**/*.test.ts\""
@@ -31,6 +32,7 @@
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
 		"@wxt-dev/module-react": "^1.2.2",
+		"playwright": "^1.65.1",
 		"typescript": "^6.0.3",
 		"wxt": "^0.21.5"
 	}
