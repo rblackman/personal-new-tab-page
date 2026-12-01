@@ -49,8 +49,8 @@ The API deploys to Vercel from this repository. The project settings it needs:
 - The variables listed in `apps/api/.env.example`, with real values and `USE_SAMPLE_DATA` unset
 
 CI builds the extension on every push and keeps the Chrome and Edge zips as a workflow artifact.
-The Publish extension workflow submits them to both stores when you start it by hand; see
-`apps/extension/STORE.md`.
+The Publish extension workflow submits them to the stores when you publish a GitHub release, with
+the version taken from its tag, and can be started by hand for a dry run; see `apps/extension/STORE.md`.
 
 ## Contributing
 
