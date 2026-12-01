@@ -123,13 +123,24 @@ for review. Nothing ships on a merge. It runs in two ways:
    version, so the first tag after the 0.3.18 listing can be `v0.4.0`. Bumping `package.json` is only
    needed when you want manual runs or local zips to carry the new version.
 
+Both ways check the Chrome secrets before building, so a wrong key stops the run before either
+store gets an upload. The check says what's wrong with the key (missing BEGIN or END line, length)
+without printing it.
+
+### If a release fails partway
+
+The "Submit to the stores" log ends with a line per store: a tick means that store has the version
+and is reviewing it. Don't re-run the release: it sends the same version to that store again, which
+refuses it. Fix the cause, set `version` in `package.json` to the release's version on `main`, then
+run the workflow by hand for the store that failed, with dry run off.
+
 The Chrome item's ID is set in the workflow, since it's public. The secrets:
 
 | Secret | Where it comes from |
 | --- | --- |
 | `CHROME_PUBLISHER_ID` | In the Chrome Web Store developer dashboard, the ID in the address after you pick your publisher: `devconsole/<publisher-id>/...`. |
 | `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` from a Google Cloud service account's JSON key. See "Chrome service account" below. |
-| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. `jq -r .private_key key.json \| gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` sets it without a copy and paste. Delete the JSON file afterwards. |
+| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. `jq -r .private_key key.json \| gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` sets it without a copy and paste. The workflow also accepts the key with `\n` escapes, the quoted value copied from the JSON, or the whole JSON file. Delete the JSON file afterwards. |
 | `EDGE_PRODUCT_ID` | Partner Center, Microsoft Edge, Overview, the extension, then "Product ID" under "Extension identity". It's also the GUID in the address between `microsoftedge/` and `/packages`. |
 | `EDGE_CLIENT_ID` and `EDGE_API_KEY` | Partner Center, Microsoft Edge, Publish API. See "Edge API credentials" below. |
 | `EXTENSION_API_KEY` | Already set: the key the production API expects. |
