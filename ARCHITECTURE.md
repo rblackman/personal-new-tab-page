@@ -179,7 +179,7 @@ back when the lookup ends or the page closes.
 | Setting | Where | Purpose |
 | --- | --- | --- |
 | `apps/api/.env.example` | API | Every variable the API reads, with placeholders. `USE_SAMPLE_DATA=true` serves `sampleData/` and spends no quota |
-| `WXT_API_ORIGIN` | Extension build | The API's https origin. Unset builds use `https://tottenham-api.vercel.app`. Set it in `apps/extension/.env.local` (see `.env.example`) |
+| `WXT_API_ORIGIN` | Extension build | The API's https origin. Unset builds use `https://coys-api.com`. Set it in `apps/extension/.env.local` (see `.env.example`) |
 
 `wxt.config.ts` reads `WXT_API_ORIGIN` once and uses it for both the fetch URL and the manifest's
 `host_permissions`, so the two never disagree.

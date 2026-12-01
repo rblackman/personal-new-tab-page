@@ -83,7 +83,7 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
   The one optional permission is site access for icon lookups: ask for it in a click handler before
   any `await`, and give it back with `releaseAccess` when done.
 - The API host comes from `WXT_API_ORIGIN` at build time, defaulting to
-  `https://tottenham-api.vercel.app`. Store packages (`--mode store`) always use the default. Never
+  `https://coys-api.com`. Store packages (`--mode store`) always use the default. Never
   hard-code a host: `wxt.config.ts` feeds it to both the fetch URL and `host_permissions`.
 - The background is a classic service worker (no `type: "module"`), bundled into one file with no
   imports. The module build failed to register in Edge. Keep it that way.

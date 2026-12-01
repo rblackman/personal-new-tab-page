@@ -35,7 +35,7 @@ cp apps/api/.env.example apps/api/.env.local   # sample data, no API key needed
 To try the extension, build it and load `apps/extension/.output/chrome-mv3` as an unpacked extension
 from `chrome://extensions` or `edge://extensions` with developer mode on.
 
-The extension calls `https://tottenham-api.vercel.app` by default. To build against another host,
+The extension calls `https://coys-api.com` by default. To build against another host,
 copy `apps/extension/.env.example` to `apps/extension/.env.local` and set `WXT_API_ORIGIN`. Store
 packages always use the default host.
 
