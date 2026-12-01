@@ -94,6 +94,32 @@ user's own links.
 **Data usage:** Collects none of the listed kinds of data. Tick the three certifications only if
 they still hold when you submit.
 
+## Publishing from GitHub
+
+The Publish extension workflow (`.github/workflows/publish.yml`) builds both zips and submits them
+for review. It runs only when you start it from the Actions tab. Its dry run (on by default) uploads
+nothing and checks only the Chrome Web Store sign-in: it makes no Edge request, so a wrong Edge key
+first shows up on a real run.
+
+1. **First release, by hand.** Neither store's API can create an extension. Upload the first zips
+   from CI's `extension-<sha>` artifact yourself, fill in the listing from this page, and submit.
+2. **Add the secrets** under Settings, Secrets and variables, Actions. Never paste them anywhere
+   else.
+3. **Each later release:** bump `version` in `apps/extension/package.json`, merge, then run the
+   workflow once as a dry run and once with the dry run off.
+
+| Secret | Where it comes from |
+| --- | --- |
+| `CHROME_EXTENSION_ID` | The item's ID, shown on its page in the Chrome Web Store developer dashboard. |
+| `CHROME_PUBLISHER_ID` | The ID in the dashboard's address after you pick your publisher: `devconsole/<publisher-id>`. |
+| `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` from a Google Cloud service account's JSON key. Set it up with Google's [service account guide](https://developer.chrome.com/docs/webstore/service-accounts), following "Use a JSON Web Token" and stopping once the JSON file is downloaded. |
+| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. `jq -r .private_key key.json \| gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` sets it without a copy and paste. Delete the JSON file afterwards. |
+| `EDGE_PRODUCT_ID` | Shown under the extension's name at the top of its Partner Center overview page. |
+| `EDGE_CLIENT_ID` and `EDGE_API_KEY` | Partner Center, Microsoft Edge, Publish API: create API credentials. See Microsoft's [Add-ons API guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/api/using-addons-api#before-you-begin). The API key expires, so renew it there when a run says it's refused. |
+| `EXTENSION_API_KEY` | Already set: the key the production API expects. |
+
+The workflow keeps the packages it submitted as the run's `publish-<sha>` artifact.
+
 ## Edge certification notes
 
 ```text

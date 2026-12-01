@@ -1,0 +1,90 @@
+name: Publish extension
+
+# Uploads the extension to the Chrome Web Store and Edge Add-ons and submits it for review. Runs
+# only when started by hand from the Actions tab, so nothing ships on a merge. A dry run signs in to
+# the Chrome Web Store but makes no Edge request, so Edge's credentials are first used on a real run.
+#
+# Each store needs the extension created by hand with a first upload before this can update it.
+# The secrets it reads, and where each comes from, are in apps/extension/STORE.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stores:
+        description: Which stores to publish to
+        type: choice
+        options: [both, chrome, edge]
+        default: both
+      dry_run:
+        description: Upload nothing; only checks the Chrome sign-in, not Edge's
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-extension
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish (${{ inputs.stores }}${{ inputs.dry_run && ', dry run' || '' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node + pnpm
+        uses: ./.github/actions/setup
+
+      - name: Package extension
+        working-directory: apps/extension
+        env:
+          WXT_API_KEY: ${{ secrets.EXTENSION_API_KEY }}
+        run: |
+          pnpm zip
+          pnpm zip:edge
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v5
+        with:
+          name: publish-${{ github.sha }}
+          path: apps/extension/.output/*.zip
+          if-no-files-found: error
+          # WXT writes to .output, which upload-artifact skips as hidden by default.
+          include-hidden-files: true
+          retention-days: 30
+
+      - name: Submit to the stores
+        working-directory: apps/extension
+        env:
+          STORES: ${{ inputs.stores }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          CHROME_API_VERSION: v2
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          # The service account JSON stores the key with "\n" escapes; accept either form.
+          export CHROME_SERVICE_ACCOUNT_PRIVATE_KEY="${CHROME_SERVICE_ACCOUNT_PRIVATE_KEY//\\n/$'\n'}"
+
+          args=()
+          if [ "$STORES" != "edge" ]; then
+            args+=(--chrome-zip "$(ls .output/*-chrome*.zip)")
+          fi
+          if [ "$STORES" != "chrome" ]; then
+            args+=(--edge-zip "$(ls .output/*-edge*.zip)")
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          pnpm exec wxt submit "${args[@]}"
