@@ -80,7 +80,9 @@ export default defineConfig({
 			author: { email: "rblackman24@gmail.com" },
 			...(mode === storeMode ? {} : { key: publicKey }),
 			minimum_chrome_version: "130",
-			permissions: ["alarms", "storage"],
+			// activeTab: the toolbar button's popup reads the current tab's title and address when clicked.
+			// search: the new tab page's search box hands the text to the browser's default engine.
+			permissions: ["activeTab", "alarms", "search", "storage"],
 			// Match data and match details. Path parts don't change the install warning, which names the host.
 			host_permissions: [`${origin}/api/*`],
 			// Asked for one site at a time, only when the options page looks up a link's icon, and given

@@ -53,6 +53,8 @@ Spurs New Tab Page replaces your new tab with a page made for Tottenham Hotspur 
 - The last result and the next two fixtures, with kickoff times in your time zone
 - Match details when you want them: goals, cards, stats and line-ups after a match, and the table, past meetings and team news before one
 - Your own links in two columns, with icons found on each site or uploaded by you
+- A search box that uses your browser's default search engine, which you can switch off
+- A toolbar button that adds the page you're on to your links, with a badge showing when Spurs next kick off
 - Light, dark or system theme, and a choice of backgrounds
 
 Your links and choices sync through your browser's own sync. There are no accounts, ads, analytics or tracking.
@@ -74,7 +76,12 @@ user's own links.
 - `storage`: Saves the user's links, theme and background choices in sync storage, and the latest
   match data and link icons in local storage.
 - `alarms`: Refreshes match data in the background on a schedule that follows kickoff times, so a
-  new tab shows current data without a request every time it opens.
+  new tab shows current data without a request every time it opens. Each refresh also updates the
+  toolbar badge with the next kickoff.
+- `activeTab`: When the user clicks the toolbar button, its popup reads that tab's title and address
+  so the user can add it to their links. Nothing is read from any tab otherwise.
+- `search`: The new tab page's search box passes what the user types to the browser's default search
+  engine. The extension doesn't see the results or choose the engine. The box can be switched off.
 - Host permission for the extension's API: Fetches the fixtures, results, league table and match
   details from the developer's own API. No user data is sent.
 - Optional host permissions (`https://*/*`, `http://*/*`): Never granted at install. When the user
@@ -90,7 +97,7 @@ they still hold when you submit.
 ## Edge certification notes
 
 ```text
-No account or sign-in is needed. Open a new tab to see the page; the match cards fill in from the developer's API within a few seconds. Press "Add them in Options" (or open the extension's options from the extensions page) to add links. In a link's dialog, "Find on the site" asks for permission for that one site and removes it afterward.
+No account or sign-in is needed. Open a new tab to see the page; the match cards fill in from the developer's API within a few seconds. Press "Add them in Options" (or open the extension's options from the extensions page) to add links, or open any website and press the extension's toolbar button to add that page. In a link's dialog, "Find on the site" asks for permission for that one site and removes it afterward. The toolbar badge shows when the next match kicks off; hover over the button for the fixture.
 ```
 
 ## What could slow review
