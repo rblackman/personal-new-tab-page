@@ -1,129 +1,90 @@
-export default function abbreviateTeamName(name: string) {
-	switch (name) {
-		case "Manchester City":
-			return "MCI";
-		case "Manchester United":
-			return "MUN";
-		case "Liverpool":
-			return "LIV";
-		case "Chelsea":
-			return "CHE";
-		case "Leicester":
-			return "LEI";
-		case "West Ham":
-			return "WHU";
-		case "Tottenham":
-			return "TOT";
-		case "Arsenal":
-			return "ARS";
-		case "Leeds":
-			return "LEE";
-		case "Everton":
-			return "EVE";
-		case "Aston Villa":
-			return "AVL";
-		case "Newcastle":
-			return "NEW";
-		case "Wolves":
-			return "WOL";
-		case "Crystal Palace":
-			return "CRY";
-		case "Southampton":
-			return "SOU";
-		case "Brighton":
-			return "BHA";
-		case "Burnley":
-			return "BUR";
-		case "Fulham":
-			return "FUL";
-		case "West Brom":
-			return "WBA";
-		case "Sheffield Utd":
-			return "SHU";
-		case "Brentford":
-			return "BRE";
-		case "Nottingham Forest":
-			return "NOT";
-		case "Bournemouth":
-			return "BOU";
-		case "Luton":
-			return "LUT";
-		case "Cardiff":
-			return "CAR";
-		case "Stoke":
-			return "STO";
-		case "Queens Park Rangers":
-			return "QPR";
-		case "Reading":
-			return "REA";
-		case "Middlesbrough":
-			return "MID";
-		case "Bristol City":
-			return "BRI";
-		case "Swansea":
-			return "SWA";
-		case "Preston":
-			return "PRE";
-		case "Derby":
-			return "DER";
-		case "Huddersfield":
-			return "HUD";
-		case "Blackburn":
-			return "BLA";
-		case "Birmingham":
-			return "BIR";
-		case "Charlton":
-			return "CHA";
-		case "Hull":
-			return "HUL";
-		case "Wigan":
-			return "WIG";
-		case "Portsmouth":
-			return "POR";
-		case "Coventry":
-			return "COV";
-		case "Sunderland":
-			return "SUN";
-		case "Ipswich":
-			return "IPS";
-		case "Rotherham":
-			return "ROT";
-		case "Peterborough":
-			return "PET";
-		case "Oxford":
-			return "OXF";
-		case "Lincoln":
-			return "LIN";
-		case "Gillingham":
-			return "GIL";
-		case "Burton":
-			return "BUR";
-		case "Bristol Rovers":
-			return "BRI";
-		case "Rochdale":
-			return "ROC";
-		case "Northampton":
-			return "NOR";
-		case "AFC Wimbledon":
-			return "AFC";
-		case "Shrewsbury":
-			return "SHE";
-		case "Swindon":
-			return "SWI";
-		case "Crewe":
-			return "CRE";
-		case "Plymouth":
-			return "PLY";
-		case "Wigan Athletic":
-			return "WIG";
-		case "Doncaster":
-			return "DON";
-		case "Milton Keynes Dons":
-			return "MIL";
-		case "Blackpool":
-			return "BLA";
-		default:
-			console.warn(`No abbreviation for ${name}`);
-			return name;
+/**
+ * Three letter codes for the table and fixture cards, keyed by the team name API-Football sends.
+ * API-Football sometimes renames a team (Hull became Hull City), so a name missing here falls back
+ * to a code made from the name and logs a warning, rather than showing the full name.
+ */
+const abbreviations: Readonly<Record<string, string>> = {
+	"Manchester City": "MCI",
+	"Manchester United": "MUN",
+	Liverpool: "LIV",
+	Chelsea: "CHE",
+	Leicester: "LEI",
+	"West Ham": "WHU",
+	Tottenham: "TOT",
+	Arsenal: "ARS",
+	Leeds: "LEE",
+	Everton: "EVE",
+	"Aston Villa": "AVL",
+	Newcastle: "NEW",
+	Wolves: "WOL",
+	"Crystal Palace": "CRY",
+	Southampton: "SOU",
+	Brighton: "BHA",
+	Burnley: "BUR",
+	Fulham: "FUL",
+	"West Brom": "WBA",
+	"Sheffield Utd": "SHU",
+	Brentford: "BRE",
+	"Nottingham Forest": "NOT",
+	Bournemouth: "BOU",
+	Luton: "LUT",
+	Cardiff: "CAR",
+	Stoke: "STO",
+	"Queens Park Rangers": "QPR",
+	Reading: "REA",
+	Middlesbrough: "MID",
+	"Bristol City": "BRC",
+	Swansea: "SWA",
+	Preston: "PRE",
+	Derby: "DER",
+	Huddersfield: "HUD",
+	Blackburn: "BLA",
+	Birmingham: "BIR",
+	Charlton: "CHA",
+	Hull: "HUL",
+	Wigan: "WIG",
+	Portsmouth: "POR",
+	Coventry: "COV",
+	Sunderland: "SUN",
+	Ipswich: "IPS",
+	Rotherham: "ROT",
+	Peterborough: "PET",
+	Oxford: "OXF",
+	Lincoln: "LIN",
+	Gillingham: "GIL",
+	Burton: "BRT",
+	"Bristol Rovers": "BRR",
+	Rochdale: "ROC",
+	Northampton: "NOR",
+	"AFC Wimbledon": "AFC",
+	Shrewsbury: "SHR",
+	Swindon: "SWI",
+	Crewe: "CRE",
+	Plymouth: "PLY",
+	"Wigan Athletic": "WIG",
+	Doncaster: "DON",
+	"Milton Keynes Dons": "MIL",
+	Blackpool: "BPL",
+	"Hull City": "HUL",
+};
+
+/** Makes a three letter code from a name, skipping words like "FC" and "AFC". */
+export function fallbackAbbreviation(name: string): string {
+	const words = name
+		.split(/[^A-Za-z]+/)
+		.filter((word) => word.length > 0 && !["FC", "AFC", "CF", "SC"].includes(word.toUpperCase()));
+	const first = words[0];
+	if (first === undefined) {
+		return name.slice(0, 3).toUpperCase();
 	}
+	return first.slice(0, 3).toUpperCase();
+}
+
+export default function abbreviateTeamName(name: string): string {
+	if (Object.hasOwn(abbreviations, name)) {
+		return abbreviations[name] as string;
+	}
+	const fallback = fallbackAbbreviation(name);
+	console.warn(`No abbreviation for ${name}, using ${fallback}`);
+	return fallback;
 }
