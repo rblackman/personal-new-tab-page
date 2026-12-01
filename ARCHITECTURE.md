@@ -66,14 +66,35 @@ imports. The module build failed to register in Edge (status code 10).
 
 ## Settings flow
 
-Links live in `storage.sync` under the key `jsonData`, as pretty-printed JSON, so they follow the
-user between browsers signed in to the same account. Storage belongs to the extension ID, which the
+Links live in `storage.sync` under the key `jsonData`, as compact JSON text, so they follow the
+user between browsers signed in to the same account. A sync item is capped at 8 KB (key plus
+value), so the options page shows how much of that the links use and refuses to save past it. Storage belongs to the extension ID, which the
 manifest's public `key` keeps stable for unpacked installs; a store install has its own ID and its
 own settings.
 
-The options page edits the JSON; saving validates it with `settingsSchema` and says what is wrong.
-The new tab page parses the same way and shows a notice, never a blank page, when the JSON is
-missing or invalid.
+The options page is a form built with react-aria-components: a title and a list of links per column,
+drag (or keyboard drag) to reorder or move links between columns, and a dialog to edit a link's
+name, address, icon and sub-links. Edits stay in a draft (`pages/options/editorState.ts`) until
+Save, which validates with `settingsSchema`; Discard goes back to what's stored. A collapsed JSON
+section copies the settings out and loads a backup into the form. The new tab page parses the same
+way and shows a notice, never a blank page, when the JSON is missing or invalid.
+
+### Link icons
+
+A link's `icon` is the id of an icon in `storage.local` under `linkIcons`, a map of id to a 64 px PNG
+data URL. Icons stay local because they don't fit the sync quota, so another browser profile shows
+the link's first letter until its icons are found again there. Older settings name icons that used
+to ship in `public/icon`; those match nothing now and show the letter too.
+
+The options page finds an icon on the link's own site (`src/icons`): it reads the page's
+`<link rel="manifest">` and icon tags (parsed with `DOMParser`, so nothing in the page runs),
+ranks the manifest's and the page's icons by size, falls back to `/favicon.ico`, and redraws the
+best one as a 64 px PNG. Requests omit cookies. The user can upload an image instead, which goes
+through the same redraw. Saving keeps only the icons some link uses.
+
+Site access is optional (`optional_host_permissions`). The options page asks for the one site in
+the click that starts a lookup, asks again if the icon lives on another host, and gives the access
+back when the lookup ends or the page closes.
 
 ---
 
@@ -101,8 +122,11 @@ missing or invalid.
 
 ## Security notes
 
-- The extension's permissions are `alarms`, `storage` and the one API URL. Extension pages allow
+- The extension's permissions are `alarms`, `storage` and the one API URL. Site access for icon
+  lookups is optional, asked for one site at a time and given back afterward. Extension pages allow
   only their own scripts (`script-src 'self'`).
+- Link addresses must be http or https, so a setting can't put a `javascript:` link on the page.
+- Icons are stored only as PNG data URLs that the page drew itself, never as remote URLs.
 - The `X-ApiKey` value ships inside the extension, so anyone with the package can read it. It keeps
   casual traffic off the API; it does not protect anything secret. The API-Football key stays on
   the server.

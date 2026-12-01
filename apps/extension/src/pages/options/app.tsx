@@ -1,73 +1,303 @@
-import { Suspense, use, useState } from "react";
-import Button from "../../components/button/button";
+import clsx from "clsx";
+import { Suspense, use, useEffect, useState } from "react";
+import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
-import { loadSettingsText, parseSettings, saveSettings, stringifySettings } from "../../storage/settings";
-import styles from "./app.module.css";
-import OptionInput from "./optionInput";
+import { type Icons, loadIcons, newIconId, saveIcons } from "../../storage/icons";
+import {
+	loadSettingsText,
+	parseSettings,
+	type Settings,
+	saveSettings,
+	settingsSyncBytes,
+	stringifySettings,
+	syncItemQuotaBytes,
+} from "../../storage/settings";
+import ColumnEditor from "./columnEditor";
+import {
+	type DraftColumn,
+	type DraftLink,
+	draftProblem,
+	emptyLink,
+	fromDraft,
+	linksWithoutIcon,
+	moveLinks,
+	pruneIcons,
+	putLink,
+	removeColumn,
+	removeLink,
+	setColumnTitle,
+	setLinkIcon,
+	shownColumnCount,
+	toDraft,
+} from "./editorState";
+import JsonPanel from "./jsonPanel";
+import LinkDialog, { type IconChange } from "./linkDialog";
+import styles from "./options.module.css";
+import { describeFinder, useIconFinder } from "./useIconFinder";
 
-type Status = { kind: "idle" } | { kind: "saved" } | { kind: "error"; message: string };
+interface Stored {
+	text: string;
+	icons: Icons;
+}
 
-function Editor({ initialText }: { initialText: Promise<string> }) {
-	const [value, setValue] = useState(use(initialText));
+interface Saved {
+	settings: Settings;
+	icons: Icons;
+}
+
+type Status = { kind: "idle" } | { kind: "info"; text: string } | { kind: "error"; text: string };
+
+/** Same icons, ignoring the order they were added in. */
+function sameIcons(a: Icons, b: Icons): boolean {
+	const keys = Object.keys(a);
+	return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+}
+
+function Editor({ stored }: { stored: Promise<Stored> }) {
+	const initial = use(stored);
+	const [loaded] = useState(() => parseSettings(initial.text));
+	const [saved, setSaved] = useState<Saved>(() => ({
+		settings: loaded.settings,
+		icons: pruneIcons(initial.icons, loaded.settings),
+	}));
+	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
+	const [icons, setIcons] = useState<Icons>(initial.icons);
+	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
 	const [status, setStatus] = useState<Status>({ kind: "idle" });
+	const [saving, setSaving] = useState(false);
+	const [brokenSaved, setBrokenSaved] = useState(!loaded.ok);
 
-	async function save(): Promise<void> {
-		const result = parseSettings(value);
-		if (!result.ok) {
-			setStatus({ kind: "error", message: result.problem });
+	const finder = useIconFinder((key, dataUrl) => {
+		const id = newIconId();
+		setIcons((current) => ({ ...current, [id]: dataUrl }));
+		setColumns((current) => setLinkIcon(current, key, id));
+	});
+	const missingIcons = linksWithoutIcon(columns, icons);
+
+	const settings = fromDraft(columns);
+	const bytes = settingsSyncBytes(settings);
+	const overQuota = bytes > syncItemQuotaBytes;
+	const dirty =
+		brokenSaved ||
+		stringifySettings(settings) !== stringifySettings(saved.settings) ||
+		!sameIcons(pruneIcons(icons, settings), saved.icons);
+
+	useEffect(() => {
+		if (!dirty) {
 			return;
 		}
-		await saveSettings(result.settings);
-		setValue(stringifySettings(result.settings));
-		setStatus({ kind: "saved" });
-	}
+		function warn(event: BeforeUnloadEvent): void {
+			event.preventDefault();
+		}
+		window.addEventListener("beforeunload", warn);
+		return () => {
+			window.removeEventListener("beforeunload", warn);
+		};
+	}, [dirty]);
 
-	async function cancel(): Promise<void> {
-		setValue(await loadSettingsText());
+	function update(next: (current: DraftColumn[]) => DraftColumn[]): void {
+		setColumns(next);
 		setStatus({ kind: "idle" });
 	}
 
+	function saveLink(link: DraftLink, iconChange: IconChange): void {
+		if (!editing) {
+			return;
+		}
+		let icon = link.icon;
+		if (iconChange.kind === "set") {
+			const id = newIconId();
+			icon = id;
+			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
+		} else if (iconChange.kind === "remove") {
+			icon = undefined;
+		}
+		const columnKey = editing.columnKey;
+		update((current) => putLink(current, columnKey, { ...link, icon }));
+		setEditing(undefined);
+	}
+
+	async function save(): Promise<void> {
+		const problem = draftProblem(columns);
+		if (problem) {
+			setStatus({ kind: "error", text: `Not saved. ${problem}` });
+			return;
+		}
+		if (overQuota) {
+			setStatus({
+				kind: "error",
+				text: "Not saved. The links are larger than the browser lets one synced item be. Remove some links or sub-links.",
+			});
+			return;
+		}
+
+		setSaving(true);
+		try {
+			const keptIcons = pruneIcons(icons, settings);
+			// Write every icon first, so the stored settings never point at an icon that isn't there yet,
+			// then drop the ones nothing uses once the settings that stopped using them are saved.
+			await saveIcons(icons);
+			await saveSettings(settings);
+			await saveIcons(keptIcons);
+			setSaved({ settings, icons: keptIcons });
+			setIcons(keptIcons);
+			setBrokenSaved(false);
+			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
+		} catch (error) {
+			const detail = error instanceof Error ? ` ${error.message}` : "";
+			setStatus({ kind: "error", text: `Not saved.${detail}` });
+		} finally {
+			setSaving(false);
+		}
+	}
+
+	function discard(): void {
+		setColumns(toDraft(saved.settings));
+		setIcons(saved.icons);
+		setStatus({ kind: "info", text: "Changes discarded." });
+	}
+
+	const extraColumns = columns.length > shownColumnCount;
+
 	return (
 		<>
-			<OptionInput
-				value={value}
-				onChange={(next) => {
-					setValue(next);
-					setStatus({ kind: "idle" });
-				}}
-				invalid={status.kind === "error"}
-				errorId="options-error"
+			{brokenSaved && (
+				<div className={clsx(styles.alert)} role="alert">
+					<p>Your saved links couldn&apos;t be read, so the form starts empty. Saving replaces them.</p>
+					<pre className={clsx(styles.error)}>{loaded.ok ? "" : loaded.problem}</pre>
+					<p>The saved text is in the JSON section below if you&apos;d rather fix it there.</p>
+				</div>
+			)}
+
+			<div className={clsx(styles.toolbar)}>
+				<p className={clsx(styles.intro)}>
+					Drag links to reorder them or move them between columns. With a keyboard, focus a link&apos;s handle, press
+					Enter, then use the arrow keys.
+				</p>
+				<div className={clsx(styles.buttonRow)}>
+					<Button
+						className={clsx(styles.button)}
+						isDisabled={missingIcons.length === 0 || finder.state.kind === "working"}
+						onPress={() => finder.find(missingIcons.map((link) => ({ key: link.key, href: link.href })))}
+					>
+						Find icons for links without one
+					</Button>
+					{finder.state.kind === "needsAccess" && (
+						<Button className={clsx(styles.button)} onPress={finder.allowMore}>
+							Allow access
+						</Button>
+					)}
+				</div>
+				<p className={clsx(styles.hint)} role="status">
+					{describeFinder(finder.state, 2)}
+				</p>
+			</div>
+
+			{extraColumns && (
+				<p className={clsx(styles.notice)}>
+					The new tab page shows the first two columns. Move links into them, or remove the extra columns.
+				</p>
+			)}
+
+			<div className={clsx(styles.columns)}>
+				{columns.map((column, index) => (
+					<ColumnEditor
+						key={column.key}
+						column={column}
+						index={index}
+						icons={icons}
+						isExtra={index >= shownColumnCount}
+						onTitleChange={(title) => update((current) => setColumnTitle(current, column.key, title))}
+						onMove={(keys, target) => update((current) => moveLinks(current, keys, target))}
+						onEdit={(link) => setEditing({ columnKey: column.key, link, isNew: false })}
+						onRemove={(link) => {
+							setColumns((current) => removeLink(current, link.key));
+							setStatus({
+								kind: "info",
+								text: `Removed ${link.text || "the link"}. Discard changes to bring it back.`,
+							});
+						}}
+						onAdd={() => setEditing({ columnKey: column.key, link: emptyLink(), isNew: true })}
+						onRemoveColumn={() => update((current) => removeColumn(current, column.key))}
+					/>
+				))}
+			</div>
+
+			<JsonPanel
+				current={settings}
+				brokenText={loaded.ok ? undefined : initial.text}
+				onLoad={(next) => update(() => toDraft(next))}
 			/>
-			<div className={styles.message} aria-live="polite">
-				{status.kind === "saved" && <p>Saved.</p>}
-				{status.kind === "error" && (
-					<pre id="options-error" className={styles.error}>
-						{status.message}
-					</pre>
-				)}
+
+			<div className={clsx(styles.saveBar)}>
+				<Meter
+					className={clsx(styles.meter)}
+					value={bytes}
+					maxValue={syncItemQuotaBytes}
+					valueLabel={`${(bytes / 1024).toFixed(1)} of ${syncItemQuotaBytes / 1024} KB`}
+				>
+					{({ percentage, valueText }) => (
+						<>
+							<div className={clsx(styles.meterLabels)}>
+								<Label>Sync space used</Label>
+								<span>{valueText}</span>
+							</div>
+							<div className={clsx(styles.meterTrack)}>
+								<div
+									className={clsx(styles.meterFill, overQuota && styles.meterOver)}
+									style={{ width: `${Math.min(percentage, 100)}%` }}
+								/>
+							</div>
+						</>
+					)}
+				</Meter>
+				<div className={clsx(styles.saveStatus)} role="status">
+					{status.kind === "info" && status.text}
+					{status.kind === "error" && <span className={clsx(styles.error)}>{status.text}</span>}
+					{status.kind === "idle" && dirty && "You have unsaved changes."}
+				</div>
+				<div className={clsx(styles.buttonRow)}>
+					<Button className={clsx(styles.button, styles.quiet)} isDisabled={!dirty || saving} onPress={discard}>
+						Discard changes
+					</Button>
+					<Button
+						className={clsx(styles.button, styles.primary)}
+						isDisabled={!dirty || saving}
+						onPress={() => void save()}
+					>
+						{saving ? "Saving…" : "Save"}
+					</Button>
+				</div>
 			</div>
-			<div className={styles.actions}>
-				<Button buttonType="button" variant="teal" outline callback={() => void cancel()}>
-					Cancel
-				</Button>
-				<Button buttonType="button" variant="teal" callback={() => void save()}>
-					Save
-				</Button>
-			</div>
+
+			{editing && (
+				<LinkDialog
+					link={editing.link}
+					isNew={editing.isNew}
+					currentIcon={editing.link.icon ? icons[editing.link.icon] : undefined}
+					onSave={saveLink}
+					onClose={() => setEditing(undefined)}
+				/>
+			)}
 		</>
 	);
 }
 
+async function loadStored(): Promise<Stored> {
+	const [text, icons] = await Promise.all([loadSettingsText(), loadIcons()]);
+	return { text, icons };
+}
+
 export default function App() {
-	const [initialText] = useState(loadSettingsText);
+	const [stored] = useState(loadStored);
 
 	return (
 		<Layout bg="none">
-			<main className={styles.optionsWrap}>
-				<h1 className={styles.title}>Options</h1>
+			<main className={clsx(styles.page)}>
+				<h1 className={clsx(styles.title)}>Your links</h1>
 				<Suspense fallback={<SkeletonCard label="settings" lines={8} />}>
-					<Editor initialText={initialText} />
+					<Editor stored={stored} />
 				</Suspense>
 			</main>
 		</Layout>
