@@ -33,7 +33,7 @@
 		"@types/react-dom": "^19.3.0",
 		"@wxt-dev/module-react": "^1.2.2",
 		"playwright": "^1.65.1",
-		"typescript": "^6.0.3",
+		"typescript": "^7.0.2",
 		"wxt": "^0.21.5"
 	}
 }
