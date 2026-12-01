@@ -10,13 +10,13 @@ interface ScoreProps {
 }
 
 function Score({ score, bold, status }: ScoreProps) {
-	const classes = clsx({
-		[styles.score]: true,
-		[styles.bold]: bold,
-		[styles.good]: status === "good",
-		[styles.bad]: status === "bad",
-		[styles.neutral]: status === "neutral",
-	});
+	const classes = clsx(
+		styles.score,
+		bold && styles.bold,
+		status === "good" && styles.good,
+		status === "bad" && styles.bad,
+		status === "neutral" && styles.neutral,
+	);
 
 	if (bold) {
 		return <strong className={classes}>{score}</strong>;

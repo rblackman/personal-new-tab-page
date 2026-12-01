@@ -8,11 +8,11 @@ export interface GridItemProps {
 }
 
 export default function Layout({ location, children }: GridItemProps) {
-	const classes = clsx({
-		[styles.left]: location === "left",
-		[styles.right]: location === "right",
-		[styles.bottom]: location === "bottom",
-	});
+	const classes = clsx(
+		location === "left" && styles.left,
+		location === "right" && styles.right,
+		location === "bottom" && styles.bottom,
+	);
 
 	return <div className={classes}>{children}</div>;
 }

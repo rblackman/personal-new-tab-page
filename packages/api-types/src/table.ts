@@ -1,36 +1,42 @@
-import type StandingModifier from "./standingModifier";
+import { z } from "zod";
+import { standingModifierSchema } from "./standingModifier";
 
-export type TeamInfo = {
-	id: number;
-	logo: string;
-	name: string;
-	shortName: string;
-	abbreviation: string;
-};
+export const teamInfoSchema = z.object({
+	id: z.number(),
+	logo: z.string(),
+	name: z.string(),
+	shortName: z.string(),
+	abbreviation: z.string(),
+});
+export type TeamInfo = z.infer<typeof teamInfoSchema>;
 
-export type TableStats = {
-	currentPosition: number;
-	goalDifference: number;
-	goalsFor: number;
-	goalsAgainst: number;
-	points: number;
-	form: string;
-	win: number;
-	draw: number;
-	loss: number;
-	gamesPlayed: number;
-	standingModifier: StandingModifier;
-};
+export const tableStatsSchema = z.object({
+	currentPosition: z.number(),
+	goalDifference: z.number(),
+	goalsFor: z.number(),
+	goalsAgainst: z.number(),
+	points: z.number(),
+	form: z.string(),
+	win: z.number(),
+	draw: z.number(),
+	loss: z.number(),
+	gamesPlayed: z.number(),
+	standingModifier: standingModifierSchema,
+});
+export type TableStats = z.infer<typeof tableStatsSchema>;
 
-export type Standing = {
-	team: TeamInfo;
-	stats: TableStats;
-};
+export const standingSchema = z.object({
+	team: teamInfoSchema,
+	stats: tableStatsSchema,
+});
+export type Standing = z.infer<typeof standingSchema>;
 
-type Table = {
-	stats: TableStats;
-	fullTable: Standing[];
-	abbreviatedTable: Standing[];
-};
+export const tableSchema = z.object({
+	stats: tableStatsSchema,
+	fullTable: z.array(standingSchema),
+	abbreviatedTable: z.array(standingSchema),
+});
 
-export default Table;
+type Table = z.infer<typeof tableSchema>;
+
+export type { Table as default };

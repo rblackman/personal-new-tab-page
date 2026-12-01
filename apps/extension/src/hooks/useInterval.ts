@@ -1,27 +1,21 @@
-/* eslint-disable space-before-function-paren */
+import { useEffect, useRef } from "react";
 
-import { type MutableRefObject, useEffect, useRef } from "react";
-
-export default function useInterval<T extends () => void>(
-	callback: T,
-	updateInterval: number,
-	deps?: ReadonlyArray<unknown>,
-): void {
-	const savedCallback: MutableRefObject<T | undefined> = useRef<T>();
+/** Calls `callback` now and then every `delayMs`, always using the latest callback. */
+export default function useInterval(callback: () => void, delayMs: number): void {
+	const savedCallback = useRef(callback);
 	useEffect(() => {
 		savedCallback.current = callback;
 	});
 
 	useEffect(() => {
 		function tick(): void {
-			if (savedCallback.current) {
-				savedCallback.current();
-			}
+			savedCallback.current();
 		}
 
-		const id = window.setInterval(tick, updateInterval);
 		tick();
-
-		return () => clearInterval(id);
-	}, [updateInterval, ...(deps || [])]);
+		const id = window.setInterval(tick, delayMs);
+		return () => {
+			window.clearInterval(id);
+		};
+	}, [delayMs]);
 }

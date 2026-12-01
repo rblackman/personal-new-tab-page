@@ -82,16 +82,20 @@ jobs:
       - name: Build all workspaces
         run: pnpm run build
 
+      # Store-ready zips for Chrome and Edge, without source maps.
       - name: Package extension
-        working-directory: apps/extension/dist
-        run: zip -qr "$GITHUB_WORKSPACE/extension.zip" .
+        run: |
+          pnpm --filter extension zip
+          pnpm --filter extension zip:edge
 
-      - name: Upload extension package
+      - name: Upload extension packages
         uses: actions/upload-artifact@v5
         with:
           name: extension-${{ github.sha }}
-          path: extension.zip
+          path: apps/extension/.output/*.zip
           if-no-files-found: error
+          # WXT writes to .output, which upload-artifact skips as hidden by default.
+          include-hidden-files: true
           retention-days: 14
 
   dependency-review:

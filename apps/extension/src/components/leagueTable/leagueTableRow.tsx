@@ -11,7 +11,7 @@ interface Props extends Standing {
 }
 
 export default function LeagueTableRow({ team, stats, small, form, noHighlight }: Props) {
-	const { id, shortName, logo } = team;
+	const { id, name, shortName, logo } = team;
 	const {
 		currentPosition,
 		goalDifference,
@@ -26,17 +26,17 @@ export default function LeagueTableRow({ team, stats, small, form, noHighlight }
 		standingModifier,
 	} = stats;
 
-	const modifierClasses = clsx({
-		[styles.smr]: true,
-		[styles.modifier]: true,
-		[styles.cl]: standingModifier === "Champion's League",
-		[styles.el]: standingModifier === "Europa League",
-		[styles.ecl]: standingModifier === "Europa Conference League",
-		[styles.rel]: standingModifier === "Relegation",
-	});
+	const modifierClasses = clsx(
+		styles.smr,
+		styles.modifier,
+		standingModifier === "Champion's League" && styles.cl,
+		standingModifier === "Europa League" && styles.el,
+		standingModifier === "Europa Conference League" && styles.ecl,
+		standingModifier === "Relegation" && styles.rel,
+	);
 
 	return (
-		<tr className={clsx({ [styles.highlight]: highlightTeam === id && !noHighlight })}>
+		<tr className={clsx(highlightTeam === id && !noHighlight && styles.highlight)}>
 			<td className={modifierClasses}>{currentPosition}</td>
 			<td className={styles.lg}>
 				<span className={styles.team}>

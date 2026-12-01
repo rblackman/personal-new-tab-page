@@ -5,9 +5,9 @@ small API that feeds it.
 
 | Path | What it is |
 | --- | --- |
-| [`apps/extension`](./apps/extension) | The browser extension (React, webpack) |
+| [`apps/extension`](./apps/extension) | The browser extension (WXT, React 19, Jotai) |
 | [`apps/api`](./apps/api) | Next.js proxy and cache in front of API-Football, deployed on Vercel |
-| [`packages/api-types`](./packages/api-types) | Response types shared by both apps |
+| [`packages/api-types`](./packages/api-types) | Zod schemas and types for the API response, shared by both apps |
 
 ## Setup
 
@@ -25,13 +25,13 @@ cp apps/api/.env.example apps/api/.env.local   # sample data, no API key needed
 | Command | Does |
 | --- | --- |
 | `pnpm dev:api` | Run the API locally |
-| `pnpm dev:extension` | Run the extension pages in a dev server |
-| `pnpm build` | Build both apps; the extension lands in `apps/extension/dist` |
-| `pnpm ci:verify` | Biome plus type checks, as CI runs them |
+| `pnpm dev:extension` | Run the extension in a fresh Chrome profile with live reload |
+| `pnpm build` | Build both apps; the extension lands in `apps/extension/.output/chrome-mv3` |
+| `pnpm ci:verify` | Biome, type checks and unit tests, as CI runs them |
 | `pnpm lint:fix` | Format and apply safe lint fixes |
 
-To try the extension, build it and load `apps/extension/dist` as an unpacked extension from
-`chrome://extensions` or `edge://extensions` with developer mode on.
+To try the extension, build it and load `apps/extension/.output/chrome-mv3` as an unpacked extension
+from `chrome://extensions` or `edge://extensions` with developer mode on.
 
 ## Deployment
 
@@ -42,7 +42,7 @@ The API deploys to Vercel from this repository. The project settings it needs:
 - `ENABLE_EXPERIMENTAL_COREPACK=1`, so Vercel installs the pnpm version pinned in `package.json`
 - The variables listed in `apps/api/.env.example`, with real values and `USE_SAMPLE_DATA` unset
 
-CI builds the extension on every push and keeps the zip as a workflow artifact.
+CI builds the extension on every push and keeps the Chrome and Edge zips as a workflow artifact.
 
 ## Contributing
 

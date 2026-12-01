@@ -1,0 +1,99 @@
+import type ApiResponse from "@spurs-new-tab/api-types/apiResponse";
+import { browser } from "wxt/browser";
+import { defineBackground } from "wxt/utils/define-background";
+import { fetchMatchData } from "../api/api";
+import { matchDataKey, saveMatchData, saveMatchDataError } from "../storage/matchData";
+import { refreshMessageSchema } from "../storage/messages";
+
+const alarmName = "updateAlarm";
+/** Never poll more often than this, even during a match. */
+const minimumMinutes = 5;
+/** Never wait longer than this between polls. */
+const maximumMinutes = 60;
+/** Wait this long after a failed poll. */
+const errorRetryMinutes = 15;
+/** A page's request to refresh is ignored when the last attempt was this recent. */
+const requestCooldownMs = 60_000;
+
+/** Minutes until the API expects newer data: a few during a match, up to an hour otherwise. */
+function minutesUntilRefresh(data: ApiResponse): number {
+	const refreshAfter = Date.parse(data.refreshAfter);
+	if (Number.isNaN(refreshAfter)) {
+		return maximumMinutes;
+	}
+
+	// One extra minute so the server's cache has expired when we ask.
+	const minutes = (refreshAfter - Date.now()) / 60_000 + 1;
+	return Math.min(maximumMinutes, Math.max(minimumMinutes, minutes));
+}
+
+async function schedule(delayInMinutes: number): Promise<void> {
+	await browser.alarms.create(alarmName, { delayInMinutes });
+}
+
+let inFlight: Promise<void> | null = null;
+let lastAttempt = 0;
+
+async function update(): Promise<void> {
+	lastAttempt = Date.now();
+	// Keeps polling alive if the service worker stops before this finishes.
+	await schedule(maximumMinutes);
+
+	const result = await fetchMatchData();
+	if (!result.ok) {
+		await saveMatchDataError(result.message);
+		await schedule(errorRetryMinutes);
+		return;
+	}
+
+	await saveMatchData(result.data);
+	await schedule(minutesUntilRefresh(result.data));
+}
+
+/** One update at a time; pages see the result through storage.onChanged. */
+function updateData(): Promise<void> {
+	inFlight ??= update().finally(() => {
+		inFlight = null;
+	});
+	return inFlight;
+}
+
+/** Makes sure an alarm exists after a browser restart or an update that cleared it. */
+async function ensureScheduled(): Promise<void> {
+	const alarm = await browser.alarms.get(alarmName);
+	const stored = await browser.storage.local.get(matchDataKey);
+	if (!alarm || stored[matchDataKey] === undefined) {
+		await updateData();
+	}
+}
+
+// A classic worker bundles everything into background.js, so Chrome has no imports to fetch
+// when it registers the worker. The module build failed to register in Edge with status 10.
+export default defineBackground({
+	main() {
+		browser.alarms.onAlarm.addListener(({ name }) => {
+			if (name === alarmName) {
+				void updateData();
+			}
+		});
+
+		browser.runtime.onInstalled.addListener(() => {
+			void updateData();
+		});
+
+		browser.runtime.onStartup.addListener(() => {
+			void ensureScheduled();
+		});
+
+		browser.runtime.onMessage.addListener((message, sender) => {
+			// Only this extension's own pages may ask.
+			if (sender.id !== browser.runtime.id || !refreshMessageSchema.safeParse(message).success) {
+				return;
+			}
+			if (Date.now() - lastAttempt < requestCooldownMs) {
+				return;
+			}
+			void updateData();
+		});
+	},
+});

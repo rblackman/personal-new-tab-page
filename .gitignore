@@ -37,3 +37,7 @@ npm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+# wxt
+**/.output
+**/.wxt

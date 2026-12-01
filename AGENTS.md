@@ -20,7 +20,7 @@ corepack enable && pnpm install   # setup (Node 26; `npm i -g corepack` first, N
 pnpm ci:verify                    # what CI's Verify job runs: biome ci, tsc and tests everywhere
 pnpm build                        # build both apps (the API needs apps/api/.env.local)
 pnpm dev:api                      # Next.js dev server for the proxy
-pnpm dev:extension                # webpack dev server for the extension pages
+pnpm dev:extension                # WXT dev mode: opens Chrome with the extension and live reload
 pnpm typecheck:api                # fast type check while iterating
 pnpm typecheck:extension
 pnpm test                         # unit tests (node --test, no extra tooling)
@@ -33,8 +33,8 @@ defaults to the bundled sample data, so local work never spends the API's daily 
 ## Definition of done
 
 1. `pnpm ci:verify` passes.
-2. `pnpm build` passes if you touched a route, env handling, `next.config.mjs`, the webpack config or
-   the extension manifest.
+2. `pnpm build` passes if you touched a route, env handling, `next.config.mjs`, `wxt.config.ts`
+   (which holds the extension manifest) or an extension entrypoint.
 3. Docs match the code: update `README.md` or this file in the same change when you add a command,
    env var or convention.
 4. The commit message passes commitlint (see [Commits](#commits)).
@@ -48,6 +48,8 @@ CI is the arbiter. Never weaken a check to get green: fix the types or the code.
 ### One shape for the API response
 
 - The proxy's response types come only from `@spurs-new-tab/api-types`. Never copy them into an app.
+- Each type there is inferred from a Zod schema. The extension validates every response against
+  `apiResponseSchema` before storing it, so the API and the schema must change together.
 - A change to the response shape changes the package, and both apps must still typecheck.
 
 ### Protect the request quota
@@ -68,6 +70,18 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Server-only modules import `"server-only"`. Env values are read on the server, never shipped to the
   extension.
 - New variables go in `apps/api/.env.example` with a safe placeholder, never a real value.
+
+### The extension
+
+- Built with WXT (`apps/extension/wxt.config.ts` holds the manifest). Entrypoints live in
+  `src/entrypoints`: `newtab`, `options` and `background`. Imports are explicit (`imports: false`).
+- Permissions stay at `alarms` and `storage` plus the API host. Adding one needs a reason in the PR.
+- The background service worker is the only code that calls the API. It writes `storage.local`;
+  pages read storage through Jotai atoms (`src/state`) and follow `storage.onChanged`.
+- Anything read from storage or the network goes through a Zod schema with a safe fallback, so bad
+  data shows a message instead of a blank page.
+- Each card on the new tab page sits in `CardBoundary`: a skeleton while it loads and a retry button
+  if it fails. Skeleton animation stops under `prefers-reduced-motion`.
 
 ---
 

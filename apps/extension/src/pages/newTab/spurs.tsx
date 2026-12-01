@@ -1,47 +1,76 @@
-import { useRecoilValue } from "recoil";
+import { useAtomValue } from "jotai";
+import { Suspense } from "react";
 import Card from "../../components/card/card";
-import ErrorBoundary from "../../components/errorBoundry";
+import CardBoundary from "../../components/cardBoundary/cardBoundary";
 import GridItem from "../../components/grid/gridItem";
 import LeagueTable from "../../components/leagueTable/leagueTable";
-import { ApiDataState, HasErrorSelector, LastNFixtureSelectorFamily, NextNFixtureSelector } from "../../state";
+import SkeletonCard from "../../components/skeleton/skeletonCard";
+import { matchDataAtom } from "../../state/atoms";
 import Fixture from "./fixture";
+import MatchDataStatus from "./matchDataStatus";
 import styles from "./spurs.module.css";
 
-export default function Spurs() {
-	const data = useRecoilValue(ApiDataState);
-	const hasError = useRecoilValue(HasErrorSelector);
-	const lastFixture = useRecoilValue(LastNFixtureSelectorFamily(1));
-	const next2Fixtures = useRecoilValue(NextNFixtureSelector(2));
+/** About the height of a fixture card: teams, date and venue, and the mini table. */
+const fixtureLines = 7;
 
-	if (hasError || !data) {
-		return null;
+// Until the first fetch succeeds, each card keeps its skeleton; the status card says why if it failed.
+
+function TableCard() {
+	const data = useAtomValue(matchDataAtom);
+	if (!data) {
+		return <SkeletonCard label="league table" lines={6} />;
 	}
+	return (
+		<Card>
+			<LeagueTable standings={data.table.abbreviatedTable} />
+		</Card>
+	);
+}
 
-	const {
-		table: { abbreviatedTable },
-	} = data;
+function LastResult() {
+	const data = useAtomValue(matchDataAtom);
+	if (!data) {
+		return <SkeletonCard label="last result" lines={fixtureLines} />;
+	}
+	const result = data.previousMatches[0];
+	return result ? <Fixture fixture={result} /> : null;
+}
 
+interface NextFixtureProps {
+	/** 0 for the next match, 1 for the one after. */
+	index: number;
+}
+
+function NextFixture({ index }: NextFixtureProps) {
+	const data = useAtomValue(matchDataAtom);
+	if (!data) {
+		return <SkeletonCard label="next fixture" lines={fixtureLines} />;
+	}
+	const fixture = data.upcomingMatches[index];
+	return fixture ? <Fixture fixture={fixture} /> : null;
+}
+
+export default function Spurs() {
 	return (
 		<GridItem location="bottom">
 			<div className={styles.infoGrid}>
-				<Card>
-					<LeagueTable standings={abbreviatedTable} />
-				</Card>
-				{lastFixture && lastFixture.length > 0 && (
-					<ErrorBoundary>
-						<Fixture fixture={lastFixture[0]} />
-					</ErrorBoundary>
-				)}
-				{next2Fixtures && next2Fixtures.length > 0 && (
-					<ErrorBoundary>
-						<Fixture fixture={next2Fixtures[0]} />
-					</ErrorBoundary>
-				)}
-				{next2Fixtures && next2Fixtures.length > 1 && (
-					<ErrorBoundary>
-						<Fixture fixture={next2Fixtures[1]} />
-					</ErrorBoundary>
-				)}
+				<div className={styles.status}>
+					<Suspense fallback={null}>
+						<MatchDataStatus />
+					</Suspense>
+				</div>
+				<CardBoundary label="league table" lines={6}>
+					<TableCard />
+				</CardBoundary>
+				<CardBoundary label="last result" lines={fixtureLines}>
+					<LastResult />
+				</CardBoundary>
+				<CardBoundary label="next fixture" lines={fixtureLines}>
+					<NextFixture index={0} />
+				</CardBoundary>
+				<CardBoundary label="fixture after next" lines={fixtureLines}>
+					<NextFixture index={1} />
+				</CardBoundary>
 			</div>
 		</GridItem>
 	);
