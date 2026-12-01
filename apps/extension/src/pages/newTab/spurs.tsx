@@ -10,6 +10,9 @@ import Fixture from "./fixture";
 import MatchDataStatus from "./matchDataStatus";
 import styles from "./spurs.module.css";
 
+/** About the height of a fixture card: teams, date and venue, and the mini table. */
+const fixtureLines = 7;
+
 // Until the first fetch succeeds, each card keeps its skeleton; the status card says why if it failed.
 
 function TableCard() {
@@ -27,7 +30,7 @@ function TableCard() {
 function LastResult() {
 	const data = useAtomValue(matchDataAtom);
 	if (!data) {
-		return <SkeletonCard label="last result" />;
+		return <SkeletonCard label="last result" lines={fixtureLines} />;
 	}
 	const result = data.previousMatches[0];
 	return result ? <Fixture fixture={result} /> : null;
@@ -41,7 +44,7 @@ interface NextFixtureProps {
 function NextFixture({ index }: NextFixtureProps) {
 	const data = useAtomValue(matchDataAtom);
 	if (!data) {
-		return <SkeletonCard label="next fixture" />;
+		return <SkeletonCard label="next fixture" lines={fixtureLines} />;
 	}
 	const fixture = data.upcomingMatches[index];
 	return fixture ? <Fixture fixture={fixture} /> : null;
@@ -59,13 +62,13 @@ export default function Spurs() {
 				<CardBoundary label="league table" lines={6}>
 					<TableCard />
 				</CardBoundary>
-				<CardBoundary label="last result">
+				<CardBoundary label="last result" lines={fixtureLines}>
 					<LastResult />
 				</CardBoundary>
-				<CardBoundary label="next fixture">
+				<CardBoundary label="next fixture" lines={fixtureLines}>
 					<NextFixture index={0} />
 				</CardBoundary>
-				<CardBoundary label="fixture after next">
+				<CardBoundary label="fixture after next" lines={fixtureLines}>
 					<NextFixture index={1} />
 				</CardBoundary>
 			</div>
