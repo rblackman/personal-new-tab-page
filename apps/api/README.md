@@ -20,6 +20,25 @@ Every variable the app reads is listed in [`.env.example`](./.env.example). Set
 `USE_SAMPLE_DATA=false` and add a real key only when you need live data, since each cache miss
 spends requests from the daily quota.
 
+## API keys
+
+`/api/fixtures` and `/api/match/[id]` need an `X-ApiKey` header that matches `API_KEY` (skipped
+under `pnpm dev`). The extension ships that value, so anyone with the package can read it: it keeps
+casual traffic off the API and nothing more. The API-Football key, `THIRD_PARTY_API_KEY`, never
+leaves the server.
+
+`API_KEY` takes several keys separated by commas, so a rotation doesn't cut off installs that
+still send the old one:
+
+1. Make a new key, for example with `openssl rand -base64 32`.
+2. In Vercel, set `API_KEY` to `new,old` and redeploy.
+3. Build and publish the extension with `WXT_API_KEY=new` (the repo's `EXTENSION_API_KEY` secret
+   for CI packages).
+4. Once the stores have updated everyone, set `API_KEY` to `new` and redeploy.
+
+Rotating `THIRD_PARTY_API_KEY` needs only steps 1 and 2 on the API-Football side: make a new key
+there, set it in Vercel, redeploy, then revoke the old one.
+
 ## Layout
 
 Server code lives in `lib/`, not `api/`: Vercel turns every file in a root `api/` folder into its

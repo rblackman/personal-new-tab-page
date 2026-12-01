@@ -7,6 +7,8 @@
 	box-shadow: var(--shadow);
 	inline-size: min(48rem, 100vw - 2 * var(--space-4));
 	max-block-size: min(90dvh, 100dvh - 2 * var(--space-4));
+	/* Only the body scrolls. Without this the dialog grew its own scroll bar beside the body's. */
+	overflow: hidden;
 	font-size: var(--font-size-base);
 }
 
@@ -60,7 +62,13 @@
 	background: var(--surface-hover);
 }
 
+/*
+ * Positioned, so visually hidden text inside (absolutely placed) is measured and clipped here. It
+ * used to be placed against the dialog, at its spot far down the scrolled content, which made the
+ * dialog itself overflow and show a second scroll bar.
+ */
 .body {
+	position: relative;
 	flex: 1;
 	min-block-size: 0;
 	overflow: auto;

@@ -57,8 +57,12 @@ jobs:
     timeout-minutes: 20
     needs: verify
 
-    # The API builds against its sample data, so this needs no secrets and
-    # runs on fork and Dependabot PRs too. Production env lives in Vercel.
+    # The API builds against its sample data and the extension builds without
+    # a key, so this runs on fork and Dependabot PRs too. Production env lives
+    # in Vercel. Store packages need the extension's API key, so they're made
+    # only when the EXTENSION_API_KEY secret is there.
+    env:
+      WXT_API_KEY: ${{ secrets.EXTENSION_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -84,11 +88,13 @@ jobs:
 
       # Store-ready zips for Chrome and Edge, without source maps.
       - name: Package extension
+        if: env.WXT_API_KEY != ''
         run: |
           pnpm --filter extension zip
           pnpm --filter extension zip:edge
 
       - name: Upload extension packages
+        if: env.WXT_API_KEY != ''
         uses: actions/upload-artifact@v5
         with:
           name: extension-${{ github.sha }}

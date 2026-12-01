@@ -40,6 +40,15 @@ function apiOrigin(): string {
 	return url.origin;
 }
 
+/**
+ * Reads WXT_API_KEY, the X-ApiKey value the API expects, from the environment or a .env file. It
+ * stays out of the source so it can be rotated without a commit. Builds without one still work
+ * against a local API, which skips the check in development, but not against production.
+ */
+function apiKey(): string {
+	return process.env.WXT_API_KEY?.trim() ?? "";
+}
+
 // See https://wxt.dev/api/config.html
 export default defineConfig({
 	srcDir: "src",
@@ -52,6 +61,12 @@ export default defineConfig({
 		if (mode === storeMode && origin !== defaultApiOrigin) {
 			// Usually a local .env.local pointing at another host. Fine for testing, not for the stores.
 			console.warn(`Store package built for ${origin}, not ${defaultApiOrigin}. Check WXT_API_ORIGIN.`);
+		}
+		if (apiKey() === "") {
+			if (mode === storeMode) {
+				throw new Error("Store packages need WXT_API_KEY. Set it in .env.local or the environment.");
+			}
+			console.warn("WXT_API_KEY isn't set, so the production API will refuse this build's requests.");
 		}
 		return {
 			name: "Spurs New Tab Page",
@@ -86,6 +101,7 @@ export default defineConfig({
 		define: {
 			// Always set, so the code gets the default when the build doesn't override it.
 			"import.meta.env.WXT_API_ORIGIN": JSON.stringify(apiOrigin()),
+			"import.meta.env.WXT_API_KEY": JSON.stringify(apiKey()),
 		},
 		build: {
 			// Store packages ship without source maps.

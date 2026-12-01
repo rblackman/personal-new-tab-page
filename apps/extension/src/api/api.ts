@@ -5,8 +5,8 @@ import { matchDetailsSchema } from "@spurs-new-tab/api-types/matchDetails";
 import { z } from "zod";
 
 const origin = import.meta.env.WXT_API_ORIGIN;
-const apiKey =
-	"Lantern-Kiln-Headroom-Trading-Dork-Bonfire-Flying-Gout-Activity4-Diabolic-Wanting-Playing-Trombone-Undaunted-Truffle-Uncut-Gloss-Yin-Bazooka-Pushchair";
+/** Sent as X-ApiKey. It ships in the package, so it keeps casual traffic off the API and guards nothing secret. */
+const apiKey = import.meta.env.WXT_API_KEY;
 
 export type FetchResult<T> = { ok: true; data: T } | { ok: false; message: string };
 
