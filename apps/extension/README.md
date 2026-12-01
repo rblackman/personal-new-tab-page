@@ -7,7 +7,11 @@ See the [root README](../../README.md) for setup.
 | --- | --- |
 | `pnpm dev:extension` | Opens Chrome with the extension loaded and live reload |
 | `pnpm build:extension` | Builds to `apps/extension/.output/chrome-mv3`, ready to load unpacked |
-| `pnpm --filter extension zip` | Store zips for Chrome (`zip:edge` for Edge) in `.output/` |
+| `pnpm --filter extension zip` | Store zips for Chrome (`zip:edge` for Edge) in `.output/`, without the manifest `key` |
+| `pnpm --filter extension store-assets` | Store screenshots and art; see [STORE.md](STORE.md) for the setup it needs |
+
+Publishing to the Chrome Web Store and Edge Add-ons: [STORE.md](STORE.md) has the listing text,
+permission justifications, privacy answers and asset checklist.
 
 ## API host
 

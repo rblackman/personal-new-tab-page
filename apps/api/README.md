@@ -6,6 +6,9 @@ daily request limit.
 
 Production: <https://tottenham-api.vercel.app>
 
+The extension's privacy policy lives at `/privacy` (`app/privacy/page.tsx`), and the store listings
+link to it. Update it when the extension starts storing or sending something new.
+
 ## Local development
 
 ```bash
