@@ -95,13 +95,13 @@ the link's first letter until its icons are found again there. Older settings na
 to ship in `public/icon`; those match nothing now and show the letter too.
 
 The options page finds an icon on the link's own site (`src/icons`): it reads the page's
-`<link rel="manifest">` and icon tags (parsed with `DOMParser`, so nothing in the page runs),
-ranks the manifest's and the page's icons by size, falls back to `/favicon.ico`, and redraws the
+`<link rel="manifest">` and icon tags (read as text, never built into a document, so nothing in
+the page runs or trips the security policy), ranks the manifest's and the page's icons by size, falls back to `/favicon.ico`, and redraws the
 best one as a 64 px PNG. Requests omit cookies. The user can upload an image instead, which goes
 through the same redraw. Saving keeps only the icons some link uses.
 
-Site access is optional (`optional_host_permissions`). The options page asks for the one site in
-the click that starts a lookup, asks again if the icon lives on another host, and gives the access
+Site access is optional (`optional_host_permissions`). The options page asks for the one site, with
+its subdomains and both http and https so the usual `www` and https redirects work, in the click that starts a lookup, asks again if the icon lives on another host, and gives the access
 back when the lookup ends or the page closes.
 
 ---

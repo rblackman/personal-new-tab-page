@@ -135,3 +135,86 @@ export function originPattern(url: string): string {
 	const { protocol, hostname } = new URL(url);
 	return `${protocol}//${hostname}/*`;
 }
+
+/** An IP address or a single name such as `intranet`, which has no subdomains to cover. */
+function isPlainHost(hostname: string): boolean {
+	return !hostname.includes(".") || hostname.startsWith("[") || /^\d+(\.\d+){3}$/.test(hostname);
+}
+
+/**
+ * The site access to ask for so a lookup on this address can follow the usual redirects: http to
+ * https, and between example.com and www.example.com or another of its subdomains. A fetch from
+ * the options page fails when a redirect lands on a host the extension may not read, so asking for
+ * the exact host alone isn't enough for most sites.
+ */
+export function accessPatterns(url: string): string[] {
+	const { hostname } = new URL(url);
+	const site = hostname.replace(/^www\./, "");
+	const host = isPlainHost(hostname) || !site.includes(".") ? hostname : `*.${site}`;
+	return [`https://${host}/*`, `http://${host}/*`];
+}
+
+/** A pattern as a person reads it: `https://*.example.com/*` is example.com. */
+export function patternHost(pattern: string): string {
+	const host = /^[a-z*]+:\/\/([^/]+)/.exec(pattern)?.[1] ?? pattern;
+	return host.replace(/^\*\./, "");
+}
+
+/** The hosts in a list of patterns, once each, for a message. */
+export function patternHosts(patterns: readonly string[]): string[] {
+	return [...new Set(patterns.map(patternHost))];
+}
+
+/** Script, style and comment bodies can hold text that looks like a tag, so they're dropped first. */
+const ignoredBlocks = /<!--[\s\S]*?-->|<(script|style|template|noscript|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+const linkTag = /<link\b([^>]*)>/gi;
+const attribute = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const namedEntities: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
+
+/** Decodes the character references an attribute value usually holds. */
+function decodeEntities(value: string): string {
+	return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, ref: string) => {
+		if (ref.startsWith("#")) {
+			const code = ref[1] === "x" || ref[1] === "X" ? Number.parseInt(ref.slice(2), 16) : Number(ref.slice(1));
+			return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+		}
+		return namedEntities[ref.toLowerCase()] ?? match;
+	});
+}
+
+function readAttributes(source: string): Map<string, string> {
+	const attributes = new Map<string, string>();
+	for (const match of source.matchAll(attribute)) {
+		const name = match[1]?.toLowerCase();
+		if (!name || attributes.has(name)) {
+			continue;
+		}
+		attributes.set(name, decodeEntities(match[2] ?? match[3] ?? match[4] ?? ""));
+	}
+	return attributes;
+}
+
+/**
+ * Reads the `<link>` tags in a page's head as text. It never builds a document from the page, so
+ * nothing in it (an `onload` attribute, a script) is ever handed to the browser, and the extension's
+ * security policy has nothing to block.
+ */
+export function readHead(html: string): { manifestHref: string | null; links: HeadLink[] } {
+	const end = html.search(/<\/head\s*>|<body[\s>]/i);
+	const head = (end === -1 ? html : html.slice(0, end)).replace(ignoredBlocks, "");
+	let manifestHref: string | null = null;
+	const links: HeadLink[] = [];
+	for (const match of head.matchAll(linkTag)) {
+		const attributes = readAttributes(match[1] ?? "");
+		const rel = attributes.get("rel");
+		const href = attributes.get("href");
+		if (!rel || !href) {
+			continue;
+		}
+		if (manifestHref === null && rel.toLowerCase().split(/\s+/).includes("manifest")) {
+			manifestHref = href;
+		}
+		links.push({ rel, href, sizes: attributes.get("sizes") ?? null });
+	}
+	return { manifestHref, links };
+}

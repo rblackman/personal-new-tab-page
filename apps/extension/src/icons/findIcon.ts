@@ -1,11 +1,13 @@
 import { browser } from "wxt/browser";
 import {
-	type HeadLink,
+	accessPatterns,
 	headLinkCandidates,
 	type IconCandidate,
 	manifestCandidates,
 	originPattern,
+	patternHosts,
 	rankCandidates,
+	readHead,
 } from "./candidates";
 import { normalizeIcon } from "./normalizeIcon";
 import { isCoveredBy } from "./sitePermissions";
@@ -18,8 +20,7 @@ export class NeedsAccessError extends Error {
 	readonly origins: string[];
 
 	constructor(origins: string[]) {
-		const hosts = origins.map((origin) => new URL(origin.replace("/*", "/")).hostname).join(", ");
-		super(`Allow access to ${hosts} to fetch the icon.`);
+		super(`Allow access to ${patternHosts(origins).join(", ")} to fetch the icon.`);
 		this.name = "NeedsAccessError";
 		this.origins = origins;
 	}
@@ -33,6 +34,17 @@ async function canRead(url: string): Promise<boolean> {
 }
 
 /**
+ * The request never got an answer the extension may read: the network failed, or the site
+ * redirected to a host outside the granted access, which is how most sign-in pages look.
+ */
+class UnreachableError extends Error {
+	constructor(url: string, cause: unknown) {
+		super(`Couldn't read ${new URL(url).hostname}. It may send visitors to a sign-in page.`, { cause });
+		this.name = "UnreachableError";
+	}
+}
+
+/**
  * Fetches without cookies, so no signed-in page or personal data is read. A failed request to a
  * site the extension can't read yet becomes NeedsAccessError; the browser blocks those as CORS
  * errors, which look the same as the network being down.
@@ -43,9 +55,9 @@ async function get(url: string): Promise<Response> {
 		response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(timeoutMs) });
 	} catch (error) {
 		if (!(await canRead(url))) {
-			throw new NeedsAccessError([originPattern(url)]);
+			throw new NeedsAccessError(accessPatterns(url));
 		}
-		throw new Error(`Couldn't reach ${new URL(url).hostname}.`, { cause: error });
+		throw new UnreachableError(url, error);
 	}
 	if (!response.ok) {
 		throw new Error(`${new URL(url).hostname} answered ${response.status}.`);
@@ -64,18 +76,6 @@ async function readPage(pageUrl: string): Promise<{ finalUrl: string; html: stri
 		return { finalUrl: response.url || pageUrl, html: "" };
 	}
 	return { finalUrl: response.url || pageUrl, html: await blob.text() };
-}
-
-/** DOMParser builds an inert document: no scripts run and nothing it references is loaded. */
-function parseHead(html: string): { manifestHref: string | null; links: HeadLink[] } {
-	const doc = new DOMParser().parseFromString(html, "text/html");
-	const manifestHref = doc.querySelector('link[rel~="manifest" i]')?.getAttribute("href") ?? null;
-	const links = Array.from(doc.querySelectorAll("link[rel][href]"), (link) => ({
-		rel: link.getAttribute("rel") ?? "",
-		href: link.getAttribute("href") ?? "",
-		sizes: link.getAttribute("sizes"),
-	}));
-	return { manifestHref, links };
 }
 
 async function manifestIcons(manifestHref: string, pageUrl: string): Promise<IconCandidate[]> {
@@ -99,14 +99,16 @@ async function listCandidates(pageUrl: string): Promise<IconCandidate[]> {
 	try {
 		page = await readPage(pageUrl);
 	} catch (error) {
-		if (error instanceof NeedsAccessError) {
+		if (error instanceof NeedsAccessError || error instanceof UnreachableError) {
+			// Unreachable is usually a redirect to a sign-in site, and /favicon.ico redirects the
+			// same way, so trying it only adds another blocked request.
 			throw error;
 		}
-		// Some pages redirect to a sign-in site or refuse robots; the favicon may still load.
+		// The site answered but refused, as some do for robots; the favicon may still load.
 		return [fallback];
 	}
 
-	const { manifestHref, links } = parseHead(page.html);
+	const { manifestHref, links } = readHead(page.html);
 	const fromManifest = manifestHref ? await manifestIcons(manifestHref, page.finalUrl) : [];
 	const fromTags = headLinkCandidates(links, page.finalUrl);
 	return rankCandidates([...fromManifest, ...fromTags, { url: new URL("/favicon.ico", page.finalUrl).href, size: 0 }]);
