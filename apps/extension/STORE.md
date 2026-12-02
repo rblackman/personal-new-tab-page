@@ -111,8 +111,12 @@ for review. Nothing ships on a merge. It runs in two ways:
   secrets are all set and warns about any it skips, so it works for Chrome before Edge's first
   upload. Pre-releases don't publish.
 - **By hand from the Actions tab.** Uses `package.json`'s version, can target one store, and is a dry
-  run by default. A dry run uploads nothing and checks only the Chrome Web Store sign-in: it makes no
-  Edge request, so a wrong Edge key first shows up on a real run.
+  run by default. A dry run uploads nothing. For Chrome it signs in with the service account and reads
+  the item's status, so it tests the key, the publisher ID and the account's access to the item. It
+  makes no Edge request, so a wrong Edge key first shows up on a real run.
+
+To test the Chrome secrets without touching Edge: Actions, Publish extension, Run workflow, with
+stores set to `chrome` and dry run ticked.
 
 1. **First release, by hand, Edge only.** Neither store's API can create an extension. The Chrome
    item already exists, so Chrome needs nothing here. For Edge, follow "First Edge submission" below.
@@ -140,7 +144,7 @@ The Chrome item's ID is set in the workflow, since it's public. The secrets:
 | --- | --- |
 | `CHROME_PUBLISHER_ID` | In the Chrome Web Store developer dashboard, the ID in the address after you pick your publisher: `devconsole/<publisher-id>/...`. |
 | `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` from a Google Cloud service account's JSON key. See "Chrome service account" below. |
-| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. `jq -r .private_key key.json \| gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` sets it without a copy and paste. The workflow also accepts the key with `\n` escapes, the quoted value copied from the JSON, or the whole JSON file. Delete the JSON file afterwards. |
+| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the same JSON. "Setting the Chrome secrets from the JSON" below sets it without a copy and paste. The workflow also accepts the key with `\n` escapes, the quoted value copied from the JSON, or the whole JSON file. Delete the JSON file afterwards. |
 | `EDGE_PRODUCT_ID` | Partner Center, Microsoft Edge, Overview, the extension, then "Product ID" under "Extension identity". It's also the GUID in the address between `microsoftedge/` and `/packages`. |
 | `EDGE_CLIENT_ID` and `EDGE_API_KEY` | Partner Center, Microsoft Edge, Publish API. See "Edge API credentials" below. |
 | `EXTENSION_API_KEY` | Already set: the key the production API expects. |
@@ -156,7 +160,30 @@ detail. In short:
 3. On the service account's Keys tab, add a key of type JSON. The file downloads once.
 4. In the Chrome Web Store developer dashboard, open Account and add the service account's email.
    A publisher can have only one.
-5. Set the two `CHROME_SERVICE_ACCOUNT_*` secrets from the JSON as above, then delete the file.
+5. Set the two `CHROME_SERVICE_ACCOUNT_*` secrets from the JSON as below, then delete the file.
+
+### Setting the Chrome secrets from the JSON
+
+Run these where the JSON key file is, with the GitHub CLI signed in. Each reads one field and pipes it
+straight into the secret, so the key never lands in the clipboard or shell history.
+
+Bash, with `jq`:
+
+```bash
+jq -r .client_email key.json | gh secret set CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL --repo rblackman/personal-new-tab-page
+jq -r .private_key key.json | gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY --repo rblackman/personal-new-tab-page
+```
+
+PowerShell:
+
+```powershell
+$key = Get-Content key.json -Raw | ConvertFrom-Json
+$key.client_email | gh secret set CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL --repo rblackman/personal-new-tab-page
+$key.private_key | gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY --repo rblackman/personal-new-tab-page
+Remove-Variable key
+```
+
+Then delete `key.json`. To check them, run the workflow by hand for `chrome` as a dry run.
 
 ### Edge API credentials
 

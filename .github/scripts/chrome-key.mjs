@@ -6,7 +6,7 @@
 // failure says what's wrong with the key without printing any of it.
 import { createPrivateKey } from "node:crypto";
 
-const fix = "jq -r .private_key key.json | gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY";
+const fix = 'see "Setting the Chrome secrets from the JSON" in apps/extension/STORE.md';
 
 /** @param {string} raw */
 function normalize(raw) {
