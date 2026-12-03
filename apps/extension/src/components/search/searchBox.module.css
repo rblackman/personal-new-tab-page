@@ -1,7 +1,11 @@
-/* Under the clock, as wide as a comfortable search box, never wider than the page. */
+/*
+ * Beside the clock, growing to a comfortable width. Below 18rem of room it wraps under the clock,
+ * where it can shrink to fit a narrow window.
+ */
 .search {
-	justify-self: center;
-	inline-size: min(100%, 36rem);
+	flex: 1 1 18rem;
+	min-inline-size: 0;
+	max-inline-size: 36rem;
 }
 
 .form {

@@ -1,8 +1,10 @@
-/* A tab hanging from the top edge of the page, in the flow so nothing slides under it. */
+/*
+ * A tab hanging from the top edge of the page, in the flow so nothing slides under it. Its parent
+ * lifts it to that edge (see the new tab page's app.module.css).
+ */
 .time {
 	display: block;
-	justify-self: center;
-	margin-block-start: calc(-1 * var(--page-padding, 0));
+	flex: none;
 	padding: var(--space-1) var(--space-5);
 	border: 0.0625rem solid var(--border);
 	border-block-start: 0;
