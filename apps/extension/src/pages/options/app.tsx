@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
-import { iconFor, iconIdFor, iconIdsOf, iconsToSave, pruneIcons } from "../../icons/iconIds";
+import { iconFor, iconIdFor, iconIdsForAddresses, iconsToSave, pruneIcons } from "../../icons/iconIds";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -86,6 +86,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [showSearch, setShowSearch] = useState(saved.showSearch);
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
 	const [icons, setIcons] = useState<Icons>(initial.icons);
+	/** Ids whose icon was removed here since the last save; see iconsToSave. */
+	const [removedIcons, setRemovedIcons] = useState<string[]>([]);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
 	const [status, setStatus] = useState<Status>({ kind: "idle" });
 	const [saving, setSaving] = useState(false);
@@ -106,6 +108,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		brokenSaved ||
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
 		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
+		removedIcons.length > 0 ||
 		backgrounds.join() !== saved.backgrounds.join() ||
 		theme !== saved.theme ||
 		showSearch !== saved.showSearch;
@@ -146,8 +149,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			// A link shows this browser's icon for its address whatever the settings say, so removing
 			// it means removing it from here.
 			icon = undefined;
-			const ids = iconIdsOf(editing.link);
+			// Both addresses, in case it changed too, and every id another link to them names.
+			const links = columns.flatMap((column) => column.links);
+			const ids = iconIdsForAddresses(links, [editing.link.href, link.href]);
 			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+			setRemovedIcons((current) => [...new Set([...current, ...ids])]);
 		} else {
 			// A kept icon moves to the id for the link's address, which changes when the address does, so
 			// a later icon for the old address can't replace this one.
@@ -183,7 +189,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			// page stored meanwhile stays (see iconsToSave).
 			const keptIcons =
 				(await saveSettingsWithIcons(async (current) => ({
-					icons: iconsToSave(current, saved.icons, icons, settings),
+					icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
 					settings,
 				}))) ?? {};
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
@@ -191,6 +197,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			await saveShowSearch(showSearch);
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
+			setRemovedIcons([]);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
 		} catch (error) {
@@ -204,6 +211,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	function discard(): void {
 		setColumns(toDraft(saved.settings));
 		setIcons(saved.icons);
+		setRemovedIcons([]);
 		setBackgrounds(saved.backgrounds);
 		setTheme(saved.theme);
 		setShowSearch(saved.showSearch);

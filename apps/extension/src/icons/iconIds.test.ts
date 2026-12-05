@@ -3,7 +3,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
-import { iconFor, iconIdFor, iconIdsOf, iconsToSave, pruneIcons, readIcons, withAddressIds } from "./iconIds.ts";
+import {
+	iconFor,
+	iconIdFor,
+	iconIdsForAddresses,
+	iconsToSave,
+	pruneIcons,
+	readIcons,
+	withAddressIds,
+} from "./iconIds.ts";
 
 const reddit = "https://www.reddit.com/";
 const redditPng = "data:image/png;base64,AA";
@@ -136,11 +144,22 @@ describe("readIcons", () => {
 	});
 });
 
-describe("iconIdsOf", () => {
-	it("names the link's stored id and its address id", () => {
-		assert.deepEqual(iconIdsOf({ href: reddit, icon: "a1b2c3d4" }), ["a1b2c3d4", iconIdFor(reddit)]);
-		assert.deepEqual(iconIdsOf({ href: reddit }), [iconIdFor(reddit)]);
-		assert.deepEqual(iconIdsOf({ href: reddit, icon: iconIdFor(reddit) }), [iconIdFor(reddit)]);
+describe("iconIdsForAddresses", () => {
+	it("names each address's id and every id a link to it names", () => {
+		const links = [
+			{ href: reddit, icon: "a1b2c3d4" },
+			{ href: " https://WWW.reddit.com ", icon: "0badf00d" },
+			{ href: "https://mail.google.com/", icon: "deadbeef" },
+		];
+		assert.deepEqual(
+			new Set(iconIdsForAddresses(links, [reddit])),
+			new Set([iconIdFor(reddit), "a1b2c3d4", "0badf00d"]),
+		);
+	});
+
+	it("covers both addresses when a link's address changed", () => {
+		const gmail = "https://mail.google.com/";
+		assert.deepEqual(new Set(iconIdsForAddresses([], [reddit, gmail])), new Set([iconIdFor(reddit), iconIdFor(gmail)]));
 	});
 });
 
@@ -159,17 +178,36 @@ describe("iconsToSave", () => {
 
 	it("keeps icons another page stored and adds the ones found here", () => {
 		const stored: Icons = { [iconIdFor(gmail)]: otherPng };
-		assert.deepEqual(iconsToSave(stored, {}, { [id]: redditPng }, settings), {
+		assert.deepEqual(iconsToSave(stored, {}, { [id]: redditPng }, [], settings), {
 			[iconIdFor(gmail)]: otherPng,
 			[id]: redditPng,
 		});
 	});
 
 	it("brings back an icon this page shows that another page dropped", () => {
-		assert.deepEqual(iconsToSave({}, { [id]: redditPng }, { [id]: redditPng }, settings), { [id]: redditPng });
+		assert.deepEqual(iconsToSave({}, { [id]: redditPng }, { [id]: redditPng }, [], settings), { [id]: redditPng });
 	});
 
 	it("leaves out an icon removed on this page", () => {
-		assert.deepEqual(iconsToSave({ [id]: redditPng }, { [id]: redditPng }, {}, settings), {});
+		assert.deepEqual(iconsToSave({ [id]: redditPng }, { [id]: redditPng }, {}, [], settings), {});
+	});
+
+	it("leaves out a removed icon the background worker copied after this page loaded", () => {
+		// The page loaded only the old random id; the worker then copied it to the address's id.
+		const stored: Icons = { a1b2c3d4: redditPng, [id]: redditPng };
+		const removed = [id, "a1b2c3d4"];
+		assert.deepEqual(iconsToSave(stored, { a1b2c3d4: redditPng }, {}, removed, settings), {});
+	});
+
+	it("keeps an icon removed and then found again, even when it's the same image", () => {
+		assert.deepEqual(iconsToSave({ [id]: redditPng }, { [id]: redditPng }, { [id]: redditPng }, [id], settings), {
+			[id]: redditPng,
+		});
+	});
+
+	it("stores an icon found again after it was removed", () => {
+		assert.deepEqual(iconsToSave({ [id]: redditPng }, { [id]: redditPng }, { [id]: otherPng }, [id], settings), {
+			[id]: otherPng,
+		});
 	});
 });

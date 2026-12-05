@@ -68,10 +68,20 @@ function usedIconIds(links: IconLink[]): Set<string> {
 	return new Set(links.flatMap((link) => (link.icon ? [link.icon, iconIdFor(link.href)] : [iconIdFor(link.href)])));
 }
 
-/** The ids a link's icon may be stored under here, for removing it. */
-export function iconIdsOf(link: IconLink): string[] {
-	const id = iconIdFor(link.href);
-	return link.icon && link.icon !== id ? [link.icon, id] : [id];
+/**
+ * Every id an icon for these addresses may be stored under here: each address's own id and any id
+ * a link to one of them names, such as an old random one. Removing an icon removes all of them, so
+ * no other link's id, and no copy the background worker makes from one, brings it back.
+ */
+export function iconIdsForAddresses(links: IconLink[], hrefs: string[]): string[] {
+	const addressIds = new Set(hrefs.map(iconIdFor));
+	const ids = new Set(addressIds);
+	for (const link of links) {
+		if (link.icon && addressIds.has(iconIdFor(link.href))) {
+			ids.add(link.icon);
+		}
+	}
+	return [...ids];
 }
 
 /**
@@ -104,12 +114,20 @@ export function pruneIcons(icons: Icons, settings: Settings): Icons {
 /**
  * What an options page stores when it saves. `stored` is what's in storage now, which another page
  * or the background worker may have changed; `saved` is what this page last loaded or saved, and
- * `edited` is what it shows. Icons this page found or uploaded win, icons it removed stay removed,
- * and everything else stored stays, so a save from one page never drops another page's icons.
+ * `edited` is what it shows. `removed` holds the ids whose icon was removed on this page since then,
+ * whether or not the page had loaded them. Icons this page found or uploaded win, removed icons stay
+ * removed, and everything else stored stays, so a save from one page never drops another's icons.
  */
-export function iconsToSave(stored: Icons, saved: Icons, edited: Icons, settings: Settings): Icons {
-	const changed = Object.entries(edited).filter(([id, src]) => saved[id] !== src);
-	const removed = new Set(Object.keys(saved).filter((id) => edited[id] === undefined));
-	const merged: Icons = { ...pruneIcons(edited, settings), ...stored, ...Object.fromEntries(changed) };
-	return Object.fromEntries(Object.entries(merged).filter(([id]) => !removed.has(id)));
+export function iconsToSave(
+	stored: Icons,
+	saved: Icons,
+	edited: Icons,
+	removed: Iterable<string>,
+	settings: Settings,
+): Icons {
+	// An id removed and then found or uploaded again before saving isn't gone.
+	const gone = new Set([...removed, ...Object.keys(saved)].filter((id) => edited[id] === undefined));
+	const kept = (icons: Icons): Icons => Object.fromEntries(Object.entries(icons).filter(([id]) => !gone.has(id)));
+	const changed = Object.fromEntries(Object.entries(edited).filter(([id, src]) => saved[id] !== src));
+	return { ...kept(pruneIcons(edited, settings)), ...kept(stored), ...changed };
 }
