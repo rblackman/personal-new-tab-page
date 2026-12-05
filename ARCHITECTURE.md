@@ -139,8 +139,9 @@ for the site, or show the letter until they find one, and never lose theirs. A l
 stored here falls back to the icon for its address, and saving keeps both. Icons saved under the
 random ids of earlier versions are copied to their address's id by the background worker when the
 extension installs or updates, when the browser starts and when the synced settings change. Every
-change to `linkIcons` goes through `updateIcons`, which reads and writes under a Web Lock that the
-pages and the worker share, so a migration and a save at the same moment can't drop each other's icons.
+change to `linkIcons` runs under a Web Lock that the pages and the worker share. A save writes its
+icons, the settings and the prune as one step under it (`saveSettingsWithIcons`), so no other
+page's save or migration lands in between and drops icons.
 
 The options page finds an icon on the link's own site (`src/icons`): it reads the page's
 `<link rel="manifest">` and icon tags (read as text, never built into a document, so nothing in

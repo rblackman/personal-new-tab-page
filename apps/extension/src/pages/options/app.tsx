@@ -11,13 +11,12 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, updateIcons } from "../../storage/icons";
+import { type Icons, loadIcons, saveSettingsWithIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadSettingsText,
 	parseSettings,
 	type Settings,
-	saveSettings,
 	settingsSyncBytes,
 	stringifySettings,
 	syncItemQuotaBytes,
@@ -176,15 +175,15 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 		setSaving(true);
 		try {
-			// Write the icons changed here first, so the stored settings never point at an icon that isn't
-			// there yet, then drop the ones nothing uses once the settings that stopped using them are
-			// saved. Both merge into what's stored, so an icon the background worker, the popup or another
-			// options page stored meanwhile stays, and one this page's links use but another page dropped
-			// comes back.
+			// Merges into what's stored, so an icon the background worker, the popup or another options
+			// page stored meanwhile stays, one this page's links use but another page dropped comes back,
+			// and the icons changed here win.
 			const changed = Object.fromEntries(Object.entries(icons).filter(([id, src]) => saved.icons[id] !== src));
-			await updateIcons((current) => ({ ...pruneIcons(icons, settings), ...current, ...changed }));
-			await saveSettings(settings);
-			const keptIcons = await updateIcons((current) => pruneIcons(current, settings));
+			const keptIcons =
+				(await saveSettingsWithIcons(async (current) => ({
+					icons: { ...pruneIcons(icons, settings), ...current, ...changed },
+					settings,
+				}))) ?? {};
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			await saveTheme(theme);
 			await saveShowSearch(showSearch);

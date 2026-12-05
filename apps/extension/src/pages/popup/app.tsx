@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useId, useState } from "react";
 import { browser } from "wxt/browser";
 import { findIcon } from "../../icons/findIcon";
 import { iconIdFor } from "../../icons/iconIds";
-import { updateIcons } from "../../storage/icons";
+import { saveSettingsWithIcons } from "../../storage/icons";
 import {
 	loadSettingsText,
 	parseSettings,
@@ -64,15 +64,18 @@ async function addIcon(href: string): Promise<boolean> {
 		return false;
 	}
 	const id = iconIdFor(href);
-	// The icon first, so the saved settings never point at an icon that isn't stored yet.
-	// Another link to the same address may already have an icon, maybe an upload; keep it.
-	await updateIcons((current) => (current[id] ? undefined : { ...current, [id]: dataUrl }));
-	const latest = await readSettings();
-	if (!latest.ok) {
-		return false;
-	}
-	await saveSettings(withIcon(latest.settings, href, id));
-	return true;
+	const saved = await saveSettingsWithIcons(async (current) => {
+		const latest = await readSettings();
+		if (!latest.ok) {
+			return undefined;
+		}
+		// Another link to the same address may already have an icon, maybe an upload; keep it.
+		return {
+			icons: current[id] ? current : { ...current, [id]: dataUrl },
+			settings: withIcon(latest.settings, href, id),
+		};
+	});
+	return saved !== undefined;
 }
 
 function openOptions(): void {

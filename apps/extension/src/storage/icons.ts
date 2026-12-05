@@ -1,7 +1,7 @@
 import { browser } from "wxt/browser";
 import { z } from "zod";
-import { withAddressIds } from "../icons/iconIds";
-import type { Settings } from "./settings";
+import { pruneIcons, withAddressIds } from "../icons/iconIds";
+import { type Settings, saveSettings } from "./settings";
 
 /**
  * Link icons, keyed by the id a link's `icon` holds. They live in local storage because sync
@@ -31,23 +31,46 @@ export async function loadIcons(): Promise<Icons> {
 }
 
 /**
- * Changes the stored icons: `change` gets what's stored now and returns the new map, or undefined
- * to leave it. Runs under a lock that every extension page and the background worker share, so two
- * changes at once can't drop each other's icons. Returns what's stored afterward.
+ * Every change to the stored icons runs under this lock, which every extension page and the
+ * background worker share, so two changes at once can't drop each other's icons.
  */
-export async function updateIcons(change: (icons: Icons) => Icons | undefined): Promise<Icons> {
-	return navigator.locks.request(iconsKey, async () => {
-		const current = await loadIcons();
-		const next = change(current);
-		if (next === undefined) {
-			return current;
-		}
-		await browser.storage.local.set({ [iconsKey]: next });
-		return next;
-	});
+function withIconsLock<T>(work: () => Promise<T>): Promise<T> {
+	return navigator.locks.request(iconsKey, work);
+}
+
+async function writeIcons(icons: Icons): Promise<void> {
+	await browser.storage.local.set({ [iconsKey]: icons });
 }
 
 /** Runs withAddressIds on what's stored. Safe to run at every start: it writes only when it copies. */
 export async function migrateIconIds(settings: Settings): Promise<void> {
-	await updateIcons((icons) => withAddressIds(icons, settings));
+	await withIconsLock(async () => {
+		const next = withAddressIds(await loadIcons(), settings);
+		if (next) {
+			await writeIcons(next);
+		}
+	});
+}
+
+/**
+ * Saves link settings and the icons they use as one step under the icons lock, so no other page's
+ * save lands in between. `change` gets the stored icons and returns the icons to store and the
+ * settings to save, or undefined to save nothing. The icons are written first, so the settings
+ * never point at an icon that isn't there yet; then icons those settings don't use are dropped.
+ * Returns what's stored afterward, or undefined when nothing was saved.
+ */
+export async function saveSettingsWithIcons(
+	change: (icons: Icons) => Promise<{ icons: Icons; settings: Settings } | undefined>,
+): Promise<Icons | undefined> {
+	return withIconsLock(async () => {
+		const next = await change(await loadIcons());
+		if (!next) {
+			return undefined;
+		}
+		await writeIcons(next.icons);
+		await saveSettings(next.settings);
+		const kept = pruneIcons(next.icons, next.settings);
+		await writeIcons(kept);
+		return kept;
+	});
 }
