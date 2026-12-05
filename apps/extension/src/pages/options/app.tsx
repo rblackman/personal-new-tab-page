@@ -3,6 +3,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
+import { iconFor, iconIdFor, iconIdsForAddresses, iconsToSave, pruneIcons } from "../../icons/iconIds";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -10,13 +11,12 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, newIconId, saveIcons } from "../../storage/icons";
+import { type Icons, loadIcons, saveSettingsWithIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadSettingsText,
 	parseSettings,
 	type Settings,
-	saveSettings,
 	settingsSyncBytes,
 	stringifySettings,
 	syncItemQuotaBytes,
@@ -32,7 +32,6 @@ import {
 	fromDraft,
 	linksWithoutIcon,
 	moveLinks,
-	pruneIcons,
 	putLink,
 	removeColumn,
 	removeLink,
@@ -87,17 +86,20 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [showSearch, setShowSearch] = useState(saved.showSearch);
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
 	const [icons, setIcons] = useState<Icons>(initial.icons);
+	/** Ids whose icon was removed here since the last save; see iconsToSave. */
+	const [removedIcons, setRemovedIcons] = useState<string[]>([]);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
 	const [status, setStatus] = useState<Status>({ kind: "idle" });
 	const [saving, setSaving] = useState(false);
 	const [brokenSaved, setBrokenSaved] = useState(!loaded.ok);
 
-	const finder = useIconFinder((key, dataUrl) => {
-		const id = newIconId();
-		setIcons((current) => ({ ...current, [id]: dataUrl }));
+	const finder = useIconFinder(({ key, href, dataUrl }) => {
+		const id = iconIdFor(href);
+		// Another link to the same address may already have an icon, maybe an upload; keep it.
+		setIcons((current) => (current[id] ? current : { ...current, [id]: dataUrl }));
 		setColumns((current) => setLinkIcon(current, key, id));
 	});
-	const missingIcons = linksWithoutIcon(columns, icons);
+	const missingIcons = linksWithoutIcon(columns, (link) => iconFor(icons, link) !== undefined);
 
 	const settings = fromDraft(columns);
 	const bytes = settingsSyncBytes(settings);
@@ -106,6 +108,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		brokenSaved ||
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
 		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
+		removedIcons.length > 0 ||
 		backgrounds.join() !== saved.backgrounds.join() ||
 		theme !== saved.theme ||
 		showSearch !== saved.showSearch;
@@ -139,11 +142,27 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		}
 		let icon = link.icon;
 		if (iconChange.kind === "set") {
-			const id = newIconId();
+			const id = iconIdFor(link.href);
 			icon = id;
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
+			// A link shows this browser's icon for its address whatever the settings say, so removing
+			// it means removing it from here.
 			icon = undefined;
+			// Both addresses, in case it changed too, and every id another link to them names.
+			const links = columns.flatMap((column) => column.links);
+			const ids = iconIdsForAddresses(links, [editing.link.href, link.href]);
+			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+			setRemovedIcons((current) => [...new Set([...current, ...ids])]);
+		} else {
+			// A kept icon moves to the id for the link's address, which changes when the address does, so
+			// a later icon for the old address can't replace this one.
+			const kept = iconFor(icons, editing.link);
+			const id = iconIdFor(link.href);
+			if (kept && icon !== id) {
+				icon = id;
+				setIcons((current) => (current[id] ? current : { ...current, [id]: kept }));
+			}
 		}
 		const columnKey = editing.columnKey;
 		update((current) => putLink(current, columnKey, { ...link, icon }));
@@ -166,17 +185,19 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 		setSaving(true);
 		try {
-			const keptIcons = pruneIcons(icons, settings);
-			// Write every icon first, so the stored settings never point at an icon that isn't there yet,
-			// then drop the ones nothing uses once the settings that stopped using them are saved.
-			await saveIcons(icons);
-			await saveSettings(settings);
-			await saveIcons(keptIcons);
+			// Merges into what's stored, so an icon the background worker, the popup or another options
+			// page stored meanwhile stays (see iconsToSave).
+			const keptIcons =
+				(await saveSettingsWithIcons(async (current) => ({
+					icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
+					settings,
+				}))) ?? {};
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			await saveTheme(theme);
 			await saveShowSearch(showSearch);
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
+			setRemovedIcons([]);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
 		} catch (error) {
@@ -190,6 +211,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	function discard(): void {
 		setColumns(toDraft(saved.settings));
 		setIcons(saved.icons);
+		setRemovedIcons([]);
 		setBackgrounds(saved.backgrounds);
 		setTheme(saved.theme);
 		setShowSearch(saved.showSearch);
@@ -337,7 +359,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 				<LinkDialog
 					link={editing.link}
 					isNew={editing.isNew}
-					currentIcon={editing.link.icon ? icons[editing.link.icon] : undefined}
+					currentIcon={iconFor(icons, editing.link)}
 					onSave={saveLink}
 					onClose={() => setEditing(undefined)}
 				/>

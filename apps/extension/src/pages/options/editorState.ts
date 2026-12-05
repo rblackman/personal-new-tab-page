@@ -1,4 +1,3 @@
-import type { Icons } from "../../storage/icons";
 import type { Settings } from "../../storage/settings";
 
 /**
@@ -140,12 +139,6 @@ export function draftProblem(columns: DraftColumn[]): string | undefined {
 	return undefined;
 }
 
-/** Only the icons some link still uses, so removed links don't leave icons behind. */
-export function pruneIcons(icons: Icons, settings: Settings): Icons {
-	const used = new Set(settings.flatMap((column) => column.links.flatMap((link) => (link.icon ? [link.icon] : []))));
-	return Object.fromEntries(Object.entries(icons).filter(([id]) => used.has(id)));
-}
-
 export function setColumnTitle(columns: DraftColumn[], columnKey: string, title: string): DraftColumn[] {
 	return columns.map((column) => (column.key === columnKey ? { ...column, title } : column));
 }
@@ -214,10 +207,13 @@ export function moveLinks(columns: DraftColumn[], keys: Iterable<string>, target
 	});
 }
 
-/** Links that have no icon this browser holds, so the bulk lookup can fill them in. */
-export function linksWithoutIcon(columns: DraftColumn[], icons: Icons): DraftLink[] {
+/**
+ * Links with an address the bulk lookup can use and no icon on this browser, as `hasIcon` says
+ * (see icons/iconIds.ts), so the lookup can fill them in.
+ */
+export function linksWithoutIcon(columns: DraftColumn[], hasIcon: (link: DraftLink) => boolean): DraftLink[] {
 	return columns.flatMap((column) =>
-		column.links.filter((link) => !(link.icon && icons[link.icon]) && hrefProblem(link.href) === undefined),
+		column.links.filter((link) => !hasIcon(link) && hrefProblem(link.href) === undefined),
 	);
 }
 

@@ -60,7 +60,9 @@ link to change its name, address, sub-links and icon. Nothing is stored until yo
 
 For an icon, Find on the site asks the browser for access to that one site (and its subdomains), reads its web app
 manifest and icon tags, and keeps the best match as a small PNG. Upload uses an image you pick
-instead. Icons stay on this browser profile; links without one show their first letter. Find icons
+instead. Icons stay on this browser profile; links without one show their first letter. A browser
+signed in to the same account gets the links but not the icons, so find them there once; after that
+each browser keeps its own. Find icons
 for links without one does the lookup for every link at once.
 
 To add the page you're on, press the extension's toolbar button. Its popup takes the tab's title
