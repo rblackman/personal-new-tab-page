@@ -143,11 +143,17 @@ change to `linkIcons` runs under a Web Lock that the pages and the worker share.
 icons, the settings and the prune as one step under it (`saveSettingsWithIcons`), so no other
 page's save or migration lands in between and drops icons.
 
+Whether a link shows an icon is decided here, not by the synced settings: a link shows this
+browser's icon for its address whether or not its settings name one, because the settings may have
+come from a browser that never found it. Saving keeps every icon for an address some link still
+has, so only removing the icon in the link dialog, or removing every link to that address, drops it.
+`linkIcons` is read entry by entry, so one unreadable entry can't make the rest read as empty.
+
 The options page finds an icon on the link's own site (`src/icons`): it reads the page's
 `<link rel="manifest">` and icon tags (read as text, never built into a document, so nothing in
 the page runs or trips the security policy), ranks the manifest's and the page's icons by size, falls back to `/favicon.ico`, and redraws the
 best one as a 64 px PNG. Requests omit cookies. The user can upload an image instead, which goes
-through the same redraw. Saving keeps only the icons some link uses.
+through the same redraw. Saving keeps only the icons for addresses some link still has.
 
 Site access is optional (`optional_host_permissions`). The options page asks for the one site, with
 its subdomains and both http and https so the usual `www` and https redirects work, in the click that starts a lookup, asks again if the icon lives on another host, and gives the access

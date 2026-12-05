@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
-import { iconFor, iconIdFor, pruneIcons, withAddressIds } from "./iconIds.ts";
+import { iconFor, iconIdFor, iconIdsOf, iconsToSave, pruneIcons, readIcons, withAddressIds } from "./iconIds.ts";
 
 const reddit = "https://www.reddit.com/";
 const redditPng = "data:image/png;base64,AA";
@@ -30,8 +30,12 @@ describe("iconIdFor", () => {
 });
 
 describe("iconFor", () => {
-	it("shows the letter for a link with no icon, even when one is stored for its address", () => {
-		assert.equal(iconFor({ [iconIdFor(reddit)]: redditPng }, { href: reddit }), undefined);
+	it("shows this browser's icon for the address even when the settings name none", () => {
+		assert.equal(iconFor({ [iconIdFor(reddit)]: redditPng }, { href: reddit }), redditPng);
+	});
+
+	it("shows the letter when this browser has no icon for the link", () => {
+		assert.equal(iconFor({}, { href: reddit }), undefined);
 	});
 
 	it("uses the icon the link names", () => {
@@ -55,8 +59,15 @@ describe("pruneIcons", () => {
 		assert.deepEqual(pruneIcons(icons, settingsWith("a1b2c3d4")), { [iconIdFor(reddit)]: redditPng });
 	});
 
-	it("drops the address's icon once the link has none", () => {
+	it("keeps the address's icon when the settings name none", () => {
 		const settings: Settings = [{ title: "Links", links: [{ text: "Reddit", href: reddit }] }];
+		assert.deepEqual(pruneIcons({ [iconIdFor(reddit)]: redditPng }, settings), { [iconIdFor(reddit)]: redditPng });
+	});
+
+	it("drops the icon once no link has that address", () => {
+		const settings: Settings = [
+			{ title: "Links", links: [{ text: "Spurs", href: "https://www.tottenhamhotspur.com/" }] },
+		];
 		assert.deepEqual(pruneIcons({ [iconIdFor(reddit)]: redditPng }, settings), {});
 	});
 });
@@ -74,6 +85,18 @@ describe("icons across two browsers that share synced settings", () => {
 		assert.equal(iconFor(laptop, link), redditPng);
 		assert.equal(iconFor(work, link), otherPng);
 		// And the laptop's next save keeps its icon.
+		assert.deepEqual(pruneIcons(laptop, syncedFromWork), laptop);
+	});
+
+	it("keeps this browser's icons when settings arrive from one that never found them", () => {
+		// The laptop found Reddit's icon. The work computer never did, so its settings name no icon,
+		// and any save there syncs them over the laptop's. The icon must still show and survive a save.
+		const laptop: Icons = { [iconIdFor(reddit)]: redditPng };
+		const syncedFromWork: Settings = [{ title: "Links", links: [{ text: "Reddit", href: reddit }] }];
+
+		const link = syncedFromWork[0]?.links[0];
+		assert.ok(link);
+		assert.equal(iconFor(laptop, link), redditPng);
 		assert.deepEqual(pruneIcons(laptop, syncedFromWork), laptop);
 	});
 
@@ -98,5 +121,55 @@ describe("icons across two browsers that share synced settings", () => {
 	it("doesn't replace an icon already stored for the address", () => {
 		const icons: Icons = { a1b2c3d4: otherPng, [iconIdFor(reddit)]: redditPng };
 		assert.equal(withAddressIds(icons, settingsWith("a1b2c3d4")), undefined);
+	});
+});
+
+describe("readIcons", () => {
+	it("keeps the good icons when one stored entry is bad", () => {
+		assert.deepEqual(readIcons({ a: redditPng, b: "data:,", c: 4 }), { a: redditPng });
+	});
+
+	it("reads anything that isn't a map as no icons", () => {
+		assert.deepEqual(readIcons(undefined), {});
+		assert.deepEqual(readIcons("x"), {});
+		assert.deepEqual(readIcons([redditPng]), {});
+	});
+});
+
+describe("iconIdsOf", () => {
+	it("names the link's stored id and its address id", () => {
+		assert.deepEqual(iconIdsOf({ href: reddit, icon: "a1b2c3d4" }), ["a1b2c3d4", iconIdFor(reddit)]);
+		assert.deepEqual(iconIdsOf({ href: reddit }), [iconIdFor(reddit)]);
+		assert.deepEqual(iconIdsOf({ href: reddit, icon: iconIdFor(reddit) }), [iconIdFor(reddit)]);
+	});
+});
+
+describe("iconsToSave", () => {
+	const id = iconIdFor(reddit);
+	const gmail = "https://mail.google.com/";
+	const settings: Settings = [
+		{
+			title: "Links",
+			links: [
+				{ text: "Reddit", href: reddit },
+				{ text: "Gmail", href: gmail },
+			],
+		},
+	];
+
+	it("keeps icons another page stored and adds the ones found here", () => {
+		const stored: Icons = { [iconIdFor(gmail)]: otherPng };
+		assert.deepEqual(iconsToSave(stored, {}, { [id]: redditPng }, settings), {
+			[iconIdFor(gmail)]: otherPng,
+			[id]: redditPng,
+		});
+	});
+
+	it("brings back an icon this page shows that another page dropped", () => {
+		assert.deepEqual(iconsToSave({}, { [id]: redditPng }, { [id]: redditPng }, settings), { [id]: redditPng });
+	});
+
+	it("leaves out an icon removed on this page", () => {
+		assert.deepEqual(iconsToSave({ [id]: redditPng }, { [id]: redditPng }, {}, settings), {});
 	});
 });

@@ -7,6 +7,24 @@ import type { Settings } from "../storage/settings";
  * can be tested on its own.
  */
 
+/** What every stored icon starts with; see storage/icons.ts. Kept here so tests run without it. */
+const pngDataUrlPrefix = "data:image/png;base64,";
+
+/**
+ * The stored icons, skipping any entry that isn't a PNG data URL. One bad entry used to make the
+ * whole map read as empty, and the next save then wrote that empty map back over every icon.
+ */
+export function readIcons(raw: unknown): Icons {
+	if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+		return {};
+	}
+	return Object.fromEntries(
+		Object.entries(raw).filter(
+			(entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith(pngDataUrlPrefix),
+		),
+	);
+}
+
 /** The address as the browser writes it, so case and default parts don't change the id. */
 function canonicalHref(href: string): string {
 	const value = href.trim();
@@ -37,20 +55,23 @@ interface IconLink {
 }
 
 /**
- * The icon a link shows on this browser. A link with no icon shows its letter. One whose stored id
- * isn't here, as with ids made before they came from the address, uses this browser's icon for its
- * address when there is one.
+ * The icon a link shows on this browser: the one its stored id names, or else this browser's icon
+ * for its address. The synced settings don't decide whether a link has an icon, because they may
+ * come from a browser that never found one; an icon found here stays until it's removed here.
  */
 export function iconFor(icons: Icons, link: IconLink): string | undefined {
-	if (!link.icon) {
-		return undefined;
-	}
-	return icons[link.icon] ?? icons[iconIdFor(link.href)];
+	return (link.icon ? icons[link.icon] : undefined) ?? icons[iconIdFor(link.href)];
 }
 
-/** The ids a link with an icon may use: the one it names and the one for its address. */
+/** The ids a link may use: the one it names, if any, and the one for its address. */
 function usedIconIds(links: IconLink[]): Set<string> {
-	return new Set(links.flatMap((link) => (link.icon ? [link.icon, iconIdFor(link.href)] : [])));
+	return new Set(links.flatMap((link) => (link.icon ? [link.icon, iconIdFor(link.href)] : [iconIdFor(link.href)])));
+}
+
+/** The ids a link's icon may be stored under here, for removing it. */
+export function iconIdsOf(link: IconLink): string[] {
+	const id = iconIdFor(link.href);
+	return link.icon && link.icon !== id ? [link.icon, id] : [id];
 }
 
 /**
@@ -71,8 +92,24 @@ export function withAddressIds(icons: Icons, settings: Settings): Icons | undefi
 	return next;
 }
 
-/** Only the icons some link still uses, so removed links don't leave icons behind. */
+/**
+ * Only the icons some link still uses, so removed links don't leave icons behind. A link keeps its
+ * address's icon whether or not the settings name one.
+ */
 export function pruneIcons(icons: Icons, settings: Settings): Icons {
 	const used = usedIconIds(settings.flatMap((column) => column.links));
 	return Object.fromEntries(Object.entries(icons).filter(([id]) => used.has(id)));
+}
+
+/**
+ * What an options page stores when it saves. `stored` is what's in storage now, which another page
+ * or the background worker may have changed; `saved` is what this page last loaded or saved, and
+ * `edited` is what it shows. Icons this page found or uploaded win, icons it removed stay removed,
+ * and everything else stored stays, so a save from one page never drops another page's icons.
+ */
+export function iconsToSave(stored: Icons, saved: Icons, edited: Icons, settings: Settings): Icons {
+	const changed = Object.entries(edited).filter(([id, src]) => saved[id] !== src);
+	const removed = new Set(Object.keys(saved).filter((id) => edited[id] === undefined));
+	const merged: Icons = { ...pruneIcons(edited, settings), ...stored, ...Object.fromEntries(changed) };
+	return Object.fromEntries(Object.entries(merged).filter(([id]) => !removed.has(id)));
 }

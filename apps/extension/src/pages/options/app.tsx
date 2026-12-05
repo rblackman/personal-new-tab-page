@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
-import { iconFor, iconIdFor, pruneIcons } from "../../icons/iconIds";
+import { iconFor, iconIdFor, iconIdsOf, iconsToSave, pruneIcons } from "../../icons/iconIds";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -143,7 +143,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			icon = id;
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
+			// A link shows this browser's icon for its address whatever the settings say, so removing
+			// it means removing it from here.
 			icon = undefined;
+			const ids = iconIdsOf(editing.link);
+			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
 		} else {
 			// A kept icon moves to the id for the link's address, which changes when the address does, so
 			// a later icon for the old address can't replace this one.
@@ -176,12 +180,10 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		setSaving(true);
 		try {
 			// Merges into what's stored, so an icon the background worker, the popup or another options
-			// page stored meanwhile stays, one this page's links use but another page dropped comes back,
-			// and the icons changed here win.
-			const changed = Object.fromEntries(Object.entries(icons).filter(([id, src]) => saved.icons[id] !== src));
+			// page stored meanwhile stays (see iconsToSave).
 			const keptIcons =
 				(await saveSettingsWithIcons(async (current) => ({
-					icons: { ...pruneIcons(icons, settings), ...current, ...changed },
+					icons: iconsToSave(current, saved.icons, icons, settings),
 					settings,
 				}))) ?? {};
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));

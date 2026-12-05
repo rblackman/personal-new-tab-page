@@ -1,6 +1,6 @@
 import { browser } from "wxt/browser";
 import { z } from "zod";
-import { pruneIcons, withAddressIds } from "../icons/iconIds";
+import { pruneIcons, readIcons, withAddressIds } from "../icons/iconIds";
 import { type Settings, saveSettings } from "./settings";
 
 /**
@@ -15,14 +15,14 @@ import { type Settings, saveSettings } from "./settings";
  */
 export const iconsKey = "linkIcons";
 
-const iconDataUrlSchema = z.string().startsWith("data:image/png;base64,");
+const iconDataUrlPrefix = "data:image/png;base64,";
+const iconDataUrlSchema = z.string().startsWith(iconDataUrlPrefix);
 export const iconsSchema = z.record(z.string(), iconDataUrlSchema);
 export type Icons = z.infer<typeof iconsSchema>;
 
-/** Anything stored that isn't a valid map of PNG data URLs reads as no icons. */
+/** Reads the stored icons, skipping any entry that isn't a PNG data URL (see readIcons). */
 export function parseIcons(raw: unknown): Icons {
-	const parsed = iconsSchema.safeParse(raw ?? {});
-	return parsed.success ? parsed.data : {};
+	return readIcons(raw);
 }
 
 export async function loadIcons(): Promise<Icons> {
