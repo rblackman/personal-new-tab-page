@@ -23,25 +23,10 @@ export const statusCodeSchema = z.enum([
 ]);
 export type StatusCode = z.infer<typeof statusCodeSchema>;
 
-export const statusTextSchema = z.enum([
-	"Time To Be Defined",
-	"Not Started",
-	"First Half, Kick Off",
-	"Halftime",
-	"Second Half, 2nd Half Started",
-	"Extra Time",
-	"Break Time",
-	"Penalty In Progress",
-	"Match Suspended",
-	"Match Interrupted",
-	"Match Finished",
-	"Match Postponed",
-	"Match Cancelled",
-	"Match Abandoned",
-	"Technical Loss",
-	"WalkOver",
-	"In Progress",
-]);
+// A label only: code and type are what anything branches on. API-Football doesn't keep to the long
+// names it documents (a live match came back as "First Half", where the docs say "First Half, Kick
+// Off"), so any string is accepted and an unexpected label can't fail the whole response.
+export const statusTextSchema = z.string();
 export type StatusText = z.infer<typeof statusTextSchema>;
 
 export const statusTypeSchema = z.enum([
