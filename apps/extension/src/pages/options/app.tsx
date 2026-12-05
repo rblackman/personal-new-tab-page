@@ -94,7 +94,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 	const finder = useIconFinder(({ key, href, dataUrl }) => {
 		const id = iconIdFor(href);
-		setIcons((current) => ({ ...current, [id]: dataUrl }));
+		// Another link to the same address may already have an icon, maybe an upload; keep it.
+		setIcons((current) => (current[id] ? current : { ...current, [id]: dataUrl }));
 		setColumns((current) => setLinkIcon(current, key, id));
 	});
 	const missingIcons = linksWithoutIcon(columns, (link) => iconFor(icons, link) !== undefined);
@@ -144,6 +145,15 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
 			icon = undefined;
+		} else {
+			// A kept icon moves to the id for the link's address, which changes when the address does, so
+			// a later icon for the old address can't replace this one.
+			const kept = iconFor(icons, editing.link);
+			const id = iconIdFor(link.href);
+			if (kept && icon !== id) {
+				icon = id;
+				setIcons((current) => (current[id] ? current : { ...current, [id]: kept }));
+			}
 		}
 		const columnKey = editing.columnKey;
 		update((current) => putLink(current, columnKey, { ...link, icon }));
@@ -166,10 +176,12 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 		setSaving(true);
 		try {
-			// Write every icon first, so the stored settings never point at an icon that isn't there yet,
-			// then drop the ones nothing uses once the settings that stopped using them are saved. Both
-			// merge into what's stored, so an icon the background worker or the popup added meanwhile stays.
-			await updateIcons((current) => ({ ...current, ...icons }));
+			// Write the icons changed here first, so the stored settings never point at an icon that isn't
+			// there yet, then drop the ones nothing uses once the settings that stopped using them are
+			// saved. Both merge into what's stored, so an icon the background worker, the popup or another
+			// options page stored meanwhile stays.
+			const changed = Object.fromEntries(Object.entries(icons).filter(([id, src]) => saved.icons[id] !== src));
+			await updateIcons((current) => ({ ...current, ...changed }));
 			await saveSettings(settings);
 			const keptIcons = await updateIcons((current) => pruneIcons(current, settings));
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));

@@ -65,7 +65,8 @@ async function addIcon(href: string): Promise<boolean> {
 	}
 	const id = iconIdFor(href);
 	// The icon first, so the saved settings never point at an icon that isn't stored yet.
-	await updateIcons((current) => ({ ...current, [id]: dataUrl }));
+	// Another link to the same address may already have an icon, maybe an upload; keep it.
+	await updateIcons((current) => (current[id] ? undefined : { ...current, [id]: dataUrl }));
 	const latest = await readSettings();
 	if (!latest.ok) {
 		return false;
