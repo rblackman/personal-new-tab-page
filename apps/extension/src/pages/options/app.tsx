@@ -3,6 +3,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
+import { iconFor, iconIdFor, pruneIcons } from "../../icons/iconIds";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -10,7 +11,7 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, newIconId, saveIcons } from "../../storage/icons";
+import { type Icons, loadIcons, saveIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadSettingsText,
@@ -32,7 +33,6 @@ import {
 	fromDraft,
 	linksWithoutIcon,
 	moveLinks,
-	pruneIcons,
 	putLink,
 	removeColumn,
 	removeLink,
@@ -92,12 +92,12 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [saving, setSaving] = useState(false);
 	const [brokenSaved, setBrokenSaved] = useState(!loaded.ok);
 
-	const finder = useIconFinder((key, dataUrl) => {
-		const id = newIconId();
+	const finder = useIconFinder((key, href, dataUrl) => {
+		const id = iconIdFor(href);
 		setIcons((current) => ({ ...current, [id]: dataUrl }));
 		setColumns((current) => setLinkIcon(current, key, id));
 	});
-	const missingIcons = linksWithoutIcon(columns, icons);
+	const missingIcons = linksWithoutIcon(columns, (link) => iconFor(icons, link) !== undefined);
 
 	const settings = fromDraft(columns);
 	const bytes = settingsSyncBytes(settings);
@@ -139,7 +139,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		}
 		let icon = link.icon;
 		if (iconChange.kind === "set") {
-			const id = newIconId();
+			const id = iconIdFor(link.href);
 			icon = id;
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
@@ -337,7 +337,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 				<LinkDialog
 					link={editing.link}
 					isNew={editing.isNew}
-					currentIcon={editing.link.icon ? icons[editing.link.icon] : undefined}
+					currentIcon={iconFor(icons, editing.link)}
 					onSave={saveLink}
 					onClose={() => setEditing(undefined)}
 				/>

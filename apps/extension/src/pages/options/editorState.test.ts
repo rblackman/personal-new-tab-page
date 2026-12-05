@@ -9,7 +9,6 @@ import {
 	hrefProblem,
 	linksWithoutIcon,
 	moveLinks,
-	pruneIcons,
 	putLink,
 	removeLink,
 	toDraft,
@@ -111,19 +110,14 @@ describe("moveLinks", () => {
 });
 
 describe("icons", () => {
-	it("keeps only icons a link uses", () => {
-		const icons = { a1b2c3d4: "data:image/png;base64,AA", deadbeef: "data:image/png;base64,BB" };
-		assert.deepEqual(pruneIcons(icons, settings), { a1b2c3d4: "data:image/png;base64,AA" });
-	});
-
 	it("lists links whose icon isn't on this browser", () => {
 		const draft = toDraft(settings);
 		assert.deepEqual(
-			linksWithoutIcon(draft, {}).map((link) => link.text),
+			linksWithoutIcon(draft, () => false).map((link) => link.text),
 			["Mail", "Docs"],
 		);
 		assert.deepEqual(
-			linksWithoutIcon(draft, { a1b2c3d4: "data:image/png;base64,AA" }).map((link) => link.text),
+			linksWithoutIcon(draft, (link) => link.icon === "a1b2c3d4").map((link) => link.text),
 			["Docs"],
 		);
 	});

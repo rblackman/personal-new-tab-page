@@ -4,8 +4,10 @@ import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { fetchMatchData } from "../api/api";
 import { badgeBackground, badgeForeground, kickoffBadge, toolbarTitle } from "../helpers/toolbarBadge";
+import { migrateIconIds } from "../storage/icons";
 import { matchDataKey, parseMatchData, saveMatchData, saveMatchDataError } from "../storage/matchData";
 import { refreshMessageSchema } from "../storage/messages";
+import { loadSettingsText, parseSettings, settingsKey } from "../storage/settings";
 
 const alarmName = "updateAlarm";
 /** Never poll more often than this, even during a match. */
@@ -90,6 +92,21 @@ async function ensureScheduled(): Promise<void> {
 	}
 }
 
+/**
+ * Gives icons saved under the old random ids the id their link's address gives, so they stay put
+ * when settings from another browser arrive with that id. Local only; settings aren't rewritten.
+ */
+async function keepIcons(settingsText?: unknown): Promise<void> {
+	try {
+		const settings = parseSettings(settingsText ?? (await loadSettingsText()));
+		if (settings.ok) {
+			await migrateIconIds(settings.settings);
+		}
+	} catch (error) {
+		console.warn("Couldn't move link icons to their new ids", error);
+	}
+}
+
 // A classic worker bundles everything into background.js, so Chrome has no imports to fetch
 // when it registers the worker. The module build failed to register in Edge with status 10.
 export default defineBackground({
@@ -101,12 +118,23 @@ export default defineBackground({
 		});
 
 		browser.runtime.onInstalled.addListener(() => {
+			void keepIcons();
 			void updateData();
 		});
 
 		browser.runtime.onStartup.addListener(() => {
+			void keepIcons();
 			void refreshBadge();
 			void ensureScheduled();
+		});
+
+		// Settings from another browser, or an older version of this extension there, may swap the ids
+		// the links use. The settings they replace still say which icon belongs to which address.
+		browser.storage.onChanged.addListener((changes, area) => {
+			const change = changes[settingsKey];
+			if (area === "sync" && change?.oldValue !== undefined) {
+				void keepIcons(change.oldValue);
+			}
 		});
 
 		browser.runtime.onMessage.addListener((message, sender) => {

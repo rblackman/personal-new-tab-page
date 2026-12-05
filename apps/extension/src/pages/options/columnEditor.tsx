@@ -11,6 +11,7 @@ import {
 	TextField,
 	useDragAndDrop,
 } from "react-aria-components";
+import { iconFor } from "../../icons/iconIds";
 import type { Icons } from "../../storage/icons";
 import type { DraftColumn, DraftLink, MoveTarget } from "./editorState";
 import IconPreview from "./iconPreview";
@@ -152,7 +153,7 @@ export default function ColumnEditor({
 									<circle cx="8" cy="14" r="1.5" />
 								</svg>
 							</Button>
-							<IconPreview src={link.icon ? icons[link.icon] : undefined} text={link.text} />
+							<IconPreview src={iconFor(icons, link)} text={link.text} />
 							<span className={clsx(styles.rowText)}>
 								<span className={clsx(styles.rowName)}>{name}</span>
 								<span className={clsx(styles.rowHost)}>

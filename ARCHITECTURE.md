@@ -132,6 +132,14 @@ data URL. Icons stay local because they don't fit the sync quota, so another bro
 the link's first letter until its icons are found again there. Older settings name icons that used
 to ship in `public/icon`; those match nothing now and show the letter too.
 
+The id comes from the link's address (`src/icons/iconIds.ts`, an 8 digit hash), never at random.
+The settings that hold it sync, so every browser on the account has to mean the same icon by it:
+when one browser finds or uploads an icon and saves, the others still have an icon under that id
+for the site, or show the letter until they find one, and never lose theirs. A link whose id isn't
+stored here falls back to the icon for its address, and saving keeps both. Icons saved under the
+random ids of earlier versions are copied to their address's id by the background worker when the
+extension installs or updates, when the browser starts and when the synced settings change.
+
 The options page finds an icon on the link's own site (`src/icons`): it reads the page's
 `<link rel="manifest">` and icon tags (read as text, never built into a document, so nothing in
 the page runs or trips the security policy), ranks the manifest's and the page's icons by size, falls back to `/favicon.ico`, and redraws the
