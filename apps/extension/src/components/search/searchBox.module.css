@@ -1,13 +1,24 @@
-/* Under the clock, as wide as a comfortable search box, never wider than the page. */
+/*
+ * Beside the clock, growing to a comfortable width. Below 18rem of room it wraps under the clock,
+ * where it can shrink to fit a narrow window.
+ */
 .search {
-	justify-self: center;
-	inline-size: min(100%, 36rem);
+	--field-height: 2.25rem;
+	--form-border: 0.0625rem;
+	flex: 1 1 18rem;
+	min-inline-size: 0;
+	max-inline-size: 36rem;
+}
+
+/* Stands in for the form while the setting loads, at its full height, so nothing moves when it shows. */
+.placeholder {
+	min-block-size: calc(var(--field-height) + 2 * var(--form-border));
 }
 
 .form {
 	display: flex;
 	align-items: stretch;
-	border: 0.0625rem solid var(--border-strong);
+	border: var(--form-border) solid var(--border-strong);
 	border-radius: 999rem;
 	background: var(--surface);
 	backdrop-filter: blur(0.25rem);
@@ -22,7 +33,7 @@
 .input {
 	flex: 1;
 	min-inline-size: 0;
-	min-block-size: 2.25rem;
+	min-block-size: var(--field-height);
 	padding: var(--space-1) var(--space-4);
 	border: 0;
 	border-radius: 999rem 0 0 999rem;

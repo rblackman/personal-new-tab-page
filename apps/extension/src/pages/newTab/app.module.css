@@ -1,0 +1,13 @@
+/*
+ * The clock and the search box share one row, centred as a pair. The row starts at the top edge of
+ * the page, so the clock hangs from it like a tab and the search box lines up with the clock's middle.
+ * When the page is too narrow for both, the search box wraps to its own row under the clock.
+ */
+.top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: var(--page-gap) var(--space-5);
+	margin-block-start: calc(-1 * var(--page-padding, 0));
+}
