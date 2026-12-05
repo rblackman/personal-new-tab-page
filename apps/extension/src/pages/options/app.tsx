@@ -179,9 +179,10 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			// Write the icons changed here first, so the stored settings never point at an icon that isn't
 			// there yet, then drop the ones nothing uses once the settings that stopped using them are
 			// saved. Both merge into what's stored, so an icon the background worker, the popup or another
-			// options page stored meanwhile stays.
+			// options page stored meanwhile stays, and one this page's links use but another page dropped
+			// comes back.
 			const changed = Object.fromEntries(Object.entries(icons).filter(([id, src]) => saved.icons[id] !== src));
-			await updateIcons((current) => ({ ...current, ...changed }));
+			await updateIcons((current) => ({ ...pruneIcons(icons, settings), ...current, ...changed }));
 			await saveSettings(settings);
 			const keptIcons = await updateIcons((current) => pruneIcons(current, settings));
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
