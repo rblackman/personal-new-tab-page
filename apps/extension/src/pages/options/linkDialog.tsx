@@ -53,7 +53,7 @@ export default function LinkDialog({ link, isNew, currentIcon, onSave, onClose }
 	const [draft, setDraft] = useState(link);
 	const [icon, setIcon] = useState<IconChange>({ kind: "keep" });
 	const [uploadMessage, setUploadMessage] = useState("");
-	const finder = useIconFinder((_key, dataUrl) => {
+	const finder = useIconFinder(({ dataUrl }) => {
 		setIcon({ kind: "set", dataUrl });
 	});
 

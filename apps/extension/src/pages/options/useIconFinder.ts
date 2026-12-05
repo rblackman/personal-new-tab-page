@@ -22,7 +22,7 @@ export type FinderState =
  * kept while lookups that may need it are still possible, and given back once the page closes or
  * the lookup is finished. Each icon found is handed to `onFound` as a PNG data URL, with the link's key and address.
  */
-export function useIconFinder(onFound: (key: string, href: string, dataUrl: string) => void) {
+export function useIconFinder(onFound: (found: { key: string; href: string; dataUrl: string }) => void) {
 	const [state, setState] = useState<FinderState>({ kind: "idle" });
 	const granted = useRef(new Set<string>());
 
@@ -65,7 +65,7 @@ export function useIconFinder(onFound: (key: string, href: string, dataUrl: stri
 		for (const [index, target] of targets.entries()) {
 			setState({ kind: "working", done: index, total: targets.length });
 			try {
-				onFound(target.key, target.href, await findIcon(target.href));
+				onFound({ key: target.key, href: target.href, dataUrl: await findIcon(target.href) });
 				found += 1;
 			} catch (error) {
 				if (error instanceof NeedsAccessError) {

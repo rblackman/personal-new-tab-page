@@ -30,15 +30,24 @@ export async function loadIcons(): Promise<Icons> {
 	return parseIcons(stored[iconsKey]);
 }
 
-/** Replaces every stored icon, so icons no link uses any more are dropped. */
-export async function saveIcons(icons: Icons): Promise<void> {
-	await browser.storage.local.set({ [iconsKey]: icons });
+/**
+ * Changes the stored icons: `change` gets what's stored now and returns the new map, or undefined
+ * to leave it. Runs under a lock that every extension page and the background worker share, so two
+ * changes at once can't drop each other's icons. Returns what's stored afterward.
+ */
+export async function updateIcons(change: (icons: Icons) => Icons | undefined): Promise<Icons> {
+	return navigator.locks.request(iconsKey, async () => {
+		const current = await loadIcons();
+		const next = change(current);
+		if (next === undefined) {
+			return current;
+		}
+		await browser.storage.local.set({ [iconsKey]: next });
+		return next;
+	});
 }
 
 /** Runs withAddressIds on what's stored. Safe to run at every start: it writes only when it copies. */
 export async function migrateIconIds(settings: Settings): Promise<void> {
-	const next = withAddressIds(await loadIcons(), settings);
-	if (next) {
-		await saveIcons(next);
-	}
+	await updateIcons((icons) => withAddressIds(icons, settings));
 }

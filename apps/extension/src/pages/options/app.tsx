@@ -11,7 +11,7 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, saveIcons } from "../../storage/icons";
+import { type Icons, loadIcons, updateIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadSettingsText,
@@ -92,7 +92,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [saving, setSaving] = useState(false);
 	const [brokenSaved, setBrokenSaved] = useState(!loaded.ok);
 
-	const finder = useIconFinder((key, href, dataUrl) => {
+	const finder = useIconFinder(({ key, href, dataUrl }) => {
 		const id = iconIdFor(href);
 		setIcons((current) => ({ ...current, [id]: dataUrl }));
 		setColumns((current) => setLinkIcon(current, key, id));
@@ -166,12 +166,12 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 		setSaving(true);
 		try {
-			const keptIcons = pruneIcons(icons, settings);
 			// Write every icon first, so the stored settings never point at an icon that isn't there yet,
-			// then drop the ones nothing uses once the settings that stopped using them are saved.
-			await saveIcons(icons);
+			// then drop the ones nothing uses once the settings that stopped using them are saved. Both
+			// merge into what's stored, so an icon the background worker or the popup added meanwhile stays.
+			await updateIcons((current) => ({ ...current, ...icons }));
 			await saveSettings(settings);
-			await saveIcons(keptIcons);
+			const keptIcons = await updateIcons((current) => pruneIcons(current, settings));
 			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			await saveTheme(theme);
 			await saveShowSearch(showSearch);

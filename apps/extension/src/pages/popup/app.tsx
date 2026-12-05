@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useId, useState } from "react";
 import { browser } from "wxt/browser";
 import { findIcon } from "../../icons/findIcon";
 import { iconIdFor } from "../../icons/iconIds";
-import { loadIcons, saveIcons } from "../../storage/icons";
+import { updateIcons } from "../../storage/icons";
 import {
 	loadSettingsText,
 	parseSettings,
@@ -65,7 +65,7 @@ async function addIcon(href: string): Promise<boolean> {
 	}
 	const id = iconIdFor(href);
 	// The icon first, so the saved settings never point at an icon that isn't stored yet.
-	await saveIcons({ ...(await loadIcons()), [id]: dataUrl });
+	await updateIcons((current) => ({ ...current, [id]: dataUrl }));
 	const latest = await readSettings();
 	if (!latest.ok) {
 		return false;
