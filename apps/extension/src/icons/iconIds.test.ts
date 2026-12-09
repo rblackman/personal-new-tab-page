@@ -3,15 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
-import {
-	iconFor,
-	iconIdFor,
-	iconIdsForAddresses,
-	iconsToSave,
-	pruneIcons,
-	readIcons,
-	withAddressIds,
-} from "./iconIds.ts";
+import { iconFor, iconIdFor, iconsToSave, pruneIcons, readIcons } from "./iconIds.ts";
 
 const reddit = "https://www.reddit.com/";
 const redditPng = "data:image/png;base64,AA";
@@ -46,24 +38,19 @@ describe("iconFor", () => {
 		assert.equal(iconFor({}, { href: reddit }), undefined);
 	});
 
-	it("uses the icon the link names", () => {
-		assert.equal(iconFor({ a1b2c3d4: redditPng }, { href: reddit, icon: "a1b2c3d4" }), redditPng);
-	});
-
-	it("falls back to this browser's icon for the address when the named one isn't here", () => {
-		assert.equal(iconFor({ [iconIdFor(reddit)]: redditPng }, { href: reddit, icon: "a1b2c3d4" }), redditPng);
-		assert.equal(iconFor({}, { href: reddit, icon: "a1b2c3d4" }), undefined);
+	it("ignores the id the synced settings name", () => {
+		// The settings may name another site's id, left behind when the link's address was edited.
+		const gmailId = iconIdFor("https://mail.google.com/");
+		const link = settingsWith(gmailId)[0]?.links[0];
+		assert.ok(link);
+		assert.equal(iconFor({ [gmailId]: otherPng }, link), undefined);
+		assert.equal(iconFor({ [gmailId]: otherPng, [iconIdFor(reddit)]: redditPng }, link), redditPng);
 	});
 });
 
 describe("pruneIcons", () => {
-	it("keeps only icons a link uses", () => {
-		const icons = { a1b2c3d4: redditPng, deadbeef: otherPng };
-		assert.deepEqual(pruneIcons(icons, settingsWith("a1b2c3d4")), { a1b2c3d4: redditPng });
-	});
-
-	it("keeps the icon for a link's address too, which it falls back to", () => {
-		const icons = { [iconIdFor(reddit)]: redditPng, deadbeef: otherPng };
+	it("keeps only the icons for the links' addresses", () => {
+		const icons = { [iconIdFor(reddit)]: redditPng, a1b2c3d4: otherPng, deadbeef: otherPng };
 		assert.deepEqual(pruneIcons(icons, settingsWith("a1b2c3d4")), { [iconIdFor(reddit)]: redditPng });
 	});
 
@@ -108,27 +95,27 @@ describe("icons across two browsers that share synced settings", () => {
 		assert.deepEqual(pruneIcons(laptop, syncedFromWork), laptop);
 	});
 
-	it("moves an icon saved under an old random id to its address's id", () => {
-		const laptop: Icons = { a1b2c3d4: redditPng };
-		const moved = withAddressIds(laptop, settingsWith("a1b2c3d4"));
-		assert.deepEqual(moved, { a1b2c3d4: redditPng, [iconIdFor(reddit)]: redditPng });
-
-		// Settings from the other browser now name the address's id, and the icon is still here.
-		const syncedFromWork = settingsWith(iconIdFor(reddit));
-		const link = syncedFromWork[0]?.links[0];
-		assert.ok(moved && link);
-		assert.equal(iconFor(moved, link), redditPng);
-		assert.deepEqual(pruneIcons(moved, syncedFromWork), { [iconIdFor(reddit)]: redditPng });
-	});
-
-	it("leaves icons alone when there is nothing to move", () => {
-		assert.equal(withAddressIds({ [iconIdFor(reddit)]: redditPng }, settingsWith(iconIdFor(reddit))), undefined);
-		assert.equal(withAddressIds({}, settingsWith("a1b2c3d4")), undefined);
-	});
-
-	it("doesn't replace an icon already stored for the address", () => {
-		const icons: Icons = { a1b2c3d4: otherPng, [iconIdFor(reddit)]: redditPng };
-		assert.equal(withAddressIds(icons, settingsWith("a1b2c3d4")), undefined);
+	it("doesn't change another computer's icons when one computer changes its own", () => {
+		// The laptop uploads a new Reddit icon and edits Gmail's address to the inbox. The settings it
+		// syncs still name the ids older versions wrote, including Gmail's old address id.
+		const gmail = "https://mail.google.com/";
+		const inbox = "https://mail.google.com/mail/u/0/#inbox";
+		const work: Icons = { [iconIdFor(reddit)]: redditPng, [iconIdFor(gmail)]: otherPng };
+		const fromLaptop: Settings = [
+			{
+				title: "Links",
+				links: [
+					{ text: "Reddit", href: reddit, icon: iconIdFor(reddit) },
+					{ text: "Gmail", href: inbox, icon: iconIdFor(gmail) },
+				],
+			},
+		];
+		const [redditLink, gmailLink] = fromLaptop[0]?.links ?? [];
+		assert.ok(redditLink && gmailLink);
+		// Work keeps its own Reddit icon and shows Gmail's letter until it finds one for the inbox,
+		// never the icon of the address Gmail used to have.
+		assert.equal(iconFor(work, redditLink), redditPng);
+		assert.equal(iconFor(work, gmailLink), undefined);
 	});
 });
 
@@ -141,25 +128,6 @@ describe("readIcons", () => {
 		assert.deepEqual(readIcons(undefined), {});
 		assert.deepEqual(readIcons("x"), {});
 		assert.deepEqual(readIcons([redditPng]), {});
-	});
-});
-
-describe("iconIdsForAddresses", () => {
-	it("names each address's id and every id a link to it names", () => {
-		const links = [
-			{ href: reddit, icon: "a1b2c3d4" },
-			{ href: " https://WWW.reddit.com ", icon: "0badf00d" },
-			{ href: "https://mail.google.com/", icon: "deadbeef" },
-		];
-		assert.deepEqual(
-			new Set(iconIdsForAddresses(links, [reddit])),
-			new Set([iconIdFor(reddit), "a1b2c3d4", "0badf00d"]),
-		);
-	});
-
-	it("covers both addresses when a link's address changed", () => {
-		const gmail = "https://mail.google.com/";
-		assert.deepEqual(new Set(iconIdsForAddresses([], [reddit, gmail])), new Set([iconIdFor(reddit), iconIdFor(gmail)]));
 	});
 });
 
@@ -186,6 +154,17 @@ describe("iconsToSave", () => {
 
 	it("brings back an icon this page shows that another page dropped", () => {
 		assert.deepEqual(iconsToSave({}, { [id]: redditPng }, { [id]: redditPng }, [], settings), { [id]: redditPng });
+	});
+
+	it("keeps the icon of a link another computer added while this page was open", () => {
+		// The page loaded only Reddit. Gmail arrived from another computer and the popup stored its
+		// icon here. An icon-only save prunes against the links stored now, so Gmail's icon stays.
+		const stored: Icons = { [iconIdFor(gmail)]: otherPng };
+		const pageSettings: Settings = [{ title: "Links", links: [{ text: "Reddit", href: reddit }] }];
+		const next = iconsToSave(stored, {}, { [id]: redditPng }, [], settings);
+		assert.deepEqual(pruneIcons(next, settings), { [iconIdFor(gmail)]: otherPng, [id]: redditPng });
+		// Pruning against the page's own links would have dropped it.
+		assert.deepEqual(pruneIcons(next, pageSettings), { [id]: redditPng });
 	});
 
 	it("leaves out an icon removed on this page", () => {

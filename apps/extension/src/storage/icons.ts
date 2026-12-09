@@ -1,17 +1,14 @@
 import { browser } from "wxt/browser";
 import { z } from "zod";
-import { pruneIcons, readIcons, withAddressIds } from "../icons/iconIds";
-import { type Settings, saveSettings } from "./settings";
+import { iconIdFor, pruneIcons, readIcons } from "../icons/iconIds";
+import { loadStoredSettings, parseSettings, type Settings, saveSettings } from "./settings";
 
 /**
- * Link icons, keyed by the id a link's `icon` holds. They live in local storage because sync
- * storage caps each item at 8 KB, so they stay on this browser profile. Each one is a 64 px PNG
- * data URL made by icons/normalizeIcon.ts, whether found on the site or uploaded.
- *
- * The settings that hold the ids do sync, so an id has to mean the same thing in every browser:
- * it comes from the link's address (see icons/iconIds.ts). A browser that finds an icon for a site stores
- * it under the id every other browser uses for that site, so a sync from another browser never
- * points the links at icons this one can't have.
+ * Link icons, keyed by an id that comes from the link's address (see icons/iconIds.ts). They live
+ * in local storage because sync storage caps each item at 8 KB, so they stay on this browser
+ * profile. Each one is a 64 px PNG data URL made by icons/normalizeIcon.ts, whether found on the
+ * site or uploaded. Nothing here writes an id into the synced settings, so a change on one computer
+ * can't change what another shows.
  */
 export const iconsKey = "linkIcons";
 
@@ -31,8 +28,8 @@ export async function loadIcons(): Promise<Icons> {
 }
 
 /**
- * Every change to the stored icons runs under this lock, which every extension page and the
- * background worker share, so two changes at once can't drop each other's icons.
+ * Every change to the stored icons runs under this lock, which every extension page shares, so
+ * two changes at once can't drop each other's icons.
  */
 function withIconsLock<T>(work: () => Promise<T>): Promise<T> {
 	return navigator.locks.request(iconsKey, work);
@@ -42,13 +39,33 @@ async function writeIcons(icons: Icons): Promise<void> {
 	await browser.storage.local.set({ [iconsKey]: icons });
 }
 
-/** Runs withAddressIds on what's stored. Safe to run at every start: it writes only when it copies. */
-export async function migrateIconIds(settings: Settings): Promise<void> {
+/**
+ * Stores an icon for an address unless this browser has one for it already, which may be an
+ * upload, so it's kept. The settings aren't touched: an icon belongs to this browser only.
+ */
+export async function storeIconIfMissing(href: string, dataUrl: string): Promise<void> {
 	await withIconsLock(async () => {
-		const next = withAddressIds(await loadIcons(), settings);
-		if (next) {
-			await writeIcons(next);
+		const icons = await loadIcons();
+		const id = iconIdFor(href);
+		if (!icons[id]) {
+			await writeIcons({ ...icons, [id]: dataUrl });
 		}
+	});
+}
+
+/**
+ * Saves icons without touching the synced links, for a save that changed only icons. `change` gets
+ * the stored icons and the links as stored now, which another computer may have changed since the
+ * page loaded, and returns the icons to store. Icons those links don't use are dropped, unless the
+ * stored links can't be read. Returns what's stored afterward.
+ */
+export async function saveIconsOnly(change: (icons: Icons, settings: Settings) => Icons): Promise<Icons> {
+	return withIconsLock(async () => {
+		const latest = parseSettings(await loadStoredSettings());
+		const next = change(await loadIcons(), latest.settings);
+		const kept = latest.ok ? pruneIcons(next, latest.settings) : next;
+		await writeIcons(kept);
+		return kept;
 	});
 }
 

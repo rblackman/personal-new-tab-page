@@ -87,6 +87,15 @@ export function fromDraft(columns: DraftColumn[]): Settings {
 	return settings;
 }
 
+/**
+ * Settings as the editor would save them unchanged: padded to the shown columns and trimmed. The
+ * editor compares its draft with this, so settings that only differ in that form don't count as an
+ * edit and aren't written back over the synced links.
+ */
+export function normalizeSettings(settings: Settings): Settings {
+	return fromDraft(toDraft(settings));
+}
+
 /** Why an address can't be used for a link, or undefined when it can. */
 export function hrefProblem(href: string): string | undefined {
 	const value = href.trim();
@@ -215,12 +224,4 @@ export function linksWithoutIcon(columns: DraftColumn[], hasIcon: (link: DraftLi
 	return columns.flatMap((column) =>
 		column.links.filter((link) => !hasIcon(link) && hrefProblem(link.href) === undefined),
 	);
-}
-
-/** Sets a link's icon by key, wherever it is. */
-export function setLinkIcon(columns: DraftColumn[], linkKey: string, icon: string | undefined): DraftColumn[] {
-	return columns.map((column) => ({
-		...column,
-		links: column.links.map((link) => (link.key === linkKey ? { ...link, icon } : link)),
-	}));
 }
