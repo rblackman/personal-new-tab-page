@@ -4,10 +4,8 @@ import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { fetchMatchData } from "../api/api";
 import { badgeBackground, badgeForeground, kickoffBadge, toolbarTitle } from "../helpers/toolbarBadge";
-import { migrateIconIds } from "../storage/icons";
 import { matchDataKey, parseMatchData, saveMatchData, saveMatchDataError } from "../storage/matchData";
 import { refreshMessageSchema } from "../storage/messages";
-import { loadSettingsText, parseSettings } from "../storage/settings";
 
 const alarmName = "updateAlarm";
 /** Never poll more often than this, even during a match. */
@@ -92,21 +90,6 @@ async function ensureScheduled(): Promise<void> {
 	}
 }
 
-/**
- * Gives icons saved under the old random ids the id their link's address gives, which is where
- * they're looked up, once per browser. Local only; settings aren't rewritten.
- */
-async function keepIcons(): Promise<void> {
-	try {
-		const settings = parseSettings(await loadSettingsText());
-		if (settings.ok) {
-			await migrateIconIds(settings.settings);
-		}
-	} catch (error) {
-		console.warn("Couldn't move link icons to their new ids", error);
-	}
-}
-
 // A classic worker bundles everything into background.js, so Chrome has no imports to fetch
 // when it registers the worker. The module build failed to register in Edge with status 10.
 export default defineBackground({
@@ -118,12 +101,10 @@ export default defineBackground({
 		});
 
 		browser.runtime.onInstalled.addListener(() => {
-			void keepIcons();
 			void updateData();
 		});
 
 		browser.runtime.onStartup.addListener(() => {
-			void keepIcons();
 			void refreshBadge();
 			void ensureScheduled();
 		});

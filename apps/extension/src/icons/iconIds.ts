@@ -73,8 +73,7 @@ function usedIconIds(links: IconLink[]): Set<string> {
 
 /**
  * Every id an icon for these addresses may be stored under here: each address's own id and any id
- * a link to one of them names, such as an old random one. Removing an icon removes all of them, so
- * no other link's id, and no copy the background worker makes from one, brings it back.
+ * a link to one of them names, such as an old random one. Removing an icon removes all of them.
  */
 export function iconIdsForAddresses(links: IconLink[], hrefs: string[]): string[] {
 	const addressIds = new Set(hrefs.map(iconIdFor));
@@ -90,32 +89,8 @@ export function iconIdsForAddresses(links: IconLink[], hrefs: string[]): string[
 }
 
 /**
- * Copies each icon this browser stored under an old random id, which its link's `icon` names, to
- * the id for the link's address, which is where iconFor looks. Returns undefined when there is
- * nothing to copy. Only touches this browser's icons; the synced settings stay as they are.
- *
- * An `icon` that is another address's id isn't a random id: it was left behind when the link's
- * address changed, so it names the old site's icon and is skipped.
- */
-export function withAddressIds(icons: Icons, settings: Settings): Icons | undefined {
-	const links = settings.flatMap((column) => column.links);
-	const addressIds = new Set(links.map((link) => iconIdFor(link.href)));
-	let next: Icons | undefined;
-	for (const link of links) {
-		const id = iconIdFor(link.href);
-		const legacy = link.icon && !addressIds.has(link.icon) ? link.icon : undefined;
-		const src = legacy ? icons[legacy] : undefined;
-		if (src && !icons[id] && !next?.[id]) {
-			next ??= { ...icons };
-			next[id] = src;
-		}
-	}
-	return next;
-}
-
-/**
  * Only the icons for addresses some link still has, so removed links don't leave icons behind.
- * Icons under old random ids go too, once withAddressIds has copied them.
+ * Icons stored under the random ids of versions before 1.0.1 go too.
  */
 export function pruneIcons(icons: Icons, settings: Settings): Icons {
 	const used = usedIconIds(settings.flatMap((column) => column.links));

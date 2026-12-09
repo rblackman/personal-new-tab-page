@@ -1,6 +1,6 @@
 import { browser } from "wxt/browser";
 import { z } from "zod";
-import { iconIdFor, pruneIcons, readIcons, withAddressIds } from "../icons/iconIds";
+import { iconIdFor, pruneIcons, readIcons } from "../icons/iconIds";
 import { type Settings, saveSettings } from "./settings";
 
 /**
@@ -31,8 +31,8 @@ export async function loadIcons(): Promise<Icons> {
 }
 
 /**
- * Every change to the stored icons runs under this lock, which every extension page and the
- * background worker share, so two changes at once can't drop each other's icons.
+ * Every change to the stored icons runs under this lock, which every extension page shares, so
+ * two changes at once can't drop each other's icons.
  */
 function withIconsLock<T>(work: () => Promise<T>): Promise<T> {
 	return navigator.locks.request(iconsKey, work);
@@ -40,29 +40,6 @@ function withIconsLock<T>(work: () => Promise<T>): Promise<T> {
 
 async function writeIcons(icons: Icons): Promise<void> {
 	await browser.storage.local.set({ [iconsKey]: icons });
-}
-
-/** Set once this browser's icons have been moved off the old random ids. */
-const iconIdsMovedKey = "linkIconIdsMoved";
-
-/**
- * Runs withAddressIds on what's stored, once per browser. Only versions before 1.0.1 stored icons
- * under random ids, so after one run there's nothing left to move. Running it again would read the
- * synced settings' `icon` ids, which can name another address's icon once a link's address was
- * edited on another computer, and copy that icon onto the wrong link.
- */
-export async function migrateIconIds(settings: Settings): Promise<void> {
-	await withIconsLock(async () => {
-		const stored = await browser.storage.local.get(iconIdsMovedKey);
-		if (stored[iconIdsMovedKey] === true) {
-			return;
-		}
-		const next = withAddressIds(await loadIcons(), settings);
-		if (next) {
-			await writeIcons(next);
-		}
-		await browser.storage.local.set({ [iconIdsMovedKey]: true });
-	});
 }
 
 /**

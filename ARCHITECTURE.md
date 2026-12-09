@@ -139,12 +139,13 @@ versions. It isn't read, because it can name another computer's icon, or another
 link's address was edited, and it's left as it is for older builds still running elsewhere.
 Editing a link's address clears it.
 
-Versions before 1.0.1 stored icons under random ids that the settings' `icon` named. The
-background worker copies those to their address's id once per browser, when the extension
-installs or updates or the browser starts, then sets `linkIconIdsMoved` and never runs again.
-Every change to `linkIcons` runs under a Web Lock that the pages and the worker share. A save
-writes its icons, the settings and the prune as one step under it (`saveSettingsWithIcons`), so no
-other page's save or the move lands in between and drops icons.
+Versions before 1.0.1 stored icons under random ids that the settings' `icon` named. They aren't
+moved to the address ids, because a synced `icon` that looks like one may be another address's id
+left behind by an edit, and copying it would put the wrong icon on the link. A browser coming from
+those versions shows letters until Find icons for links without one runs there once, and its next
+save drops the old entries. Every change to `linkIcons` runs under a Web Lock that every extension
+page shares. A save writes its icons, the settings and the prune as one step under it
+(`saveSettingsWithIcons`), so no other page's save lands in between and drops icons.
 
 Saving keeps every icon for an address some link still has, so only removing the icon in the link
 dialog, or removing every link to that address, drops it. `linkIcons` is read entry by entry, so

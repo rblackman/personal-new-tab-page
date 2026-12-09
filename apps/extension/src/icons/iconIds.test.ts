@@ -3,15 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
-import {
-	iconFor,
-	iconIdFor,
-	iconIdsForAddresses,
-	iconsToSave,
-	pruneIcons,
-	readIcons,
-	withAddressIds,
-} from "./iconIds.ts";
+import { iconFor, iconIdFor, iconIdsForAddresses, iconsToSave, pruneIcons, readIcons } from "./iconIds.ts";
 
 const reddit = "https://www.reddit.com/";
 const redditPng = "data:image/png;base64,AA";
@@ -124,29 +116,6 @@ describe("icons across two browsers that share synced settings", () => {
 		// never the icon of the address Gmail used to have.
 		assert.equal(iconFor(work, redditLink), redditPng);
 		assert.equal(iconFor(work, gmailLink), undefined);
-	});
-
-	it("moves an icon saved under an old random id to its address's id", () => {
-		const laptop: Icons = { a1b2c3d4: redditPng };
-		const moved = withAddressIds(laptop, settingsWith("a1b2c3d4"));
-		assert.deepEqual(moved, { a1b2c3d4: redditPng, [iconIdFor(reddit)]: redditPng });
-
-		// Settings from the other browser now name the address's id, and the icon is still here.
-		const syncedFromWork = settingsWith(iconIdFor(reddit));
-		const link = syncedFromWork[0]?.links[0];
-		assert.ok(moved && link);
-		assert.equal(iconFor(moved, link), redditPng);
-		assert.deepEqual(pruneIcons(moved, syncedFromWork), { [iconIdFor(reddit)]: redditPng });
-	});
-
-	it("leaves icons alone when there is nothing to move", () => {
-		assert.equal(withAddressIds({ [iconIdFor(reddit)]: redditPng }, settingsWith(iconIdFor(reddit))), undefined);
-		assert.equal(withAddressIds({}, settingsWith("a1b2c3d4")), undefined);
-	});
-
-	it("doesn't replace an icon already stored for the address", () => {
-		const icons: Icons = { a1b2c3d4: otherPng, [iconIdFor(reddit)]: redditPng };
-		assert.equal(withAddressIds(icons, settingsWith("a1b2c3d4")), undefined);
 	});
 });
 
