@@ -74,24 +74,3 @@ export function withLink(
 	}
 	return next;
 }
-
-/** The settings with an icon given to the newest link to this address that has none. */
-export function withIcon(settings: Settings, href: string, iconId: string): Settings {
-	let given = false;
-	const next = settings.map((list) => ({ ...list, links: [...list.links] }));
-	for (let columnIndex = next.length - 1; columnIndex >= 0 && !given; columnIndex -= 1) {
-		const column = next[columnIndex];
-		if (!column) {
-			continue;
-		}
-		for (let index = column.links.length - 1; index >= 0; index -= 1) {
-			const link = column.links[index];
-			if (link && link.icon === undefined && sameAddress(link.href, href)) {
-				column.links[index] = { ...link, icon: iconId };
-				given = true;
-				break;
-			}
-		}
-	}
-	return next;
-}

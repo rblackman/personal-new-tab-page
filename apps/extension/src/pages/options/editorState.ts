@@ -216,11 +216,3 @@ export function linksWithoutIcon(columns: DraftColumn[], hasIcon: (link: DraftLi
 		column.links.filter((link) => !hasIcon(link) && hrefProblem(link.href) === undefined),
 	);
 }
-
-/** Sets a link's icon by key, wherever it is. */
-export function setLinkIcon(columns: DraftColumn[], linkKey: string, icon: string | undefined): DraftColumn[] {
-	return columns.map((column) => ({
-		...column,
-		links: column.links.map((link) => (link.key === linkKey ? { ...link, icon } : link)),
-	}));
-}

@@ -46,24 +46,19 @@ describe("iconFor", () => {
 		assert.equal(iconFor({}, { href: reddit }), undefined);
 	});
 
-	it("uses the icon the link names", () => {
-		assert.equal(iconFor({ a1b2c3d4: redditPng }, { href: reddit, icon: "a1b2c3d4" }), redditPng);
-	});
-
-	it("falls back to this browser's icon for the address when the named one isn't here", () => {
-		assert.equal(iconFor({ [iconIdFor(reddit)]: redditPng }, { href: reddit, icon: "a1b2c3d4" }), redditPng);
-		assert.equal(iconFor({}, { href: reddit, icon: "a1b2c3d4" }), undefined);
+	it("ignores the id the synced settings name", () => {
+		// The settings may name another site's id, left behind when the link's address was edited.
+		const gmailId = iconIdFor("https://mail.google.com/");
+		const link = settingsWith(gmailId)[0]?.links[0];
+		assert.ok(link);
+		assert.equal(iconFor({ [gmailId]: otherPng }, link), undefined);
+		assert.equal(iconFor({ [gmailId]: otherPng, [iconIdFor(reddit)]: redditPng }, link), redditPng);
 	});
 });
 
 describe("pruneIcons", () => {
-	it("keeps only icons a link uses", () => {
-		const icons = { a1b2c3d4: redditPng, deadbeef: otherPng };
-		assert.deepEqual(pruneIcons(icons, settingsWith("a1b2c3d4")), { a1b2c3d4: redditPng });
-	});
-
-	it("keeps the icon for a link's address too, which it falls back to", () => {
-		const icons = { [iconIdFor(reddit)]: redditPng, deadbeef: otherPng };
+	it("keeps only the icons for the links' addresses", () => {
+		const icons = { [iconIdFor(reddit)]: redditPng, a1b2c3d4: otherPng, deadbeef: otherPng };
 		assert.deepEqual(pruneIcons(icons, settingsWith("a1b2c3d4")), { [iconIdFor(reddit)]: redditPng });
 	});
 
@@ -108,6 +103,29 @@ describe("icons across two browsers that share synced settings", () => {
 		assert.deepEqual(pruneIcons(laptop, syncedFromWork), laptop);
 	});
 
+	it("doesn't change another computer's icons when one computer changes its own", () => {
+		// The laptop uploads a new Reddit icon and edits Gmail's address to the inbox. The settings it
+		// syncs still name the ids older versions wrote, including Gmail's old address id.
+		const gmail = "https://mail.google.com/";
+		const inbox = "https://mail.google.com/mail/u/0/#inbox";
+		const work: Icons = { [iconIdFor(reddit)]: redditPng, [iconIdFor(gmail)]: otherPng };
+		const fromLaptop: Settings = [
+			{
+				title: "Links",
+				links: [
+					{ text: "Reddit", href: reddit, icon: iconIdFor(reddit) },
+					{ text: "Gmail", href: inbox, icon: iconIdFor(gmail) },
+				],
+			},
+		];
+		const [redditLink, gmailLink] = fromLaptop[0]?.links ?? [];
+		assert.ok(redditLink && gmailLink);
+		// Work keeps its own Reddit icon and shows Gmail's letter until it finds one for the inbox,
+		// never the icon of the address Gmail used to have.
+		assert.equal(iconFor(work, redditLink), redditPng);
+		assert.equal(iconFor(work, gmailLink), undefined);
+	});
+
 	it("moves an icon saved under an old random id to its address's id", () => {
 		const laptop: Icons = { a1b2c3d4: redditPng };
 		const moved = withAddressIds(laptop, settingsWith("a1b2c3d4"));
@@ -145,6 +163,15 @@ describe("readIcons", () => {
 });
 
 describe("iconIdsForAddresses", () => {
+	it("leaves another site's id alone when a link names it", () => {
+		const gmail = "https://mail.google.com/";
+		const links = [
+			{ href: reddit, icon: iconIdFor(gmail) },
+			{ href: gmail, icon: iconIdFor(gmail) },
+		];
+		assert.deepEqual(iconIdsForAddresses(links, [reddit]), [iconIdFor(reddit)]);
+	});
+
 	it("names each address's id and every id a link to it names", () => {
 		const links = [
 			{ href: reddit, icon: "a1b2c3d4" },

@@ -7,7 +7,7 @@ import { badgeBackground, badgeForeground, kickoffBadge, toolbarTitle } from "..
 import { migrateIconIds } from "../storage/icons";
 import { matchDataKey, parseMatchData, saveMatchData, saveMatchDataError } from "../storage/matchData";
 import { refreshMessageSchema } from "../storage/messages";
-import { loadSettingsText, parseSettings, settingsKey } from "../storage/settings";
+import { loadSettingsText, parseSettings } from "../storage/settings";
 
 const alarmName = "updateAlarm";
 /** Never poll more often than this, even during a match. */
@@ -93,12 +93,12 @@ async function ensureScheduled(): Promise<void> {
 }
 
 /**
- * Gives icons saved under the old random ids the id their link's address gives, so they stay put
- * when settings from another browser arrive with that id. Local only; settings aren't rewritten.
+ * Gives icons saved under the old random ids the id their link's address gives, which is where
+ * they're looked up, once per browser. Local only; settings aren't rewritten.
  */
-async function keepIcons(settingsText?: unknown): Promise<void> {
+async function keepIcons(): Promise<void> {
 	try {
-		const settings = parseSettings(settingsText ?? (await loadSettingsText()));
+		const settings = parseSettings(await loadSettingsText());
 		if (settings.ok) {
 			await migrateIconIds(settings.settings);
 		}
@@ -126,15 +126,6 @@ export default defineBackground({
 			void keepIcons();
 			void refreshBadge();
 			void ensureScheduled();
-		});
-
-		// Settings from another browser, or an older version of this extension there, may swap the ids
-		// the links use. The settings they replace still say which icon belongs to which address.
-		browser.storage.onChanged.addListener((changes, area) => {
-			const change = changes[settingsKey];
-			if (area === "sync" && change?.oldValue !== undefined) {
-				void keepIcons(change.oldValue);
-			}
 		});
 
 		browser.runtime.onMessage.addListener((message, sender) => {

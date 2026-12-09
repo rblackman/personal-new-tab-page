@@ -1,8 +1,7 @@
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { browser } from "wxt/browser";
 import { findIcon } from "../../icons/findIcon";
-import { iconIdFor } from "../../icons/iconIds";
-import { saveSettingsWithIcons } from "../../storage/icons";
+import { storeIconIfMissing } from "../../storage/icons";
 import {
 	loadSettingsText,
 	parseSettings,
@@ -13,15 +12,7 @@ import {
 } from "../../storage/settings";
 import { defaultColumnTitles, hrefProblem } from "../options/editorState";
 import styles from "./popup.module.css";
-import {
-	addableUrl,
-	type ColumnChoice,
-	columnChoices,
-	columnWithLink,
-	suggestedName,
-	withIcon,
-	withLink,
-} from "./quickAdd";
+import { addableUrl, type ColumnChoice, columnChoices, columnWithLink, suggestedName, withLink } from "./quickAdd";
 
 type State =
 	| { kind: "loading" }
@@ -63,19 +54,8 @@ async function addIcon(href: string): Promise<boolean> {
 	} catch {
 		return false;
 	}
-	const id = iconIdFor(href);
-	const saved = await saveSettingsWithIcons(async (current) => {
-		const latest = await readSettings();
-		if (!latest.ok) {
-			return undefined;
-		}
-		// Another link to the same address may already have an icon, maybe an upload; keep it.
-		return {
-			icons: current[id] ? current : { ...current, [id]: dataUrl },
-			settings: withIcon(latest.settings, href, id),
-		};
-	});
-	return saved !== undefined;
+	await storeIconIfMissing(href, dataUrl);
+	return true;
 }
 
 function openOptions(): void {

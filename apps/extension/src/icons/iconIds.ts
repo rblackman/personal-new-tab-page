@@ -2,9 +2,11 @@ import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
 
 /**
- * Which stored icon a link shows. Ids come from the link's address, so every browser that shares
- * the synced settings stores a site's icon under the same id. Nothing here touches storage, so it
- * can be tested on its own.
+ * Which stored icon a link shows. Each browser keeps its own icons, under an id that comes from the
+ * link's address, so a link's icon depends only on its address and on what this browser found. The
+ * synced settings carry no say in it: an `icon` there is a leftover from older versions, which
+ * older builds on other computers still read, so it's left as it is. Nothing here touches storage,
+ * so it can be tested on its own.
  */
 
 /** What every stored icon starts with; see storage/icons.ts. Kept here so tests run without it. */
@@ -55,17 +57,18 @@ interface IconLink {
 }
 
 /**
- * The icon a link shows on this browser: the one its stored id names, or else this browser's icon
- * for its address. The synced settings don't decide whether a link has an icon, because they may
- * come from a browser that never found one; an icon found here stays until it's removed here.
+ * The icon a link shows on this browser: this browser's icon for its address. The `icon` in the
+ * synced settings isn't read. It may come from another computer, where it can name that computer's
+ * icon, or name another site's address once the link's address was edited, so trusting it showed
+ * the wrong icon or none.
  */
-export function iconFor(icons: Icons, link: IconLink): string | undefined {
-	return (link.icon ? icons[link.icon] : undefined) ?? icons[iconIdFor(link.href)];
+export function iconFor(icons: Icons, link: { href: string }): string | undefined {
+	return icons[iconIdFor(link.href)];
 }
 
-/** The ids a link may use: the one it names, if any, and the one for its address. */
+/** The ids the links use: one for each address. */
 function usedIconIds(links: IconLink[]): Set<string> {
-	return new Set(links.flatMap((link) => (link.icon ? [link.icon, iconIdFor(link.href)] : [iconIdFor(link.href)])));
+	return new Set(links.map((link) => iconIdFor(link.href)));
 }
 
 /**
@@ -75,9 +78,11 @@ function usedIconIds(links: IconLink[]): Set<string> {
  */
 export function iconIdsForAddresses(links: IconLink[], hrefs: string[]): string[] {
 	const addressIds = new Set(hrefs.map(iconIdFor));
+	// An `icon` that is another link's address id names that site's icon, not an old alias.
+	const otherIds = new Set(links.map((link) => iconIdFor(link.href)).filter((id) => !addressIds.has(id)));
 	const ids = new Set(addressIds);
 	for (const link of links) {
-		if (link.icon && addressIds.has(iconIdFor(link.href))) {
+		if (link.icon && addressIds.has(iconIdFor(link.href)) && !otherIds.has(link.icon)) {
 			ids.add(link.icon);
 		}
 	}
@@ -85,15 +90,21 @@ export function iconIdsForAddresses(links: IconLink[], hrefs: string[]): string[
 }
 
 /**
- * Copies each icon stored under an id that didn't come from its link's address to the address's
- * id, so it survives settings from another browser that use that id. Returns undefined when there
- * is nothing to copy. Only touches this browser's icons; the synced settings stay as they are.
+ * Copies each icon this browser stored under an old random id, which its link's `icon` names, to
+ * the id for the link's address, which is where iconFor looks. Returns undefined when there is
+ * nothing to copy. Only touches this browser's icons; the synced settings stay as they are.
+ *
+ * An `icon` that is another address's id isn't a random id: it was left behind when the link's
+ * address changed, so it names the old site's icon and is skipped.
  */
 export function withAddressIds(icons: Icons, settings: Settings): Icons | undefined {
+	const links = settings.flatMap((column) => column.links);
+	const addressIds = new Set(links.map((link) => iconIdFor(link.href)));
 	let next: Icons | undefined;
-	for (const link of settings.flatMap((column) => column.links)) {
-		const src = link.icon ? icons[link.icon] : undefined;
+	for (const link of links) {
 		const id = iconIdFor(link.href);
+		const legacy = link.icon && !addressIds.has(link.icon) ? link.icon : undefined;
+		const src = legacy ? icons[legacy] : undefined;
 		if (src && !icons[id] && !next?.[id]) {
 			next ??= { ...icons };
 			next[id] = src;
@@ -103,8 +114,8 @@ export function withAddressIds(icons: Icons, settings: Settings): Icons | undefi
 }
 
 /**
- * Only the icons some link still uses, so removed links don't leave icons behind. A link keeps its
- * address's icon whether or not the settings name one.
+ * Only the icons for addresses some link still has, so removed links don't leave icons behind.
+ * Icons under old random ids go too, once withAddressIds has copied them.
  */
 export function pruneIcons(icons: Icons, settings: Settings): Icons {
 	const used = usedIconIds(settings.flatMap((column) => column.links));

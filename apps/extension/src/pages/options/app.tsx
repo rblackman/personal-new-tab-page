@@ -36,7 +36,6 @@ import {
 	removeColumn,
 	removeLink,
 	setColumnTitle,
-	setLinkIcon,
 	shownColumnCount,
 	toDraft,
 } from "./editorState";
@@ -93,11 +92,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [saving, setSaving] = useState(false);
 	const [brokenSaved, setBrokenSaved] = useState(!loaded.ok);
 
-	const finder = useIconFinder(({ key, href, dataUrl }) => {
+	// A found icon only changes this browser's icons; the synced settings stay as they are.
+	const finder = useIconFinder(({ href, dataUrl }) => {
 		const id = iconIdFor(href);
 		// Another link to the same address may already have an icon, maybe an upload; keep it.
 		setIcons((current) => (current[id] ? current : { ...current, [id]: dataUrl }));
-		setColumns((current) => setLinkIcon(current, key, id));
 	});
 	const missingIcons = linksWithoutIcon(columns, (link) => iconFor(icons, link) !== undefined);
 
@@ -140,27 +139,23 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		if (!editing) {
 			return;
 		}
-		let icon = link.icon;
+		// Icons live on this browser, under the id for the link's address, so they never change the
+		// synced settings. An edited address drops the link's old `icon`, which names the old site.
+		const id = iconIdFor(link.href);
+		const moved = id !== iconIdFor(editing.link.href);
+		const icon = moved ? undefined : link.icon;
 		if (iconChange.kind === "set") {
-			const id = iconIdFor(link.href);
-			icon = id;
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
-			// A link shows this browser's icon for its address whatever the settings say, so removing
-			// it means removing it from here.
-			icon = undefined;
 			// Both addresses, in case it changed too, and every id another link to them names.
 			const links = columns.flatMap((column) => column.links);
 			const ids = iconIdsForAddresses(links, [editing.link.href, link.href]);
-			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !ids.includes(key))));
 			setRemovedIcons((current) => [...new Set([...current, ...ids])]);
 		} else {
-			// A kept icon moves to the id for the link's address, which changes when the address does, so
-			// a later icon for the old address can't replace this one.
+			// A kept icon follows the link to its new address, unless that address has one already.
 			const kept = iconFor(icons, editing.link);
-			const id = iconIdFor(link.href);
-			if (kept && icon !== id) {
-				icon = id;
+			if (moved && kept) {
 				setIcons((current) => (current[id] ? current : { ...current, [id]: kept }));
 			}
 		}

@@ -127,27 +127,28 @@ flash) and follow it when it changes in another tab.
 
 ### Link icons
 
-A link's `icon` is the id of an icon in `storage.local` under `linkIcons`, a map of id to a 64 px PNG
-data URL. Icons stay local because they don't fit the sync quota, so another browser profile shows
-the link's first letter until its icons are found again there. Older settings name icons that used
-to ship in `public/icon`; those match nothing now and show the letter too.
+Each browser keeps its own link icons in `storage.local` under `linkIcons`, a map of id to a 64 px
+PNG data URL. They stay local because they don't fit the sync quota, so another browser profile
+shows a link's first letter until its icons are found there once.
 
-The id comes from the link's address (`src/icons/iconIds.ts`, an 8 digit hash), never at random.
-The settings that hold it sync, so every browser on the account has to mean the same icon by it:
-when one browser finds or uploads an icon and saves, the others still have an icon under that id
-for the site, or show the letter until they find one, and never lose theirs. A link whose id isn't
-stored here falls back to the icon for its address, and saving keeps both. Icons saved under the
-random ids of earlier versions are copied to their address's id by the background worker when the
-extension installs or updates, when the browser starts and when the synced settings change. Every
-change to `linkIcons` runs under a Web Lock that the pages and the worker share. A save writes its
-icons, the settings and the prune as one step under it (`saveSettingsWithIcons`), so no other
-page's save or migration lands in between and drops icons.
+The id comes from the link's address (`src/icons/iconIds.ts`, an 8 digit hash), and a link shows
+this browser's icon for its address and nothing else. The synced settings have no say: finding,
+uploading or removing an icon changes only this browser's `linkIcons`, never the settings, so it
+can't change what another computer shows. A link's `icon` in the settings is a leftover from older
+versions. It isn't read, because it can name another computer's icon, or another site's once the
+link's address was edited, and it's left as it is for older builds still running elsewhere.
+Editing a link's address clears it.
 
-Whether a link shows an icon is decided here, not by the synced settings: a link shows this
-browser's icon for its address whether or not its settings name one, because the settings may have
-come from a browser that never found it. Saving keeps every icon for an address some link still
-has, so only removing the icon in the link dialog, or removing every link to that address, drops it.
-`linkIcons` is read entry by entry, so one unreadable entry can't make the rest read as empty.
+Versions before 1.0.1 stored icons under random ids that the settings' `icon` named. The
+background worker copies those to their address's id once per browser, when the extension
+installs or updates or the browser starts, then sets `linkIconIdsMoved` and never runs again.
+Every change to `linkIcons` runs under a Web Lock that the pages and the worker share. A save
+writes its icons, the settings and the prune as one step under it (`saveSettingsWithIcons`), so no
+other page's save or the move lands in between and drops icons.
+
+Saving keeps every icon for an address some link still has, so only removing the icon in the link
+dialog, or removing every link to that address, drops it. `linkIcons` is read entry by entry, so
+one unreadable entry can't make the rest read as empty.
 
 The options page finds an icon on the link's own site (`src/icons`): it reads the page's
 `<link rel="manifest">` and icon tags (read as text, never built into a document, so nothing in

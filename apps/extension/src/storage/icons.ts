@@ -1,6 +1,6 @@
 import { browser } from "wxt/browser";
 import { z } from "zod";
-import { pruneIcons, readIcons, withAddressIds } from "../icons/iconIds";
+import { iconIdFor, pruneIcons, readIcons, withAddressIds } from "../icons/iconIds";
 import { type Settings, saveSettings } from "./settings";
 
 /**
@@ -42,12 +42,39 @@ async function writeIcons(icons: Icons): Promise<void> {
 	await browser.storage.local.set({ [iconsKey]: icons });
 }
 
-/** Runs withAddressIds on what's stored. Safe to run at every start: it writes only when it copies. */
+/** Set once this browser's icons have been moved off the old random ids. */
+const iconIdsMovedKey = "linkIconIdsMoved";
+
+/**
+ * Runs withAddressIds on what's stored, once per browser. Only versions before 1.0.1 stored icons
+ * under random ids, so after one run there's nothing left to move. Running it again would read the
+ * synced settings' `icon` ids, which can name another address's icon once a link's address was
+ * edited on another computer, and copy that icon onto the wrong link.
+ */
 export async function migrateIconIds(settings: Settings): Promise<void> {
 	await withIconsLock(async () => {
+		const stored = await browser.storage.local.get(iconIdsMovedKey);
+		if (stored[iconIdsMovedKey] === true) {
+			return;
+		}
 		const next = withAddressIds(await loadIcons(), settings);
 		if (next) {
 			await writeIcons(next);
+		}
+		await browser.storage.local.set({ [iconIdsMovedKey]: true });
+	});
+}
+
+/**
+ * Stores an icon for an address unless this browser has one for it already, which may be an
+ * upload, so it's kept. The settings aren't touched: an icon belongs to this browser only.
+ */
+export async function storeIconIfMissing(href: string, dataUrl: string): Promise<void> {
+	await withIconsLock(async () => {
+		const icons = await loadIcons();
+		const id = iconIdFor(href);
+		if (!icons[id]) {
+			await writeIcons({ ...icons, [id]: dataUrl });
 		}
 	});
 }
