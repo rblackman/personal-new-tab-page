@@ -1,7 +1,7 @@
 import { browser } from "wxt/browser";
 import { z } from "zod";
 import { iconIdFor, pruneIcons, readIcons } from "../icons/iconIds";
-import { type Settings, saveSettings } from "./settings";
+import { loadSettingsText, parseSettings, type Settings, saveSettings } from "./settings";
 
 /**
  * Link icons, keyed by the id a link's `icon` holds. They live in local storage because sync
@@ -53,6 +53,22 @@ export async function storeIconIfMissing(href: string, dataUrl: string): Promise
 		if (!icons[id]) {
 			await writeIcons({ ...icons, [id]: dataUrl });
 		}
+	});
+}
+
+/**
+ * Saves icons without touching the synced links, for a save that changed only icons. `change` gets
+ * the stored icons and the links as stored now, which another computer may have changed since the
+ * page loaded, and returns the icons to store. Icons those links don't use are dropped, unless the
+ * stored links can't be read. Returns what's stored afterward.
+ */
+export async function saveIconsOnly(change: (icons: Icons, settings: Settings) => Icons): Promise<Icons> {
+	return withIconsLock(async () => {
+		const latest = parseSettings(await loadSettingsText());
+		const next = change(await loadIcons(), latest.settings);
+		const kept = latest.ok ? pruneIcons(next, latest.settings) : next;
+		await writeIcons(kept);
+		return kept;
 	});
 }
 

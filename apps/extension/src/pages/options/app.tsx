@@ -11,7 +11,7 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, saveSettingsWithIcons } from "../../storage/icons";
+import { type Icons, loadIcons, saveIconsOnly, saveSettingsWithIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadSettingsText,
@@ -180,16 +180,26 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 		setSaving(true);
 		try {
-			// Merges into what's stored, so an icon the background worker, the popup or another options
-			// page stored meanwhile stays (see iconsToSave).
-			const keptIcons =
-				(await saveSettingsWithIcons(async (current) => ({
-					icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
-					settings,
-				}))) ?? {};
-			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
-			await saveTheme(theme);
-			await saveShowSearch(showSearch);
+			// Icons merge into what's stored, so an icon the popup or another options page stored
+			// meanwhile stays (see iconsToSave). The synced links, theme, backgrounds and search box are
+			// written only when changed here, so a page opened before another computer changed them
+			// doesn't put the old ones back.
+			const linksChanged = brokenSaved || stringifySettings(settings) !== stringifySettings(saved.settings);
+			const keptIcons = linksChanged
+				? ((await saveSettingsWithIcons(async (current) => ({
+						icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
+						settings,
+					}))) ?? {})
+				: await saveIconsOnly((current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest));
+			if (backgrounds.join() !== saved.backgrounds.join()) {
+				await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
+			}
+			if (theme !== saved.theme) {
+				await saveTheme(theme);
+			}
+			if (showSearch !== saved.showSearch) {
+				await saveShowSearch(showSearch);
+			}
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
 			setRemovedIcons([]);

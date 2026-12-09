@@ -184,6 +184,17 @@ describe("iconsToSave", () => {
 		assert.deepEqual(iconsToSave({}, { [id]: redditPng }, { [id]: redditPng }, [], settings), { [id]: redditPng });
 	});
 
+	it("keeps the icon of a link another computer added while this page was open", () => {
+		// The page loaded only Reddit. Gmail arrived from another computer and the popup stored its
+		// icon here. An icon-only save prunes against the links stored now, so Gmail's icon stays.
+		const stored: Icons = { [iconIdFor(gmail)]: otherPng };
+		const pageSettings: Settings = [{ title: "Links", links: [{ text: "Reddit", href: reddit }] }];
+		const next = iconsToSave(stored, {}, { [id]: redditPng }, [], settings);
+		assert.deepEqual(pruneIcons(next, settings), { [iconIdFor(gmail)]: otherPng, [id]: redditPng });
+		// Pruning against the page's own links would have dropped it.
+		assert.deepEqual(pruneIcons(next, pageSettings), { [id]: redditPng });
+	});
+
 	it("leaves out an icon removed on this page", () => {
 		assert.deepEqual(iconsToSave({ [id]: redditPng }, { [id]: redditPng }, {}, [], settings), {});
 	});
