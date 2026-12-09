@@ -14,10 +14,11 @@ import {
 import { type Icons, loadIcons, saveIconsOnly, saveSettingsWithIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
-	loadSettingsText,
+	loadStoredSettings,
 	parseSettings,
 	type Settings,
 	settingsSyncBytes,
+	settingsText,
 	stringifySettings,
 	syncItemQuotaBytes,
 } from "../../storage/settings";
@@ -48,7 +49,8 @@ import ThemePicker from "./themePicker";
 import { describeFinder, useIconFinder } from "./useIconFinder";
 
 interface Stored {
-	text: string;
+	/** The synced settings exactly as stored, which may not be text. */
+	raw: unknown;
 	icons: Icons;
 	hiddenBackgrounds: BackgroundId[];
 	theme: Theme;
@@ -73,7 +75,7 @@ function sameIcons(a: Icons, b: Icons): boolean {
 
 function Editor({ stored }: { stored: Promise<Stored> }) {
 	const initial = use(stored);
-	const [loaded] = useState(() => parseSettings(initial.text));
+	const [loaded] = useState(() => parseSettings(initial.raw));
 	const [saved, setSaved] = useState<Saved>(() => ({
 		settings: normalizeSettings(loaded.settings),
 		icons: pruneIcons(initial.icons, loaded.settings),
@@ -316,7 +318,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 			<JsonPanel
 				current={settings}
-				brokenText={loaded.ok ? undefined : initial.text}
+				brokenText={loaded.ok ? undefined : settingsText(initial.raw)}
 				onLoad={(next) => update(() => toDraft(next))}
 			/>
 
@@ -375,14 +377,14 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 }
 
 async function loadStored(): Promise<Stored> {
-	const [text, icons, hiddenBackgrounds, theme, showSearch] = await Promise.all([
-		loadSettingsText(),
+	const [raw, icons, hiddenBackgrounds, theme, showSearch] = await Promise.all([
+		loadStoredSettings(),
 		loadIcons(),
 		loadHiddenBackgrounds(),
 		loadTheme(),
 		loadShowSearch(),
 	]);
-	return { text, icons, hiddenBackgrounds, theme, showSearch };
+	return { raw, icons, hiddenBackgrounds, theme, showSearch };
 }
 
 export default function App() {

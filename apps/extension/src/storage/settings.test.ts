@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseSettings, stringifySettings } from "./settings.ts";
+import { parseSettings, settingsText, stringifySettings } from "./settings.ts";
 
 const valid = [
 	{
@@ -49,5 +49,22 @@ describe("parseSettings", () => {
 
 	it("rejects a value that isn't text", () => {
 		assert.equal(parseSettings(42).ok, false);
+	});
+});
+
+describe("stored settings that aren't text", () => {
+	it("read as unreadable, not as no links", () => {
+		// Treating these as no links would let an icon-only save prune away every icon.
+		for (const raw of [{ links: [] }, 42, true]) {
+			assert.equal(parseSettings(raw).ok, false);
+		}
+		assert.deepEqual(parseSettings(undefined), { ok: true, settings: [] });
+	});
+
+	it("show as text for fixing by hand", () => {
+		assert.equal(settingsText({ links: [] }), '{"links":[]}');
+		assert.equal(settingsText(42), "42");
+		assert.equal(settingsText("[]"), "[]");
+		assert.equal(settingsText(undefined), "");
 	});
 });

@@ -3,7 +3,7 @@ import { browser } from "wxt/browser";
 import { findIcon } from "../../icons/findIcon";
 import { storeIconIfMissing } from "../../storage/icons";
 import {
-	loadSettingsText,
+	loadStoredSettings,
 	parseSettings,
 	type Settings,
 	saveSettings,
@@ -23,7 +23,7 @@ type State =
 	| { kind: "added"; column: string; icon: "looking" | "found" | "none" };
 
 async function readSettings(): Promise<{ ok: true; settings: Settings } | { ok: false; problem: string }> {
-	const result = parseSettings(await loadSettingsText());
+	const result = parseSettings(await loadStoredSettings());
 	return result.ok ? { ok: true, settings: result.settings } : { ok: false, problem: result.problem };
 }
 
