@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
-import { iconFor, iconIdFor, iconIdsForAddresses, iconsToSave, pruneIcons } from "../../icons/iconIds";
+import { iconFor, iconIdFor, iconsToSave, pruneIcons } from "../../icons/iconIds";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -11,13 +11,14 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, saveSettingsWithIcons } from "../../storage/icons";
+import { type Icons, loadIcons, saveIconsOnly, saveSettingsWithIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
-	loadSettingsText,
+	loadStoredSettings,
 	parseSettings,
 	type Settings,
 	settingsSyncBytes,
+	settingsText,
 	stringifySettings,
 	syncItemQuotaBytes,
 } from "../../storage/settings";
@@ -32,11 +33,11 @@ import {
 	fromDraft,
 	linksWithoutIcon,
 	moveLinks,
+	normalizeSettings,
 	putLink,
 	removeColumn,
 	removeLink,
 	setColumnTitle,
-	setLinkIcon,
 	shownColumnCount,
 	toDraft,
 } from "./editorState";
@@ -48,7 +49,8 @@ import ThemePicker from "./themePicker";
 import { describeFinder, useIconFinder } from "./useIconFinder";
 
 interface Stored {
-	text: string;
+	/** The synced settings exactly as stored, which may not be text. */
+	raw: unknown;
 	icons: Icons;
 	hiddenBackgrounds: BackgroundId[];
 	theme: Theme;
@@ -73,9 +75,9 @@ function sameIcons(a: Icons, b: Icons): boolean {
 
 function Editor({ stored }: { stored: Promise<Stored> }) {
 	const initial = use(stored);
-	const [loaded] = useState(() => parseSettings(initial.text));
+	const [loaded] = useState(() => parseSettings(initial.raw));
 	const [saved, setSaved] = useState<Saved>(() => ({
-		settings: loaded.settings,
+		settings: normalizeSettings(loaded.settings),
 		icons: pruneIcons(initial.icons, loaded.settings),
 		backgrounds: enabledBackgrounds(initial.hiddenBackgrounds),
 		theme: initial.theme,
@@ -93,11 +95,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [saving, setSaving] = useState(false);
 	const [brokenSaved, setBrokenSaved] = useState(!loaded.ok);
 
-	const finder = useIconFinder(({ key, href, dataUrl }) => {
+	// A found icon only changes this browser's icons; the synced settings stay as they are.
+	const finder = useIconFinder(({ href, dataUrl }) => {
 		const id = iconIdFor(href);
 		// Another link to the same address may already have an icon, maybe an upload; keep it.
 		setIcons((current) => (current[id] ? current : { ...current, [id]: dataUrl }));
-		setColumns((current) => setLinkIcon(current, key, id));
 	});
 	const missingIcons = linksWithoutIcon(columns, (link) => iconFor(icons, link) !== undefined);
 
@@ -107,7 +109,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const dirty =
 		brokenSaved ||
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
-		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
+		// The saved icons can include ones for links another computer added since this page loaded.
+		!sameIcons(pruneIcons(icons, settings), pruneIcons(saved.icons, settings)) ||
 		removedIcons.length > 0 ||
 		backgrounds.join() !== saved.backgrounds.join() ||
 		theme !== saved.theme ||
@@ -140,27 +143,22 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		if (!editing) {
 			return;
 		}
-		let icon = link.icon;
+		// Icons live on this browser, under the id for the link's address, so they never change the
+		// synced settings. An edited address drops the link's old `icon`, which names the old site.
+		const id = iconIdFor(link.href);
+		const moved = id !== iconIdFor(editing.link.href);
+		const icon = moved ? undefined : link.icon;
 		if (iconChange.kind === "set") {
-			const id = iconIdFor(link.href);
-			icon = id;
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
-			// A link shows this browser's icon for its address whatever the settings say, so removing
-			// it means removing it from here.
-			icon = undefined;
-			// Both addresses, in case it changed too, and every id another link to them names.
-			const links = columns.flatMap((column) => column.links);
-			const ids = iconIdsForAddresses(links, [editing.link.href, link.href]);
-			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+			// Both addresses, in case it changed too. Ids no link's address has are pruned on save.
+			const ids = [...new Set([iconIdFor(editing.link.href), id])];
+			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !ids.includes(key))));
 			setRemovedIcons((current) => [...new Set([...current, ...ids])]);
 		} else {
-			// A kept icon moves to the id for the link's address, which changes when the address does, so
-			// a later icon for the old address can't replace this one.
+			// A kept icon follows the link to its new address, unless that address has one already.
 			const kept = iconFor(icons, editing.link);
-			const id = iconIdFor(link.href);
-			if (kept && icon !== id) {
-				icon = id;
+			if (moved && kept) {
 				setIcons((current) => (current[id] ? current : { ...current, [id]: kept }));
 			}
 		}
@@ -185,16 +183,26 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 		setSaving(true);
 		try {
-			// Merges into what's stored, so an icon the background worker, the popup or another options
-			// page stored meanwhile stays (see iconsToSave).
-			const keptIcons =
-				(await saveSettingsWithIcons(async (current) => ({
-					icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
-					settings,
-				}))) ?? {};
-			await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
-			await saveTheme(theme);
-			await saveShowSearch(showSearch);
+			// Icons merge into what's stored, so an icon the popup or another options page stored
+			// meanwhile stays (see iconsToSave). The synced links, theme, backgrounds and search box are
+			// written only when changed here, so a page opened before another computer changed them
+			// doesn't put the old ones back.
+			const linksChanged = brokenSaved || stringifySettings(settings) !== stringifySettings(saved.settings);
+			const keptIcons = linksChanged
+				? ((await saveSettingsWithIcons(async (current) => ({
+						icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
+						settings,
+					}))) ?? {})
+				: await saveIconsOnly((current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest));
+			if (backgrounds.join() !== saved.backgrounds.join()) {
+				await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
+			}
+			if (theme !== saved.theme) {
+				await saveTheme(theme);
+			}
+			if (showSearch !== saved.showSearch) {
+				await saveShowSearch(showSearch);
+			}
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
 			setRemovedIcons([]);
@@ -310,7 +318,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 
 			<JsonPanel
 				current={settings}
-				brokenText={loaded.ok ? undefined : initial.text}
+				brokenText={loaded.ok ? undefined : settingsText(initial.raw)}
 				onLoad={(next) => update(() => toDraft(next))}
 			/>
 
@@ -369,14 +377,14 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 }
 
 async function loadStored(): Promise<Stored> {
-	const [text, icons, hiddenBackgrounds, theme, showSearch] = await Promise.all([
-		loadSettingsText(),
+	const [raw, icons, hiddenBackgrounds, theme, showSearch] = await Promise.all([
+		loadStoredSettings(),
 		loadIcons(),
 		loadHiddenBackgrounds(),
 		loadTheme(),
 		loadShowSearch(),
 	]);
-	return { text, icons, hiddenBackgrounds, theme, showSearch };
+	return { raw, icons, hiddenBackgrounds, theme, showSearch };
 }
 
 export default function App() {

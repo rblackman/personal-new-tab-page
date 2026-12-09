@@ -80,10 +80,25 @@ export function settingsSyncBytes(settings: Settings): number {
 	return new TextEncoder().encode(settingsKey + JSON.stringify(stringifySettings(settings))).length;
 }
 
-export async function loadSettingsText(): Promise<string> {
+/**
+ * The settings exactly as stored, for parseSettings. Something other than text in storage stays as
+ * it is, so it reads as unreadable rather than as no links, which a save would take as leave to
+ * drop every icon or write over it.
+ */
+export async function loadStoredSettings(): Promise<unknown> {
 	const stored = await browser.storage.sync.get(settingsKey);
-	const raw = stored[settingsKey];
-	return typeof raw === "string" ? raw : "";
+	return stored[settingsKey];
+}
+
+/** Stored settings as text to show someone fixing them by hand. */
+export function settingsText(raw: unknown): string {
+	if (raw === undefined || raw === null) {
+		return "";
+	}
+	if (typeof raw === "string") {
+		return raw;
+	}
+	return JSON.stringify(raw) ?? String(raw);
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {

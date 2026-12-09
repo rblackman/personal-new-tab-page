@@ -84,8 +84,9 @@ each background uses a dark version with its own palette, set in `src/components
 After changing a background in `public/bg` or a palette, run `pnpm bg:dark` to remake the dark
 files.
 
-The JSON section copies the settings out as a backup and loads one back in. They look like this,
-where `icon` is the id of a stored icon:
+The JSON section copies the settings out as a backup and loads one back in. They look like this.
+An `icon` there comes from older versions and isn't used: each browser shows its own icon for the
+link's address.
 
 ```json
 [

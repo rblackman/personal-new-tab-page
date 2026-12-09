@@ -4,18 +4,16 @@ import { iconsAtom } from "../../state/atoms";
 import styles from "./icon.module.css";
 
 export interface IconProps {
-	/** Id of the link's icon in local storage. */
-	icon?: string | undefined;
-	/** The link's address; an icon stored for it stands in when the id isn't on this browser. */
+	/** The link's address; this browser's icon for it is shown (see icons/iconIds.ts). */
 	href: string;
 	/** The link's name; its first letter stands in when there is no icon. */
 	text: string;
 }
 
 /** Decorative: the link's name is right beside it, so screen readers skip it. */
-export default function Icon({ icon, href, text }: IconProps) {
+export default function Icon({ href, text }: IconProps) {
 	const icons = useAtomValue(iconsAtom);
-	const src = iconFor(icons, { href, icon });
+	const src = iconFor(icons, { href });
 	if (src) {
 		return <img className={styles.icon} src={src} alt="" width={28} height={28} />;
 	}

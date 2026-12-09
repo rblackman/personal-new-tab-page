@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Settings } from "../../storage/settings";
-import { addableUrl, columnChoices, columnWithLink, suggestedName, withIcon, withLink } from "./quickAdd.ts";
+import { addableUrl, columnChoices, columnWithLink, suggestedName, withLink } from "./quickAdd.ts";
 
 const titles = ["Links", "More links"] as const;
 
@@ -87,19 +87,5 @@ describe("withLink", () => {
 			{ title: "Links", links: [] },
 			{ title: "More links", links: [{ text: "Docs", href: "https://docs.example.com/" }] },
 		]);
-	});
-});
-
-describe("withIcon", () => {
-	it("gives the icon to the newest matching link without one", () => {
-		const added = withLink(settings, 1, { text: "Mail again", href: "https://mail.example.com/" }, titles);
-		const next = withIcon(added, "https://mail.example.com/", "icon2");
-		assert.equal(next[1]?.links[1]?.icon, "icon2");
-		assert.equal(next[0]?.links[0]?.icon, undefined);
-	});
-
-	it("leaves links that already have an icon", () => {
-		const next = withIcon(settings, "https://news.example.com/", "icon2");
-		assert.equal(next[1]?.links[0]?.icon, "icon1");
 	});
 });
