@@ -145,7 +145,11 @@ left behind by an edit, and copying it would put the wrong icon on the link. A b
 those versions shows letters until Find icons for links without one runs there once, and its next
 save drops the old entries. Every change to `linkIcons` runs under a Web Lock that every extension
 page shares. A save writes its icons, the settings and the prune as one step under it
-(`saveSettingsWithIcons`), so no other page's save lands in between and drops icons.
+(`saveSettingsWithIcons`), so no other page's save lands in between and drops icons. The options
+page writes the settings only when its links differ from what it loaded, compared in the form a
+save would write them (`normalizeSettings`). A save that only changed icons uses `saveIconsOnly`,
+which prunes against the links stored now, so an options page left open while another computer
+added or edited links never writes the old ones back.
 
 Saving keeps every icon for an address some link still has, so only removing the icon in the link
 dialog, or removing every link to that address, drops it. `linkIcons` is read entry by entry, so

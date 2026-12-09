@@ -9,6 +9,7 @@ import {
 	hrefProblem,
 	linksWithoutIcon,
 	moveLinks,
+	normalizeSettings,
 	putLink,
 	removeLink,
 	toDraft,
@@ -53,6 +54,20 @@ describe("toDraft and fromDraft", () => {
 		const [column] = toDraft([{ title: "A", links: [{ text: "X", href: "https://x.example", subLinks: [] }] }]);
 		assert.ok(column);
 		assert.deepEqual(fromDraft([column])[0]?.links[0], { text: "X", href: "https://x.example" });
+	});
+});
+
+describe("normalizeSettings", () => {
+	it("matches an unedited draft of one-column settings", () => {
+		// The popup's first link makes one column, and the draft pads it to two. That padding alone
+		// mustn't count as an edit, or an icon-only save would write the links back.
+		assert.deepEqual(fromDraft(toDraft(settings)), normalizeSettings(settings));
+		assert.notDeepEqual(fromDraft(toDraft(settings)), settings);
+	});
+
+	it("trims text the way a save would", () => {
+		const padded: Settings = [{ title: " Links ", links: [{ text: " Reddit ", href: "https://www.reddit.com/ " }] }];
+		assert.deepEqual(normalizeSettings(padded)[0]?.links[0], { text: "Reddit", href: "https://www.reddit.com/" });
 	});
 });
 

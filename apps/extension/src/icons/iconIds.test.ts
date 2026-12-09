@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
-import { iconFor, iconIdFor, iconIdsForAddresses, iconsToSave, pruneIcons, readIcons } from "./iconIds.ts";
+import { iconFor, iconIdFor, iconsToSave, pruneIcons, readIcons } from "./iconIds.ts";
 
 const reddit = "https://www.reddit.com/";
 const redditPng = "data:image/png;base64,AA";
@@ -128,34 +128,6 @@ describe("readIcons", () => {
 		assert.deepEqual(readIcons(undefined), {});
 		assert.deepEqual(readIcons("x"), {});
 		assert.deepEqual(readIcons([redditPng]), {});
-	});
-});
-
-describe("iconIdsForAddresses", () => {
-	it("leaves another site's id alone when a link names it", () => {
-		const gmail = "https://mail.google.com/";
-		const links = [
-			{ href: reddit, icon: iconIdFor(gmail) },
-			{ href: gmail, icon: iconIdFor(gmail) },
-		];
-		assert.deepEqual(iconIdsForAddresses(links, [reddit]), [iconIdFor(reddit)]);
-	});
-
-	it("names each address's id and every id a link to it names", () => {
-		const links = [
-			{ href: reddit, icon: "a1b2c3d4" },
-			{ href: " https://WWW.reddit.com ", icon: "0badf00d" },
-			{ href: "https://mail.google.com/", icon: "deadbeef" },
-		];
-		assert.deepEqual(
-			new Set(iconIdsForAddresses(links, [reddit])),
-			new Set([iconIdFor(reddit), "a1b2c3d4", "0badf00d"]),
-		);
-	});
-
-	it("covers both addresses when a link's address changed", () => {
-		const gmail = "https://mail.google.com/";
-		assert.deepEqual(new Set(iconIdsForAddresses([], [reddit, gmail])), new Set([iconIdFor(reddit), iconIdFor(gmail)]));
 	});
 });
 

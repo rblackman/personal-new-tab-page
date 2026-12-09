@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
-import { iconFor, iconIdFor, iconIdsForAddresses, iconsToSave, pruneIcons } from "../../icons/iconIds";
+import { iconFor, iconIdFor, iconsToSave, pruneIcons } from "../../icons/iconIds";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -32,6 +32,7 @@ import {
 	fromDraft,
 	linksWithoutIcon,
 	moveLinks,
+	normalizeSettings,
 	putLink,
 	removeColumn,
 	removeLink,
@@ -74,7 +75,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const initial = use(stored);
 	const [loaded] = useState(() => parseSettings(initial.text));
 	const [saved, setSaved] = useState<Saved>(() => ({
-		settings: loaded.settings,
+		settings: normalizeSettings(loaded.settings),
 		icons: pruneIcons(initial.icons, loaded.settings),
 		backgrounds: enabledBackgrounds(initial.hiddenBackgrounds),
 		theme: initial.theme,
@@ -106,7 +107,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const dirty =
 		brokenSaved ||
 		stringifySettings(settings) !== stringifySettings(saved.settings) ||
-		!sameIcons(pruneIcons(icons, settings), saved.icons) ||
+		// The saved icons can include ones for links another computer added since this page loaded.
+		!sameIcons(pruneIcons(icons, settings), pruneIcons(saved.icons, settings)) ||
 		removedIcons.length > 0 ||
 		backgrounds.join() !== saved.backgrounds.join() ||
 		theme !== saved.theme ||
@@ -147,9 +149,8 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 		if (iconChange.kind === "set") {
 			setIcons((current) => ({ ...current, [id]: iconChange.dataUrl }));
 		} else if (iconChange.kind === "remove") {
-			// Both addresses, in case it changed too, and every id another link to them names.
-			const links = columns.flatMap((column) => column.links);
-			const ids = iconIdsForAddresses(links, [editing.link.href, link.href]);
+			// Both addresses, in case it changed too. Ids no link's address has are pruned on save.
+			const ids = [...new Set([iconIdFor(editing.link.href), id])];
 			setIcons((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !ids.includes(key))));
 			setRemovedIcons((current) => [...new Set([...current, ...ids])]);
 		} else {

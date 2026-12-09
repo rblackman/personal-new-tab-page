@@ -72,23 +72,6 @@ function usedIconIds(links: IconLink[]): Set<string> {
 }
 
 /**
- * Every id an icon for these addresses may be stored under here: each address's own id and any id
- * a link to one of them names, such as an old random one. Removing an icon removes all of them.
- */
-export function iconIdsForAddresses(links: IconLink[], hrefs: string[]): string[] {
-	const addressIds = new Set(hrefs.map(iconIdFor));
-	// An `icon` that is another link's address id names that site's icon, not an old alias.
-	const otherIds = new Set(links.map((link) => iconIdFor(link.href)).filter((id) => !addressIds.has(id)));
-	const ids = new Set(addressIds);
-	for (const link of links) {
-		if (link.icon && addressIds.has(iconIdFor(link.href)) && !otherIds.has(link.icon)) {
-			ids.add(link.icon);
-		}
-	}
-	return [...ids];
-}
-
-/**
  * Only the icons for addresses some link still has, so removed links don't leave icons behind.
  * Icons stored under the random ids of versions before 1.0.1 go too.
  */
