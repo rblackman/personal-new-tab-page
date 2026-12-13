@@ -172,8 +172,8 @@ items.
   every shared icon.
 - New icons go in while they fit; nothing shared is pushed out to make room. A new icon that
   doesn't fit (or is over 4 KB) stays on its computer, and its address's old shared icon comes out
-  so it doesn't replace the new one. A removed shared icon drops a browser's icon only while that
-  icon is still the copy that was removed, so the new one stays. If sync storage can't be read or
+  so it doesn't replace the new one. A removed shared icon drops a browser's icon only when that
+  icon is the removed copy or another shared (WebP) copy, so a new PNG drawn here stays. If sync storage can't be read or
   written, the icon is still saved on this computer. If sharing fails, the icon is already saved locally, so the page falls back
   to this browser's icon or the letter.
 - Builds before shared icons ignore the `icon.` items and keep their own icons. A link's `icon` in the settings is a leftover from older

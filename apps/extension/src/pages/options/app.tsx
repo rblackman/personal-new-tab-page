@@ -253,7 +253,10 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
 			setBaseIcons(keptIcons);
-			setShared(await loadSyncedIcons());
+			// Saved already, so a failed read only leaves the sharing count as it was.
+			loadSyncedIcons().then(setShared, (error: unknown) => {
+				console.warn("Couldn't read the shared icons", error);
+			});
 			setRemovedIcons([]);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });

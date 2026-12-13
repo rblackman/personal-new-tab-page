@@ -10,6 +10,7 @@ import {
 	settleSavedIcons,
 	syncedIconId,
 	syncedIconKey,
+	webpIconPrefix,
 	withSyncedIcons,
 } from "../icons/syncedIcons";
 import { loadStoredSettings, parseSettings, type Settings, saveSettings } from "./settings";
@@ -165,8 +166,13 @@ function hasLinks(settings: Settings): boolean {
 
 /** The links as stored now, or undefined when they can't be read. */
 async function latestSettings(): Promise<Settings | undefined> {
-	const latest = parseSettings(await loadStoredSettings());
-	return latest.ok ? latest.settings : undefined;
+	try {
+		const latest = parseSettings(await loadStoredSettings());
+		return latest.ok ? latest.settings : undefined;
+	} catch (error) {
+		console.warn("Couldn't read the synced links", error);
+		return undefined;
+	}
 }
 
 /**
@@ -247,8 +253,9 @@ export async function saveSettingsWithIcons(
 /**
  * Applies shared icons that changed in sync storage to this browser's icons, for the background
  * worker. `changes` holds each changed sync item's new and old values. A shared icon replaces this
- * browser's icon for the address. A removed one drops this browser's icon only while it's still
- * the copy that was removed, so an icon saved here that didn't fit the sync budget stays. A change
+ * browser's icon for the address. A removed one drops this browser's icon when it's the copy that
+ * was removed or any other shared (WebP) copy, so an icon drawn here that didn't fit the sync
+ * budget stays. A change
  * that sync storage no longer holds by the time the lock is free is skipped, since a save here
  * replaced it meanwhile. Anything unusable is ignored, so this browser keeps what it has.
  */
@@ -282,7 +289,10 @@ export async function applySyncedIconChanges(
 			}
 			if (src !== undefined) {
 				next[id] = src;
-			} else if (old !== undefined && next[id] === old) {
+			} else if (next[id] !== undefined && (next[id] === old || next[id].startsWith(webpIconPrefix))) {
+				// A WebP icon only ever came from sync storage, so it goes too, even when a later copy
+				// of it was skipped as superseded; an icon drawn here (a PNG) stays unless it's the copy
+				// that was removed.
 				delete next[id];
 			}
 		}
