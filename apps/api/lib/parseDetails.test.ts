@@ -165,4 +165,16 @@ describe("parseInjuries", () => {
 			{ side: "away", player: "Doubt", status: "doubtful", reason: null },
 		]);
 	});
+
+	it("lists a player once, out if any row says so", () => {
+		const parsed = parseInjuries(
+			[
+				{ player: { id: 1, name: "Twice", type: "Questionable", reason: "Knock" }, team: team(47) },
+				{ player: { id: 1, name: "Twice", type: "Missing Fixture", reason: "Knee Injury" }, team: team(47) },
+				{ player: { id: 1, name: "Twice", type: "Questionable", reason: "Knock" }, team: team(47) },
+			],
+			sides,
+		);
+		assert.deepEqual(parsed, [{ side: "home", player: "Twice", status: "out", reason: "Knee Injury" }]);
+	});
 });
