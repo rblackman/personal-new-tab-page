@@ -56,8 +56,10 @@ the match schedule says nothing will change:
 
 When cached data goes stale, only one function instance refreshes it: it claims a short lease in
 the Runtime Cache, and instances that lose the claim wait up to a few seconds for its result instead
-of calling upstream themselves. Upstream requests time out after 6 seconds, inside the function's 10
-second limit, so a hung request still falls back to stale data.
+of calling upstream themselves. The claim re-reads the data, so an instance that lost a race doesn't
+refresh what another just saved. Each request has a 7 second budget for upstream calls and waits
+(`lib/deadline.ts`), and each call times out after at most 6 seconds, so a hung request still leaves
+time inside the function's 10 second limit to fall back to stale data and save the backoff.
 
 If API-Football fails or the quota runs out, the last good data is served and upstream is retried
 after 15 minutes. The response's `refreshAfter` tells the extension when to poll next (between 5

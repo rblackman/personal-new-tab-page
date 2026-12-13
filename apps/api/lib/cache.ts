@@ -1,5 +1,6 @@
 import { getCache } from "@vercel/functions";
 import "server-only";
+import { timeLeft } from "./deadline";
 
 // Vercel's Runtime Cache is shared by every function instance in a region, so a cold
 // start no longer means a fresh upstream request. Outside Vercel it falls back to memory.
@@ -13,10 +14,12 @@ const retryAfterErrorSeconds = 15 * 60;
 const leaseSeconds = 60;
 /** How long to wait after claiming a lease before checking that the claim stuck. */
 const leaseSettleMs = 250;
-/** How long an instance that lost the lease waits for the winner's data. Two waits (fixtures, then
- * the table) must fit in the function's 10 second limit. */
+/** How long an instance that lost the lease waits for the winner's data, cut to the request's
+ * deadline (see deadline.ts). */
 const followerWaitMs = 3_500;
 const followerPollMs = 500;
+
+type Lease = { key: string; token: string };
 
 type Entry<T> = {
 	value: T;
@@ -73,33 +76,40 @@ function sleep(ms: number): Promise<void> {
  *
  * Leases skip the local fallback in `readValue`, which never expires and would hold them for good.
  */
-async function claimLease(key: string): Promise<boolean> {
+async function claimLease(key: string): Promise<Lease | null> {
 	const leaseKey = `lease:${key}`;
 	const token = crypto.randomUUID();
 	try {
 		if (await runtimeCache.get(leaseKey)) {
-			return false;
+			return null;
 		}
 		await runtimeCache.set(leaseKey, token, { ttl: leaseSeconds, name: leaseKey });
 		await sleep(leaseSettleMs);
-		return (await runtimeCache.get(leaseKey)) === token;
+		return (await runtimeCache.get(leaseKey)) === token ? { key, token } : null;
 	} catch (error) {
 		console.warn("Runtime cache lease failed, refreshing anyway", { key, error });
-		return true;
+		return { key, token };
 	}
 }
 
-async function releaseLease(key: string): Promise<void> {
+/** Deletes the lease only if it's still this instance's, so a late release can't drop another's claim. */
+async function releaseLease(lease: Lease | null): Promise<void> {
+	if (!lease) {
+		return;
+	}
+	const leaseKey = `lease:${lease.key}`;
 	try {
-		await runtimeCache.delete(`lease:${key}`);
+		if ((await runtimeCache.get(leaseKey)) === lease.token) {
+			await runtimeCache.delete(leaseKey);
+		}
 	} catch (error) {
-		console.warn("Runtime cache lease release failed", { key, error });
+		console.warn("Runtime cache lease release failed", { key: lease.key, error });
 	}
 }
 
 /** Waits briefly for the instance holding the lease to save newer data, or to back off after an error. */
 async function waitForLeaseHolder<T>(key: string, previous: Entry<T>): Promise<Entry<T> | null> {
-	const deadline = Date.now() + followerWaitMs;
+	const deadline = Date.now() + timeLeft(followerWaitMs);
 	while (Date.now() < deadline) {
 		await sleep(followerPollMs);
 		const latest = await readValue<Entry<T>>(key);
@@ -137,12 +147,24 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 	}
 
 	// With data to fall back on, only one instance refreshes; the rest wait for its result.
-	if (entry && !(await claimLease(key))) {
-		const latest = await waitForLeaseHolder(key, entry);
-		if (latest) {
-			return toCached(latest, Date.now() >= latest.freshUntil);
+	let lease: Lease | null = null;
+	if (entry) {
+		lease = await claimLease(key);
+		if (!lease) {
+			const latest = await waitForLeaseHolder(key, entry);
+			if (latest) {
+				return toCached(latest, Date.now() >= latest.freshUntil);
+			}
+			return toCached({ ...entry, retryAfter: Date.now() + leaseSeconds * 1000 }, true);
 		}
-		return toCached({ ...entry, retryAfter: Date.now() + leaseSeconds * 1000 }, true);
+
+		// Another instance may have refreshed or backed off between the first read and the claim.
+		const latest = await readValue<Entry<T>>(key);
+		const settled = Date.now();
+		if (latest && (settled < latest.freshUntil || (latest.retryAfter !== null && settled < latest.retryAfter))) {
+			await releaseLease(lease);
+			return toCached(latest, settled >= latest.freshUntil);
+		}
 	}
 
 	try {
@@ -155,9 +177,7 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 			retryAfter: null,
 		};
 		await writeEntry(key, fresh);
-		if (entry) {
-			await releaseLease(key);
-		}
+		await releaseLease(lease);
 		return toCached(fresh, false);
 	} catch (error) {
 		if (!entry) {
@@ -165,9 +185,9 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 		}
 
 		console.error("Upstream refresh failed, serving stale data", { key, error });
-		const backedOff: Entry<T> = { ...entry, retryAfter: now + retryAfterErrorSeconds * 1000 };
+		const backedOff: Entry<T> = { ...entry, retryAfter: Date.now() + retryAfterErrorSeconds * 1000 };
 		await writeEntry(key, backedOff);
-		await releaseLease(key);
+		await releaseLease(lease);
 		return toCached(backedOff, true);
 	}
 }

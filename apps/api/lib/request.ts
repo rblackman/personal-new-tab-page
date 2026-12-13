@@ -15,17 +15,21 @@ import {
 	buildSeasonFixturesUrl,
 	buildTableUrl,
 } from "./buildUrl";
+import { timeLeft } from "./deadline";
 import { recordUpstreamCall } from "./quota";
 
 const apiKey = process.env.THIRD_PARTY_API_KEY ?? throwError("Missing THIRD_PARTY_API_KEY");
 const host = process.env.THIRD_PARTY_API_HOST ?? throwError("Missing THIRD_PARTY_API_HOST");
 export const useSample = process.env.USE_SAMPLE_DATA === "true";
 /**
- * Kept well under the function's 10 second limit. A request still waiting at that limit is killed
- * along with the function, so the stale-data fallback and its backoff never run and the next
- * request tries upstream again.
+ * Kept well under the function's 10 second limit, and cut to the time left in the request's
+ * deadline (see deadline.ts). A request still waiting at that limit is killed along with the
+ * function, so the stale-data fallback and its backoff never run and the next request tries
+ * upstream again.
  */
 const timeoutMs = 6_000;
+/** Less time than this left isn't worth an upstream call; fail and serve stale data instead. */
+const minimumTimeoutMs = 500;
 
 /** The sample files are from early November 2023; pretend it's then when using them. */
 export const sampleNow = new Date("2023-11-01T12:00:00Z");
@@ -49,6 +53,11 @@ function hasErrors(errors: ThirdPartyResponse<unknown>["errors"]): boolean {
 }
 
 async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T>> {
+	const timeout = timeLeft(timeoutMs);
+	if (timeout < minimumTimeoutMs) {
+		throw new UpstreamError("No time left in this request for an upstream call", 504);
+	}
+
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -60,7 +69,7 @@ async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T>> {
 			},
 			// Caching happens in cache.ts, where freshness follows the match schedule.
 			cache: "no-store",
-			signal: AbortSignal.timeout(timeoutMs),
+			signal: AbortSignal.timeout(timeout),
 		});
 	} catch (error) {
 		await recordUpstreamCall(url, null);
