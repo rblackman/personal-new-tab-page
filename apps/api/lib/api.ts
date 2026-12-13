@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import "server-only";
 import getSeason, { leagueId, teamId } from "./buildUrl";
 import { type Cached, cachedLoad } from "./cache";
+import { requestBudgetMs, withDeadline } from "./deadline";
 import { parseForm } from "./parseForm";
 import { parsePreviousMatches, parseUpcomingMatches } from "./parseMatches";
 import parseTable from "./parseTable";
@@ -54,7 +55,11 @@ async function previousWithTopUp(season: number, matches: Match[], nowSeconds: n
 	}
 }
 
-async function getData(): Promise<ApiResponse> {
+function getData(): Promise<ApiResponse> {
+	return withDeadline(requestBudgetMs, buildData);
+}
+
+async function buildData(): Promise<ApiResponse> {
 	const nowSeconds = scheduleNow();
 	const season = getSeason(new Date(nowSeconds * 1000));
 
