@@ -36,7 +36,8 @@ describe("options page", () => {
 		assert.ok(stops.length > 0, "Tab reached no control on the page");
 		const names = stops.map((stop) => stop.name).join("\n");
 		assert.match(names, /Match system|Light|Dark/, "Tab never reached the theme choices");
-		assert.match(names, /Save/, "Tab never reached the Save button");
+		// Save stays disabled until something changes, so the last control on the page is the backup one.
+		assert.match(names, /Back up or restore as JSON/, "Tab never reached the last control on the page");
 		const noIndicator = stops.filter((stop) => !stop.indicator).map((stop) => stop.name);
 		assert.deepEqual(noIndicator, [], "These show no focus outline");
 		const covered = stops.filter((stop) => !stop.visible).map((stop) => stop.name);
