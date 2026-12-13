@@ -194,7 +194,7 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 
 /**
  * Waits for another request's load of `key`, but only as long as this request's deadline allows.
- * Past that, serves the cached copy if there is one (marked stale) and leaves the other load running.
+ * Past that, serves the cached copy if there is one, or fails, and leaves the other load running.
  */
 async function joinInFlight<T>(key: string, existing: Promise<Cached<T>>): Promise<Cached<T>> {
 	const waitMs = timeLeft(Number.POSITIVE_INFINITY);
@@ -223,7 +223,7 @@ async function joinInFlight<T>(key: string, existing: Promise<Cached<T>>): Promi
 		}
 		return toCached({ ...entry, retryAfter: entry.retryAfter ?? now + leaseSeconds * 1000 }, true);
 	}
-	return existing;
+	throw new Error(`Ran out of time waiting for another request's load of ${key}`);
 }
 
 /**
