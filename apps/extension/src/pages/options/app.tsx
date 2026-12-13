@@ -237,10 +237,10 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 						}),
 						{ intended, removed },
 					)) ?? {})
-				: await saveIconsOnly(
-						(current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest),
-						{ intended, removed },
-					);
+				: await saveIconsOnly((current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest), {
+						intended,
+						removed,
+					});
 			if (backgrounds.join() !== saved.backgrounds.join()) {
 				await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			}
