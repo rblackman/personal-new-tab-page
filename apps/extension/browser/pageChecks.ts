@@ -24,8 +24,9 @@ export interface ContrastProblem {
 /**
  * Finds visible text whose contrast with what's behind it is under WCAG AA (4.5:1, or 3:1 for large
  * text). Backgrounds are composited from the text up through its ancestors. Where an ancestor has a
- * background image (the page's patterns), the colors under it are unknown, so the text has to pass
- * over both black and white. Cards are nearly opaque, so that's a fair test for text on a card.
+ * background image file (the page's patterns), the colors under it are unknown, so the text has to
+ * pass over both black and white. Cards are nearly opaque, so that's a fair test for text on a card.
+ * Gradients are left out: here they only draw thin bars, like the stat bars under a label.
  */
 export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 	return page.evaluate(() => {
@@ -76,7 +77,7 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 				if (color[3] >= 1) {
 					return { colors, image: false };
 				}
-				if (style.backgroundImage !== "none") {
+				if (style.backgroundImage.includes("url(")) {
 					return { colors, image: true };
 				}
 			}
@@ -152,6 +153,29 @@ export interface Overflow {
 	scrollHeight: number;
 	innerWidth: number;
 	innerHeight: number;
+}
+
+/** The elements that reach furthest past the window's right edge, for a message about sideways scrolling. */
+export function widestElements(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const describe = (element: Element) => {
+			const classes = [...element.classList].map((name) => `.${name}`).join("");
+			return `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ""}${classes}`;
+		};
+		const wide: { name: string; right: number }[] = [];
+		for (const element of document.body.querySelectorAll("*")) {
+			const { right } = element.getBoundingClientRect();
+			// Only the outermost element past the edge, not every child inside it.
+			const parentRight = element.parentElement?.getBoundingClientRect().right ?? 0;
+			if (right > window.innerWidth + 1 && parentRight <= window.innerWidth + 1) {
+				wide.push({ name: describe(element), right: Math.round(right) });
+			}
+		}
+		return wide
+			.sort((a, b) => b.right - a.right)
+			.slice(0, 5)
+			.map(({ name, right }) => `${name} (right edge at ${right}px)`);
+	});
 }
 
 export function overflow(page: Page): Promise<Overflow> {

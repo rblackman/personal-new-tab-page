@@ -64,14 +64,15 @@ describe("options page", () => {
 	it("saves a theme that an open new tab page then shows", async () => {
 		const newTab = await openNewTab(extension, { viewport: window, colorScheme: "light" });
 		const options = await openOptions();
-		await options.getByRole("radio", { name: "Dark" }).check();
+		// The radio's input sits under its label, which takes the click, as it does for a person.
+		await options.getByText("Dark", { exact: true }).click();
 		assert.equal(await options.evaluate(() => document.documentElement.dataset.theme), "dark");
 		await options.getByRole("button", { name: "Save" }).click();
 		await options.getByText("Saved.").waitFor();
 		await newTab.waitForFunction(() => document.documentElement.dataset.theme === "dark", undefined, {
 			timeout: 3000,
 		});
-		await options.getByRole("radio", { name: "Match system" }).check();
+		await options.getByText("Match system", { exact: true }).click();
 		await options.getByRole("button", { name: "Save" }).click();
 		await options.getByText("Saved.").waitFor();
 		await newTab.close();
