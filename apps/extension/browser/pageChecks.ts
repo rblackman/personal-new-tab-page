@@ -127,9 +127,20 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 					]
 				: [[255, 255, 255, 1]];
 			let worst = Number.POSITIVE_INFINITY;
-			for (const base of bases) {
-				const background = colors.reduceRight<Rgba>((under, layer) => over(layer, under), base);
+			const backgrounds = bases.map((base) => colors.reduceRight<Rgba>((under, layer) => over(layer, under), base));
+			for (const background of backgrounds) {
 				worst = Math.min(worst, ratio(over(parse(color), background), background));
+			}
+			// Over an image, the background can be anything between what it is over black and over white.
+			// Black and white aren't the worst case: when solid text's own luminance falls in that range,
+			// some pixel could match it.
+			const textColor = parse(color);
+			if (image && textColor[3] >= 1) {
+				const [lo, hi] = backgrounds.map(luminance).sort((a, b) => a - b) as [number, number];
+				const own = luminance(textColor);
+				if (own >= lo && own <= hi) {
+					worst = 1;
+				}
 			}
 			if (worst < needed) {
 				problems.push({ text: text.trim().slice(0, 40), ratio: Math.round(worst * 100) / 100, needed, color });
@@ -272,8 +283,9 @@ export function focusStop(page: Page): Promise<FocusStop | null> {
 }
 
 /**
- * Presses Tab from the top of the page until focus leaves it or comes back round, and returns every
- * stop. Stops after `limit` presses, which would mean focus is stuck.
+ * Presses Tab from the top of the page until focus leaves it or comes back round to the first stop,
+ * and returns every stop. `stuck` is true when focus comes back to any other stop, which means a loop
+ * that leaves later controls out of reach, or when it's still going after `limit` presses.
  */
 export async function tabThrough(page: Page, limit = 120): Promise<{ stops: FocusStop[]; stuck: boolean }> {
 	await page.evaluate(() => {
@@ -288,19 +300,25 @@ export async function tabThrough(page: Page, limit = 120): Promise<{ stops: Focu
 	const stops: FocusStop[] = [];
 	for (let press = 0; press < limit; press++) {
 		await page.keyboard.press("Tab");
-		// Marks each element as it's reached, so coming back to one means focus has gone round.
-		const again = await page.evaluate(() => {
+		// Numbers each element as it's reached. Coming back to the first means focus has gone round;
+		// coming back to a later one means it's caught in a loop.
+		const again = await page.evaluate((count) => {
 			const active = document.activeElement;
 			if (!active || active === document.body) {
-				return false;
+				return null;
 			}
-			const seen = active.hasAttribute("data-tab-stop");
-			active.setAttribute("data-tab-stop", "");
+			const seen = active.getAttribute("data-tab-stop");
+			if (seen === null) {
+				active.setAttribute("data-tab-stop", String(count));
+			}
 			return seen;
-		});
+		}, stops.length);
 		const stop = await focusStop(page);
-		if (stop === null || again) {
+		if (stop === null || again === "0") {
 			return { stops, stuck: false };
+		}
+		if (again !== null) {
+			return { stops, stuck: true };
 		}
 		stops.push(stop);
 	}

@@ -32,8 +32,11 @@ describe("options page", () => {
 	it("reaches every control with Tab, with focus always shown and on screen", async () => {
 		const page = await openOptions();
 		const { stops, stuck } = await tabThrough(page, 200);
-		assert.equal(stuck, false, "Focus never left the page or came round, so it's stuck");
+		assert.equal(stuck, false, "Focus got caught in a loop or never left the page");
 		assert.ok(stops.length > 0, "Tab reached no control on the page");
+		const names = stops.map((stop) => stop.name).join("\n");
+		assert.match(names, /Match system|Light|Dark/, "Tab never reached the theme choices");
+		assert.match(names, /Save/, "Tab never reached the Save button");
 		const noIndicator = stops.filter((stop) => !stop.indicator).map((stop) => stop.name);
 		assert.deepEqual(noIndicator, [], "These show no focus outline");
 		const covered = stops.filter((stop) => !stop.visible).map((stop) => stop.name);

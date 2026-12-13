@@ -106,7 +106,7 @@ describe("keyboard", () => {
 	it("reaches every control with Tab, with focus always shown and on screen", async () => {
 		const page = await openNewTab(extension, { viewport: laptopWindows[0] });
 		const { stops, stuck } = await tabThrough(page);
-		assert.equal(stuck, false, "Focus never left the page or came round, so it's stuck");
+		assert.equal(stuck, false, "Focus got caught in a loop or never left the page");
 		const names = stops.map((stop) => stop.name).join("\n");
 		assert.match(names, /Search/, "Tab never reached the search box");
 		assert.match(names, /Mail"/, "Tab never reached the links");
