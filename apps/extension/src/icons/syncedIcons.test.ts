@@ -211,6 +211,16 @@ describe("settleSavedIcons", () => {
 		assert.deepEqual(settled, { icons: { a: png("A2"), b: png("B") }, share: ["a"], removed: [] });
 	});
 
+	it("keeps what's stored for an icon the save didn't mean to change", () => {
+		const settled = settleSavedIcons({
+			before: { a: webp("A2") },
+			after: { a: webp("A1") },
+			intended: [],
+			synced: { a: webp("A2") },
+		});
+		assert.deepEqual(settled, { icons: { a: webp("A2") }, share: [], removed: [] });
+	});
+
 	it("doesn't bring back an icon another computer removed since the page loaded", () => {
 		const settled = settleSavedIcons({ before: {}, after: { a: webp("A") }, intended: [], synced: {} });
 		assert.deepEqual(settled, { icons: {}, share: [], removed: [] });

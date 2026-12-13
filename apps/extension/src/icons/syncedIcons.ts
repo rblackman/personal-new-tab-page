@@ -187,6 +187,7 @@ export function settleSavedIcons({ before, after, intended, synced, seed = false
 	const share: string[] = [];
 	for (const [id, src] of Object.entries(after)) {
 		const shared = synced[id];
+		const stored = before[id];
 		if (meant.has(id)) {
 			if (shared !== undefined && (seed || isStaleSharedCopy(id, src, synced))) {
 				icons[id] = shared;
@@ -194,8 +195,9 @@ export function settleSavedIcons({ before, after, intended, synced, seed = false
 				icons[id] = src;
 				share.push(id);
 			}
-		} else if (before[id] !== undefined) {
-			icons[id] = src;
+		} else if (stored !== undefined) {
+			// Not part of the save, so what's stored stays, even if the page held an older copy.
+			icons[id] = stored;
 		} else if (shared !== undefined) {
 			// Gone from this browser since the page loaded, because it changed elsewhere: follow sync.
 			icons[id] = shared;
