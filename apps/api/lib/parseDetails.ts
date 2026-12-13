@@ -79,11 +79,14 @@ function eventKind(event: ThirdPartyEvent): MatchEventKind | null {
 	return null;
 }
 
-function playerKey(id: number | null, name: string | null): string | null {
-	if (id !== null) {
-		return `id:${id}`;
+type Person = { id: number | null; name: string | null };
+
+/** By id when both have one, as upstream's events can leave it out; otherwise by name. */
+function samePerson(a: Person, b: Person): boolean {
+	if (a.id !== null && b.id !== null) {
+		return a.id === b.id;
 	}
-	return name === null ? null : `name:${name}`;
+	return a.name !== null && a.name === b.name;
 }
 
 function sameTime(a: ThirdPartyEvent, b: ThirdPartyEvent): boolean {
@@ -101,16 +104,12 @@ function secondBookings(events: ThirdPartyEvent[]): { reds: Set<ThirdPartyEvent>
 	const cards = events.filter((event) => event.type.toLowerCase() === "card");
 
 	for (const red of cards) {
-		const key = playerKey(red.player.id, red.player.name);
-		if (key === null || eventKind(red) !== "redCard") {
+		if (eventKind(red) !== "redCard") {
 			continue;
 		}
 		// Names stand in for missing ids and can repeat across teams, so only the same team counts.
 		const booked = cards.filter(
-			(card) =>
-				eventKind(card) === "yellowCard" &&
-				card.team.id === red.team.id &&
-				playerKey(card.player.id, card.player.name) === key,
+			(card) => eventKind(card) === "yellowCard" && card.team.id === red.team.id && samePerson(card.player, red.player),
 		);
 		const second = booked.find((card) => sameTime(card, red));
 		if (second && booked.length >= 2) {
@@ -120,16 +119,6 @@ function secondBookings(events: ThirdPartyEvent[]): { reds: Set<ThirdPartyEvent>
 	}
 
 	return { reds, yellows };
-}
-
-type Person = { id: number | null; name: string | null };
-
-/** By id when both have one, as upstream's events can leave it out; otherwise by name. */
-function samePerson(a: Person, b: Person): boolean {
-	if (a.id !== null && b.id !== null) {
-		return a.id === b.id;
-	}
-	return a.name !== null && a.name === b.name;
 }
 
 /** Who is on the pitch for one team, and who on the bench hasn't come on yet. */
@@ -312,25 +301,31 @@ export function parseLineups(match: MatchWithDetails, sides: Sides): { home: Lin
  * the rows disagree, "out" wins over "doubtful", as the firmer of the two.
  */
 export function parseInjuries(rows: ThirdPartyInjury[], sides: Sides): Injury[] {
-	const injuries = new Map<string, Injury>();
+	const injuries: { teamId: number; person: Person; injury: Injury }[] = [];
 	for (const { player, team } of rows) {
 		const side = sideOf(team.id, sides);
-		const key = playerKey(player.id, player.name);
-		if (side === null || key === null) {
+		if (side === null) {
 			continue;
 		}
+		const person: Person = { id: player.id, name: player.name };
 		const injury: Injury = {
 			side,
 			player: decodeEntities(player.name),
 			status: player.type.toLowerCase() === "questionable" ? "doubtful" : "out",
 			reason: player.reason ?? null,
 		};
-		const seen = injuries.get(`${team.id}:${key}`);
-		if (!seen || (seen.status === "doubtful" && injury.status === "out")) {
-			injuries.set(`${team.id}:${key}`, injury);
+		const seen = injuries.find((entry) => entry.teamId === team.id && samePerson(entry.person, person));
+		if (!seen) {
+			injuries.push({ teamId: team.id, person, injury });
+			continue;
+		}
+		// A row without an id still matches later rows by the id another row gave.
+		seen.person.id ??= person.id;
+		if (seen.injury.status === "doubtful" && injury.status === "out") {
+			seen.injury = injury;
 		}
 	}
-	return [...injuries.values()];
+	return injuries.map(({ injury }) => injury);
 }
 
 export function sidesOf(match: MatchWithDetails): Sides {
