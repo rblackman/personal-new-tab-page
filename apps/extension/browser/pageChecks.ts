@@ -23,10 +23,12 @@ export interface ContrastProblem {
 
 /**
  * Finds visible text whose contrast with what's behind it is under WCAG AA (4.5:1, or 3:1 for large
- * text). Backgrounds are composited from the text up through its ancestors. Where an ancestor has a
- * background image file (the page's patterns), the colors under it are unknown, so the text has to
- * pass over both black and white. Cards are nearly opaque, so that's a fair test for text on a card.
- * Gradients are left out: here they only draw thin bars, like the stat bars under a label.
+ * text). That covers text nodes, aria-hidden ones included since they still show, and the values and
+ * placeholders of text fields. Backgrounds are composited from the text up through its ancestors.
+ * Where an element has a background image file (the page's patterns), the colors under it are
+ * unknown, so the text has to pass over both black and white. Cards are nearly opaque, so that's a
+ * fair test for text on a card. Gradients are left out: here they only draw thin bars, like the stat
+ * bars under a label.
  */
 export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 	return page.evaluate(() => {
@@ -70,6 +72,10 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 			const colors: Rgba[] = [];
 			for (let node: Element | null = element; node; node = node.parentElement) {
 				const style = getComputedStyle(node);
+				// An element's image is painted over its own color, so it hides that color too.
+				if (style.backgroundImage.includes("url(")) {
+					return { colors, image: true };
+				}
 				const color = parse(style.backgroundColor);
 				if (color[3] > 0) {
 					colors.push(color);
@@ -77,13 +83,11 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 				if (color[3] >= 1) {
 					return { colors, image: false };
 				}
-				if (style.backgroundImage.includes("url(")) {
-					return { colors, image: true };
-				}
 			}
 			return { colors, image: false };
 		};
 
+		// aria-hidden only hides text from screen readers, so it isn't a reason to skip text here.
 		const hidden = (element: Element) => {
 			for (let node: Element | null = element; node; node = node.parentElement) {
 				const style = getComputedStyle(node);
@@ -91,8 +95,7 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 					style.visibility === "hidden" ||
 					style.display === "none" ||
 					Number(style.opacity) === 0 ||
-					style.clipPath === "inset(50%)" ||
-					node.getAttribute("aria-hidden") === "true"
+					style.clipPath === "inset(50%)"
 				) {
 					return true;
 				}
@@ -101,21 +104,15 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 		};
 
 		const problems: ContrastProblem[] = [];
-		const seen = new Set<Element>();
-		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-			const element = node.parentElement;
-			if (!element || seen.has(element) || !node.textContent?.trim()) {
-				continue;
-			}
-			seen.add(element);
+		/** Checks one piece of text drawn in `color` on `element`. */
+		const check = (element: Element, text: string, color: string) => {
 			const box = element.getBoundingClientRect();
 			if (box.width === 0 || box.height === 0 || hidden(element)) {
-				continue;
+				return;
 			}
 			// Disabled controls are exempt from the contrast rule.
 			if (element.closest(":disabled, [aria-disabled='true'], [data-disabled]")) {
-				continue;
+				return;
 			}
 			const style = getComputedStyle(element);
 			const size = Number.parseFloat(style.fontSize);
@@ -132,16 +129,38 @@ export function contrastProblems(page: Page): Promise<ContrastProblem[]> {
 			let worst = Number.POSITIVE_INFINITY;
 			for (const base of bases) {
 				const background = colors.reduceRight<Rgba>((under, layer) => over(layer, under), base);
-				const text = over(parse(style.color), background);
-				worst = Math.min(worst, ratio(text, background));
+				worst = Math.min(worst, ratio(over(parse(color), background), background));
 			}
 			if (worst < needed) {
-				problems.push({
-					text: (node.textContent ?? "").trim().slice(0, 40),
-					ratio: Math.round(worst * 100) / 100,
-					needed,
-					color: style.color,
-				});
+				problems.push({ text: text.trim().slice(0, 40), ratio: Math.round(worst * 100) / 100, needed, color });
+			}
+		};
+
+		const seen = new Set<Element>();
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const element = node.parentElement;
+			const text = node.textContent ?? "";
+			if (!element || seen.has(element) || !text.trim()) {
+				continue;
+			}
+			seen.add(element);
+			check(element, text, getComputedStyle(element).color);
+		}
+
+		// A field's value and placeholder aren't text nodes, so the walk above never meets them.
+		const textTypes = new Set(["text", "search", "email", "url", "tel", "number", "password"]);
+		for (const field of document.querySelectorAll("input, textarea")) {
+			if (field instanceof HTMLInputElement && !textTypes.has(field.type)) {
+				continue;
+			}
+			if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
+				continue;
+			}
+			if (field.value.trim()) {
+				check(field, field.value, getComputedStyle(field).color);
+			} else if (field.placeholder.trim()) {
+				check(field, field.placeholder, getComputedStyle(field, "::placeholder").color);
 			}
 		}
 		return problems;
@@ -190,7 +209,7 @@ export function overflow(page: Page): Promise<Overflow> {
 export interface FocusStop {
 	/** Role or tag and accessible text, for messages. */
 	name: string;
-	/** An outline or box shadow shows on the element or the label around it. */
+	/** An outline or box shadow shows on the element, or an outline on the label or track drawn for it. */
 	indicator: boolean;
 	/** The element's middle is on screen and nothing else is drawn on top of it. */
 	visible: boolean;
@@ -211,19 +230,35 @@ export function focusStop(page: Page): Promise<FocusStop | null> {
 			"";
 		const name = `${active.getAttribute("role") ?? active.tagName.toLowerCase()} "${label.trim().slice(0, 40)}"`;
 
-		// react-aria hides a radio or checkbox's real input and draws focus on its label instead.
-		const drawn = active.closest("[data-focus-visible]") ?? active;
+		// An outline on a clipped element can't be seen, so it doesn't count as a ring.
+		const clipped = (element: Element) => {
+			const style = getComputedStyle(element);
+			const box = element.getBoundingClientRect();
+			return (
+				style.clipPath === "inset(50%)" ||
+				style.clip === "rect(0px, 0px, 0px, 0px)" ||
+				box.width <= 1 ||
+				box.height <= 1
+			);
+		};
 		const outlined = (element: Element) => {
 			const style = getComputedStyle(element);
-			return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 1;
+			return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 1 && !clipped(element);
 		};
-		// A field can leave the ring to the box around it (the search form uses :has()). Ancestors
-		// count for outlines only, since cards always have a box shadow.
-		const ancestors = [active.parentElement, active.parentElement?.parentElement].filter(
-			(element): element is HTMLElement => element instanceof HTMLElement,
-		);
-		const indicator =
-			outlined(drawn) || outlined(active) || getComputedStyle(active).boxShadow !== "none" || ancestors.some(outlined);
+		// react-aria hides a radio, checkbox or switch's real input and draws focus on its label, or on a
+		// part inside the label like the switch's track.
+		const drawn = active.closest("[data-focus-visible]") ?? active;
+		const drawnParts = drawn === active ? [] : [drawn, ...drawn.querySelectorAll("*")];
+		const own = clipped(active)
+			? false
+			: outlined(active) ||
+				getComputedStyle(active).boxShadow !== "none" ||
+				// A field can leave the ring to the box around it (the search form uses :has()). Ancestors
+				// count for outlines only, since cards always have a box shadow.
+				[active.parentElement, active.parentElement?.parentElement].some(
+					(element) => element instanceof HTMLElement && outlined(element),
+				);
+		const indicator = own || drawnParts.some(outlined);
 
 		const box = drawn.getBoundingClientRect();
 		const x = box.left + box.width / 2;

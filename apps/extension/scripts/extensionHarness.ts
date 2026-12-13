@@ -13,6 +13,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium, type Page, type Worker } from "playwright";
+import { iconIdFor } from "../src/icons/iconIds.ts";
 
 /** Must match the WXT_API_ORIGIN the extension was built with. */
 export const fakeApiOrigin = process.env.SCREENSHOT_API_ORIGIN ?? "https://api.screenshots.invalid";
@@ -186,11 +187,14 @@ async function seedStorage(worker: Worker, { background, theme = "system" }: See
 		title: list.title,
 		links: list.links.map((link) => {
 			const slug = link.text.toLowerCase();
-			icons.push({ id: `sample-${slug}`, letter: link.text.charAt(0), color: link.color });
+			const href = `https://example.com/${slug}`;
+			// The page looks a link's icon up by an id made from its address, not by the synced `icon`.
+			const icon = iconIdFor(href);
+			icons.push({ id: icon, letter: link.text.charAt(0), color: link.color });
 			return {
 				text: link.text,
-				href: `https://example.com/${slug}`,
-				icon: `sample-${slug}`,
+				href,
+				icon,
 				...("subLinks" in link
 					? {
 							subLinks: link.subLinks.map((text) => ({
@@ -283,7 +287,12 @@ export async function launchExtension(options: LaunchOptions): Promise<Extension
 		timezoneId: "America/New_York",
 		colorScheme: options.colorScheme ?? "light",
 		args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
+		timeout: 60_000,
 	});
+	// node:test has no Playwright Test deadlines, so a wait for something that never shows would hang
+	// until CI cancels the job. This makes it fail instead, and the screenshots and uploads still run.
+	context.setDefaultTimeout(15_000);
+	context.setDefaultNavigationTimeout(30_000);
 
 	// Store reviewers open the extension's errors page, so report anything the pages log.
 	const problems: string[] = [];

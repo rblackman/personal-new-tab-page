@@ -33,6 +33,7 @@ describe("options page", () => {
 		const page = await openOptions();
 		const { stops, stuck } = await tabThrough(page, 200);
 		assert.equal(stuck, false, "Focus never left the page or came round, so it's stuck");
+		assert.ok(stops.length > 0, "Tab reached no control on the page");
 		const noIndicator = stops.filter((stop) => !stop.indicator).map((stop) => stop.name);
 		assert.deepEqual(noIndicator, [], "These show no focus outline");
 		const covered = stops.filter((stop) => !stop.visible).map((stop) => stop.name);
