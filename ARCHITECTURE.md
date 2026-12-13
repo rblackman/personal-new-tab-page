@@ -21,7 +21,8 @@ Core principle:
 │   │   ├── app/api/match/[id]/ GET: one match's details (result) or preview (upcoming), on demand
 │   │   ├── lib/                server code: upstream requests, cache, schedule, parsing
 │   │   ├── helpers/            API key check and small utilities
-│   │   └── sampleData/         saved upstream responses for local work and CI
+│   │   ├── sampleData/         saved upstream responses for local work and CI
+│   │   └── testData/           real upstream responses the parsing tests run against
 │   └── extension/              Chrome/Edge extension built with WXT
 │       ├── wxt.config.ts       the manifest (permissions, CSP, API host) and build settings
 │       └── src/

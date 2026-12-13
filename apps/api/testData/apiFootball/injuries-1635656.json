@@ -1,0 +1,927 @@
+{
+	"get": "injuries",
+	"parameters": {
+		"fixture": "1635656"
+	},
+	"results": 34,
+	"response": [
+		{
+			"player": {
+				"id": 507527,
+				"name": "Gabriel Mec",
+				"type": "Missing Fixture",
+				"reason": "Off the roster"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 340572,
+				"name": "D. Prpic",
+				"type": "Missing Fixture",
+				"reason": "Off the roster"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 892,
+				"name": "C. Smalling",
+				"type": "Missing Fixture",
+				"reason": "Knee Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 325830,
+				"name": "V. Sousa",
+				"type": "Missing Fixture",
+				"reason": "Leg Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 449243,
+				"name": "William Gomes",
+				"type": "Missing Fixture",
+				"reason": "Ankle Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 442540,
+				"name": "O. Pietuszewski",
+				"type": "Questionable",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 310943,
+				"name": "Alisson Santos",
+				"type": "Missing Fixture",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 95,
+				"name": "B. Badiashile",
+				"type": "Missing Fixture",
+				"reason": "Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 31226,
+				"name": "A. Buongiorno",
+				"type": "Missing Fixture",
+				"reason": "Knee Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 552,
+				"name": "David Neres",
+				"type": "Missing Fixture",
+				"reason": "Thigh Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 31042,
+				"name": "G. Di Lorenzo",
+				"type": "Missing Fixture",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 348532,
+				"name": "C. Favasuli",
+				"type": "Missing Fixture",
+				"reason": "Thigh Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 47439,
+				"name": "S. Lobotka",
+				"type": "Missing Fixture",
+				"reason": "Ankle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 388547,
+				"name": "L. Marianucci",
+				"type": "Missing Fixture",
+				"reason": "Off the roster"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 47254,
+				"name": "M. Olivera",
+				"type": "Missing Fixture",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 862,
+				"name": "L. Spinazzola",
+				"type": "Missing Fixture",
+				"reason": "Thigh Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 629,
+				"name": "K. De Bruyne",
+				"type": "Questionable",
+				"reason": "Ankle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 507527,
+				"name": "Gabriel Mec",
+				"type": "Missing Fixture",
+				"reason": "Off the roster"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 340572,
+				"name": "D. Prpic",
+				"type": "Missing Fixture",
+				"reason": "Off the roster"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 892,
+				"name": "C. Smalling",
+				"type": "Missing Fixture",
+				"reason": "Knee Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 325830,
+				"name": "V. Sousa",
+				"type": "Missing Fixture",
+				"reason": "Leg Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 449243,
+				"name": "William Gomes",
+				"type": "Missing Fixture",
+				"reason": "Ankle Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 442540,
+				"name": "O. Pietuszewski",
+				"type": "Questionable",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 212,
+				"name": "FC Porto",
+				"logo": "https://media.api-sports.io/football/teams/212.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 310943,
+				"name": "Alisson Santos",
+				"type": "Missing Fixture",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 95,
+				"name": "B. Badiashile",
+				"type": "Missing Fixture",
+				"reason": "Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 31226,
+				"name": "A. Buongiorno",
+				"type": "Missing Fixture",
+				"reason": "Knee Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 552,
+				"name": "David Neres",
+				"type": "Missing Fixture",
+				"reason": "Thigh Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 31042,
+				"name": "G. Di Lorenzo",
+				"type": "Missing Fixture",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 348532,
+				"name": "C. Favasuli",
+				"type": "Missing Fixture",
+				"reason": "Thigh Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 47439,
+				"name": "S. Lobotka",
+				"type": "Missing Fixture",
+				"reason": "Ankle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 388547,
+				"name": "L. Marianucci",
+				"type": "Missing Fixture",
+				"reason": "Off the roster"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 47254,
+				"name": "M. Olivera",
+				"type": "Missing Fixture",
+				"reason": "Muscle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 862,
+				"name": "L. Spinazzola",
+				"type": "Missing Fixture",
+				"reason": "Thigh Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		},
+		{
+			"player": {
+				"id": 629,
+				"name": "K. De Bruyne",
+				"type": "Questionable",
+				"reason": "Ankle Injury"
+			},
+			"team": {
+				"id": 492,
+				"name": "Napoli",
+				"logo": "https://media.api-sports.io/football/teams/492.png"
+			},
+			"fixture": {
+				"id": 1635656,
+				"timezone": "UTC",
+				"date": "2026-11-04T20:00:00+00:00",
+				"timestamp": 1793822400
+			},
+			"league": {
+				"id": 2,
+				"season": 2026,
+				"name": "UEFA Champions League",
+				"country": "World",
+				"logo": "https://media.api-sports.io/football/leagues/2.png",
+				"flag": null
+			}
+		}
+	]
+}

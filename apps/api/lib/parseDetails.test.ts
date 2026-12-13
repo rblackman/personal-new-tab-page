@@ -87,6 +87,81 @@ describe("parseEvents", () => {
 		}
 	});
 
+	it("matches a player the event names without an id", () => {
+		const sub = event({
+			type: "subst",
+			detail: "Substitution 1",
+			player: { id: 2, name: "Bench" },
+			assist: { id: null, name: "Starter" },
+		});
+		const [parsed] = parseEvents([sub], [lineup], sides);
+		assert.equal(parsed?.player, "Starter");
+		assert.equal(parsed?.other, "Bench");
+	});
+
+	it("pairs a second booking only with the same team's yellow cards", () => {
+		const gabriel = { id: null, name: "Gabriel" };
+		const events = parseEvents(
+			[
+				event({ type: "Card", detail: "Yellow Card", player: gabriel, time: { elapsed: 10, extra: null } }),
+				event({
+					type: "Card",
+					detail: "Yellow Card",
+					player: gabriel,
+					team: team(42),
+					time: { elapsed: 20, extra: null },
+				}),
+				event({
+					type: "Card",
+					detail: "Red Card",
+					player: gabriel,
+					team: team(42),
+					time: { elapsed: 20, extra: null },
+				}),
+			],
+			[],
+			sides,
+		);
+		assert.deepEqual(
+			events.map(({ side, kind }) => `${side} ${kind}`),
+			["home yellowCard", "away yellowCard", "away redCard"],
+		);
+	});
+
+	it("pairs a second booking when one of its cards names the player without an id", () => {
+		const withId = { id: 1, name: "Booked" };
+		const withoutId = { id: null, name: "Booked" };
+		const events = parseEvents(
+			[
+				event({ type: "Card", detail: "Yellow Card", player: withId, time: { elapsed: 10, extra: null } }),
+				event({ type: "Card", detail: "Yellow Card", player: withoutId, time: { elapsed: 60, extra: null } }),
+				event({ type: "Card", detail: "Red Card", player: withId, time: { elapsed: 60, extra: null } }),
+			],
+			[],
+			sides,
+		);
+		assert.deepEqual(
+			events.map(({ minute, kind }) => `${minute} ${kind}`),
+			["10 yellowCard", "60 secondYellow"],
+		);
+	});
+
+	it("shows a yellow and a red at the same minute after an earlier yellow as one second yellow", () => {
+		const events = parseEvents(
+			[
+				event({ type: "Card", detail: "Yellow Card", time: { elapsed: 10, extra: null } }),
+				event({ type: "Card", detail: "Yellow Card", time: { elapsed: 60, extra: null } }),
+				event({ type: "Card", detail: "Red Card", time: { elapsed: 60, extra: null } }),
+			],
+			[],
+			sides,
+		);
+		assert.deepEqual(
+			events.map(({ minute, kind }) => `${minute} ${kind}`),
+			["10 yellowCard", "60 secondYellow"],
+		);
+	});
+
 	it("sorts by minute, then stoppage time", () => {
 		const events = parseEvents(
 			[
@@ -163,6 +238,34 @@ describe("parseInjuries", () => {
 		assert.deepEqual(parsed, [
 			{ side: "home", player: "Out", status: "out", reason: "Knee Injury" },
 			{ side: "away", player: "Doubt", status: "doubtful", reason: null },
+		]);
+	});
+
+	it("lists a player once, out if any row says so", () => {
+		const parsed = parseInjuries(
+			[
+				{ player: { id: 1, name: "Twice", type: "Questionable", reason: "Knock" }, team: team(47) },
+				{ player: { id: 1, name: "Twice", type: "Missing Fixture", reason: "Knee Injury" }, team: team(47) },
+				{ player: { id: 1, name: "Twice", type: "Questionable", reason: "Knock" }, team: team(47) },
+			],
+			sides,
+		);
+		assert.deepEqual(parsed, [{ side: "home", player: "Twice", status: "out", reason: "Knee Injury" }]);
+	});
+
+	it("lists a player once when only some of their rows have an id", () => {
+		const parsed = parseInjuries(
+			[
+				{ player: { id: null, name: "Player", type: "Questionable", reason: "Knock" }, team: team(47) },
+				{ player: { id: 1, name: "Player", type: "Missing Fixture", reason: "Knee Injury" }, team: team(47) },
+				{ player: { id: 1, name: "P. Layer", type: "Missing Fixture", reason: "Knee Injury" }, team: team(47) },
+				{ player: { id: 2, name: "Player", type: "Questionable", reason: "Knock" }, team: team(42) },
+			],
+			sides,
+		);
+		assert.deepEqual(parsed, [
+			{ side: "home", player: "Player", status: "out", reason: "Knee Injury" },
+			{ side: "away", player: "Player", status: "doubtful", reason: "Knock" },
 		]);
 	});
 });
