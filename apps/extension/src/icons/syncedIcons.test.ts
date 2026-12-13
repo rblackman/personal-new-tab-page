@@ -12,6 +12,7 @@ import {
 	syncedIconKey,
 	syncedIconMaxBytes,
 	syncedIconsBudgetBytes,
+	settleSavedIcons,
 	withSyncedIcons,
 } from "./syncedIcons.ts";
 
@@ -196,5 +197,74 @@ describe("withSyncedIcons", () => {
 			b: png("B"),
 			c: webp("C"),
 		});
+	});
+});
+
+describe("settleSavedIcons", () => {
+	it("shares only the icons the save meant to set", () => {
+		const settled = settleSavedIcons({
+			before: { a: png("A"), b: png("B") },
+			after: { a: png("A2"), b: png("B") },
+			intended: ["a"],
+			synced: {},
+		});
+		assert.deepEqual(settled, { icons: { a: png("A2"), b: png("B") }, share: ["a"], removed: [] });
+	});
+
+	it("doesn't bring back an icon another computer removed since the page loaded", () => {
+		const settled = settleSavedIcons({ before: {}, after: { a: webp("A") }, intended: [], synced: {} });
+		assert.deepEqual(settled, { icons: {}, share: [], removed: [] });
+	});
+
+	it("follows the shared icon for one gone here that wasn't part of the save", () => {
+		const settled = settleSavedIcons({
+			before: {},
+			after: { a: webp("A1") },
+			intended: [],
+			synced: { a: webp("A2") },
+		});
+		assert.deepEqual(settled.icons, { a: webp("A2") });
+		assert.deepEqual(settled.share, []);
+	});
+
+	it("keeps a newer shared icon over an older shared copy the page still held", () => {
+		const settled = settleSavedIcons({
+			before: { a: webp("A2") },
+			after: { a: webp("A1") },
+			intended: ["a"],
+			synced: { a: webp("A2") },
+		});
+		assert.deepEqual(settled, { icons: { a: webp("A2") }, share: [], removed: [] });
+	});
+
+	it("lets an icon drawn here replace the shared one", () => {
+		const settled = settleSavedIcons({
+			before: { a: webp("A2") },
+			after: { a: png("A3") },
+			intended: ["a"],
+			synced: { a: webp("A2") },
+		});
+		assert.deepEqual(settled, { icons: { a: png("A3") }, share: ["a"], removed: [] });
+	});
+
+	it("only fills gaps when seeding, so another computer's shared icon wins", () => {
+		const settled = settleSavedIcons({
+			before: { a: png("A"), b: png("B") },
+			after: { a: png("A"), b: png("B") },
+			intended: ["a", "b"],
+			synced: { a: webp("A2") },
+			seed: true,
+		});
+		assert.deepEqual(settled, { icons: { a: webp("A2"), b: png("B") }, share: ["b"], removed: [] });
+	});
+
+	it("lists the icons the save took out", () => {
+		const settled = settleSavedIcons({
+			before: { a: png("A"), b: png("B") },
+			after: { b: png("B") },
+			intended: [],
+			synced: { a: webp("A") },
+		});
+		assert.deepEqual(settled.removed, ["a"]);
 	});
 });

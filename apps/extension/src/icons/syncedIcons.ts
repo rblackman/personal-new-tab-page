@@ -158,6 +158,53 @@ export function iconChanges(before: Icons, after: Icons): { changed: string[]; r
 	};
 }
 
+export interface SavedIcons {
+	/** This browser's icons as stored before the save. */
+	before: Icons;
+	/** The icons the save would store. */
+	after: Icons;
+	/** Ids whose icon this save meant to set: found, uploaded or moved here. */
+	intended: Iterable<string>;
+	/** The shared icons as stored now. */
+	synced: Icons;
+	/** Share only icons nobody has shared yet, as the first catch-up on a browser does. */
+	seed?: boolean;
+}
+
+/**
+ * What a save stores on this browser and shares. Only icons the save meant to set are shared, so
+ * an icon a page still held from when it loaded never goes back out after another computer removed
+ * or replaced it: such an icon follows sync storage instead, as does an older shared copy. Icons
+ * the save leaves out are removed. Returns the icons to store, the ids to share and the ids removed.
+ */
+export function settleSavedIcons({ before, after, intended, synced, seed = false }: SavedIcons): {
+	icons: Icons;
+	share: string[];
+	removed: string[];
+} {
+	const meant = new Set(intended);
+	const icons: Icons = {};
+	const share: string[] = [];
+	for (const [id, src] of Object.entries(after)) {
+		const shared = synced[id];
+		if (meant.has(id)) {
+			if (shared !== undefined && (seed || isStaleSharedCopy(id, src, synced))) {
+				icons[id] = shared;
+			} else {
+				icons[id] = src;
+				share.push(id);
+			}
+		} else if (before[id] !== undefined) {
+			icons[id] = src;
+		} else if (shared !== undefined) {
+			// Gone from this browser since the page loaded, because it changed elsewhere: follow sync.
+			icons[id] = shared;
+		}
+	}
+	const removed = Object.keys(before).filter((id) => icons[id] === undefined);
+	return { icons, share, removed };
+}
+
 /**
  * The icons with the shared ones put in, which win over this computer's own: an icon changed on
  * one computer then shows on every computer. Icons sync storage doesn't have stay as they are.

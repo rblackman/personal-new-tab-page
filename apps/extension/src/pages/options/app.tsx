@@ -220,12 +220,21 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			// written only when changed here, so a page opened before another computer changed them
 			// doesn't put the old ones back.
 			const linksChanged = brokenSaved || stringifySettings(settings) !== stringifySettings(saved.settings);
+			// Only icons found, uploaded or moved on this page are shared; the rest of the page's copy
+			// may be older than what another computer shared since it loaded.
+			const intended = Object.keys(icons).filter((id) => icons[id] !== saved.icons[id]);
 			const keptIcons = linksChanged
-				? ((await saveSettingsWithIcons(async (current) => ({
-						icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
-						settings,
-					}))) ?? {})
-				: await saveIconsOnly((current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest));
+				? ((await saveSettingsWithIcons(
+						async (current) => ({
+							icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
+							settings,
+						}),
+						intended,
+					)) ?? {})
+				: await saveIconsOnly(
+						(current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest),
+						intended,
+					);
 			if (backgrounds.join() !== saved.backgrounds.join()) {
 				await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			}
