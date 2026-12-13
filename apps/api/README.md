@@ -54,9 +54,19 @@ the match schedule says nothing will change:
 - For a few hours after full time, both refresh every 30 minutes.
 - Otherwise both wait until the next kick-off, up to `REVALIDATE` seconds (6 hours by default).
 
+When cached data goes stale, only one function instance refreshes it: it claims a short lease in
+the Runtime Cache, and instances that lose the claim wait up to a few seconds for its result instead
+of calling upstream themselves. Upstream requests time out after 6 seconds, inside the function's 10
+second limit, so a hung request still falls back to stale data.
+
 If API-Football fails or the quota runs out, the last good data is served and upstream is retried
 after 15 minutes. The response's `refreshAfter` tells the extension when to poll next (between 5
-and 60 minutes). `GET /api/health` returns the daily quota from the last upstream response.
+and 60 minutes, plus up to 2 minutes at random so browsers don't poll in step).
+
+`GET /api/health` returns the quota from the last upstream response and the upstream calls this API
+made in the last 24 hours (a count, a count by path, and the newest 20). RapidAPI's quota window
+doesn't start at midnight UTC, and it counts every app on the same subscription, so if `remaining`
+falls faster than `calls.last24Hours` explains, something else is using the subscription.
 
 ## Match details
 

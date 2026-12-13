@@ -15,12 +15,17 @@ import {
 	buildSeasonFixturesUrl,
 	buildTableUrl,
 } from "./buildUrl";
-import { recordQuota } from "./quota";
+import { recordUpstreamCall } from "./quota";
 
 const apiKey = process.env.THIRD_PARTY_API_KEY ?? throwError("Missing THIRD_PARTY_API_KEY");
 const host = process.env.THIRD_PARTY_API_HOST ?? throwError("Missing THIRD_PARTY_API_HOST");
 export const useSample = process.env.USE_SAMPLE_DATA === "true";
-const timeoutMs = 10_000;
+/**
+ * Kept well under the function's 10 second limit. A request still waiting at that limit is killed
+ * along with the function, so the stale-data fallback and its backoff never run and the next
+ * request tries upstream again.
+ */
+const timeoutMs = 6_000;
 
 /** The sample files are from early November 2023; pretend it's then when using them. */
 export const sampleNow = new Date("2023-11-01T12:00:00Z");
@@ -58,10 +63,11 @@ async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T>> {
 			signal: AbortSignal.timeout(timeoutMs),
 		});
 	} catch (error) {
+		await recordUpstreamCall(url, null);
 		throw new UpstreamError(`Request failed: ${String(error)}`, 502);
 	}
 
-	await recordQuota(response.headers);
+	await recordUpstreamCall(url, response);
 
 	if (!response.ok) {
 		throw new UpstreamError(`Upstream returned ${response.status} ${response.statusText}`, response.status);

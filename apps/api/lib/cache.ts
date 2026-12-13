@@ -9,6 +9,14 @@ const runtimeCache = getCache({ namespace: "spurs-api-v1" });
 const keepStaleSeconds = 7 * 24 * 60 * 60;
 /** After a failed refresh, serve stale data this long before trying upstream again. */
 const retryAfterErrorSeconds = 15 * 60;
+/** How long one instance may hold the right to refresh a key. */
+const leaseSeconds = 60;
+/** How long to wait after claiming a lease before checking that the claim stuck. */
+const leaseSettleMs = 250;
+/** How long an instance that lost the lease waits for the winner's data. Two waits (fixtures, then
+ * the table) must fit in the function's 10 second limit. */
+const followerWaitMs = 3_500;
+const followerPollMs = 500;
 
 type Entry<T> = {
 	value: T;
@@ -53,6 +61,59 @@ export async function writeValue(key: string, value: unknown, ttlSeconds: number
 	}
 }
 
+function sleep(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Claims the right to refresh `key` across instances, so a burst of requests from several browsers
+ * costs one upstream call instead of one per instance. The runtime cache has no atomic write, so
+ * this writes a token, waits, and reads it back: of claims that overlap, only the last one written
+ * reads its own token. When the cache can't be reached, it claims, so a refresh is never blocked.
+ *
+ * Leases skip the local fallback in `readValue`, which never expires and would hold them for good.
+ */
+async function claimLease(key: string): Promise<boolean> {
+	const leaseKey = `lease:${key}`;
+	const token = crypto.randomUUID();
+	try {
+		if (await runtimeCache.get(leaseKey)) {
+			return false;
+		}
+		await runtimeCache.set(leaseKey, token, { ttl: leaseSeconds, name: leaseKey });
+		await sleep(leaseSettleMs);
+		return (await runtimeCache.get(leaseKey)) === token;
+	} catch (error) {
+		console.warn("Runtime cache lease failed, refreshing anyway", { key, error });
+		return true;
+	}
+}
+
+async function releaseLease(key: string): Promise<void> {
+	try {
+		await runtimeCache.delete(`lease:${key}`);
+	} catch (error) {
+		console.warn("Runtime cache lease release failed", { key, error });
+	}
+}
+
+/** Waits briefly for the instance holding the lease to save newer data, or to back off after an error. */
+async function waitForLeaseHolder<T>(key: string, previous: Entry<T>): Promise<Entry<T> | null> {
+	const deadline = Date.now() + followerWaitMs;
+	while (Date.now() < deadline) {
+		await sleep(followerPollMs);
+		const latest = await readValue<Entry<T>>(key);
+		if (!latest) {
+			continue;
+		}
+		const now = Date.now();
+		if (latest.fetchedAt > previous.fetchedAt || (latest.retryAfter !== null && now < latest.retryAfter)) {
+			return latest;
+		}
+	}
+	return null;
+}
+
 async function writeEntry<T>(key: string, entry: Entry<T>): Promise<void> {
 	const ttlSeconds = (entry.freshUntil - Date.now()) / 1000 + keepStaleSeconds;
 	await writeValue(key, entry, ttlSeconds);
@@ -75,6 +136,15 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 		return toCached(entry, true);
 	}
 
+	// With data to fall back on, only one instance refreshes; the rest wait for its result.
+	if (entry && !(await claimLease(key))) {
+		const latest = await waitForLeaseHolder(key, entry);
+		if (latest) {
+			return toCached(latest, Date.now() >= latest.freshUntil);
+		}
+		return toCached({ ...entry, retryAfter: Date.now() + leaseSeconds * 1000 }, true);
+	}
+
 	try {
 		const value = await load();
 		const fetchedAt = Date.now();
@@ -85,6 +155,9 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 			retryAfter: null,
 		};
 		await writeEntry(key, fresh);
+		if (entry) {
+			await releaseLease(key);
+		}
 		return toCached(fresh, false);
 	} catch (error) {
 		if (!entry) {
@@ -94,6 +167,7 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 		console.error("Upstream refresh failed, serving stale data", { key, error });
 		const backedOff: Entry<T> = { ...entry, retryAfter: now + retryAfterErrorSeconds * 1000 };
 		await writeEntry(key, backedOff);
+		await releaseLease(key);
 		return toCached(backedOff, true);
 	}
 }

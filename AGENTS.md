@@ -67,7 +67,9 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Match details (`/api/match/[id]`) are fetched only when a dialog opens, never ahead of time.
   A finished match costs one call, then is kept for a year by the API and for good by the
   extension. A preview costs two calls, cached until kickoff. Keep it on demand.
-  `/api/health` shows the quota upstream last reported.
+  `/api/health` shows the quota upstream last reported and the upstream calls of the last day.
+- Only one instance refreshes a stale key (a lease in `cache.ts`), and the extension adds random
+  jitter to its polls. Keep both: every browser gets the same `refreshAfter`.
 
 ### Environment
 

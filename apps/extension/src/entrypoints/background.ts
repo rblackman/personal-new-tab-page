@@ -14,6 +14,12 @@ const minimumMinutes = 5;
 const maximumMinutes = 60;
 /** Wait this long after a failed poll. */
 const errorRetryMinutes = 15;
+/**
+ * Each poll waits up to this much longer, at random. Every browser gets the same `refreshAfter`, so
+ * without it they all ask the API at the same moment, and a burst that lands on several API instances
+ * can cost one upstream call each.
+ */
+const jitterMinutes = 2;
 /** A page's request to refresh is ignored when the last attempt was this recent. */
 const requestCooldownMs = 60_000;
 
@@ -33,6 +39,11 @@ async function schedule(delayInMinutes: number): Promise<void> {
 	await browser.alarms.create(alarmName, { delayInMinutes });
 }
 
+/** Schedules the next poll with a random delay added, so browsers don't poll in step. */
+async function scheduleSpread(delayInMinutes: number): Promise<void> {
+	await schedule(delayInMinutes + Math.random() * jitterMinutes);
+}
+
 let inFlight: Promise<void> | null = null;
 let lastAttempt = 0;
 
@@ -44,12 +55,12 @@ async function update(): Promise<void> {
 	const result = await fetchMatchData();
 	if (!result.ok) {
 		await saveMatchDataError(result.message);
-		await schedule(errorRetryMinutes);
+		await scheduleSpread(errorRetryMinutes);
 		return;
 	}
 
 	await saveMatchData(result.data);
-	await schedule(minutesUntilRefresh(result.data));
+	await scheduleSpread(minutesUntilRefresh(result.data));
 }
 
 /**
