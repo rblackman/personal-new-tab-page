@@ -25,6 +25,7 @@ pnpm dev:extension                # WXT dev mode: opens Chrome with the extensio
 pnpm typecheck:api                # fast type check while iterating
 pnpm typecheck:extension
 pnpm test                         # unit tests (node --test, no extra tooling)
+pnpm test:browser                 # browser checks in Chromium; setup in apps/extension/README.md
 pnpm -w exec biome check --write <paths>   # format and lint specific files
 ```
 
@@ -33,7 +34,8 @@ defaults to the bundled sample data, so local work never spends the API's daily 
 
 ## Definition of done
 
-1. `pnpm ci:verify` passes.
+1. `pnpm ci:verify` passes, and the Store assets workflow's browser checks pass on the PR when you
+   touched the extension.
 2. `pnpm build` passes if you touched a route, env handling, `next.config.mjs`, `wxt.config.ts`
    (which holds the extension manifest) or an extension entrypoint.
 3. Docs match the code: update `README.md`, `ARCHITECTURE.md` or this file in the same change when

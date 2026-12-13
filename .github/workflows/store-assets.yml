@@ -1,10 +1,14 @@
 name: Store assets
 
-# Takes the Chrome Web Store and Edge Add-ons screenshots, promo tile and store
-# logo (apps/extension/scripts/storeScreenshots.ts). The extension is built
-# against a made-up API host and every call to it is answered from the API
-# running here on its sample data, so no upstream quota is spent and nothing
-# reaches production. Download the PNGs from the run's artifacts.
+# Opens the built extension in Chromium and checks it in a real browser
+# (apps/extension/browser): fitting laptop windows, zoom, keyboard use and
+# focus, dark mode and the backgrounds, contrast, and the match details
+# dialogs. Then takes the Chrome Web Store and Edge Add-ons screenshots, promo
+# tile and store logo (apps/extension/scripts/storeScreenshots.ts).
+# The extension is built against a made-up API host and every call to it is
+# answered from the API running here on its sample data, so no upstream quota
+# is spent and nothing reaches production. Download the PNGs from the run's
+# artifacts: browser-checks has a picture of each layout the checks looked at.
 
 on:
   workflow_dispatch:
@@ -24,7 +28,7 @@ concurrency:
 
 jobs:
   screenshots:
-    name: Store screenshots
+    name: Browser checks and store screenshots
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -72,10 +76,26 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter extension exec playwright install --with-deps chromium
 
+      - name: Browser checks
+        run: pnpm --filter extension test:browser
+
+      # Runs after failed checks too, so the screenshots still show what changed.
       - name: Take screenshots
+        if: ${{ !cancelled() }}
         run: pnpm --filter extension store-assets
 
+      - name: Upload browser check pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-checks-${{ github.sha }}
+          path: apps/extension/.output/browser-checks/*.png
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 14
+
       - name: Upload store assets
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: store-assets-${{ github.sha }}

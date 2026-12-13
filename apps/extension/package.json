@@ -13,6 +13,7 @@
 		"zip:edge": "wxt zip -b edge --mode store",
 		"bg:dark": "node scripts/darkBackgrounds.ts",
 		"store-assets": "node scripts/storeScreenshots.ts",
+		"test:browser": "node --test --test-concurrency=1 --test-timeout=120000 \"browser/**/*.test.ts\"",
 		"postinstall": "wxt prepare",
 		"typecheck": "wxt prepare && tsc --noEmit",
 		"test": "node --test \"src/**/*.test.ts\""

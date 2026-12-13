@@ -11,9 +11,14 @@
 	align-items: stretch;
 }
 
-/* Lets the table's card fill the wrapper's full height. */
+/*
+ * Lets the table's card fill the wrapper's full height. The track can shrink below the table's
+ * columns, so on a narrow or zoomed window the table scrolls sideways inside its card instead of
+ * pushing the page wider.
+ */
 .table {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .status {
@@ -46,6 +51,8 @@
 
 	.table {
 		grid-column: auto;
+		/* Back to a track as wide as the table, which this row's minmax(min-content, ...) relies on. */
+		grid-template-columns: none;
 	}
 }
 

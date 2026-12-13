@@ -69,7 +69,7 @@
 	--form-loss: light-dark(rgb(192 57 43 / 35%), rgb(255 138 117 / 35%));
 	--zone-cl: var(--good);
 	--zone-el: light-dark(#4339c4, #a7a1ff);
-	--zone-ecl: light-dark(#8a7a12, #e3cf5a);
+	--zone-ecl: light-dark(#786a0f, #e3cf5a);
 	--zone-rel: var(--bad);
 
 	/* Focus */

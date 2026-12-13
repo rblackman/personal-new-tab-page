@@ -30,6 +30,7 @@ cp apps/api/.env.example apps/api/.env.local   # sample data, no API key needed
 | `pnpm dev:extension` | Run the extension in a fresh Chrome profile with live reload |
 | `pnpm build` | Build both apps; the extension lands in `apps/extension/.output/chrome-mv3` |
 | `pnpm ci:verify` | Biome, type checks and unit tests, as CI runs them |
+| `pnpm test:browser` | The extension's browser checks in Chromium; needs the setup in `apps/extension/README.md` |
 | `pnpm lint:fix` | Format and apply safe lint fixes |
 
 To try the extension, build it and load `apps/extension/.output/chrome-mv3` as an unpacked extension

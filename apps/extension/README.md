@@ -9,9 +9,24 @@ See the [root README](../../README.md) for setup.
 | `pnpm build:extension` | Builds to `apps/extension/.output/chrome-mv3`, ready to load unpacked |
 | `pnpm --filter extension zip` | Store zips for Chrome (`zip:edge` for Edge) in `.output/`, without the manifest `key` |
 | `pnpm --filter extension store-assets` | Store screenshots and art; see [STORE.md](STORE.md) for the setup it needs |
+| `pnpm test:browser` | Browser checks in Chromium (see below); same setup as `store-assets` |
 
 Publishing to the Chrome Web Store and Edge Add-ons: [STORE.md](STORE.md) has the listing text,
 permission justifications, privacy answers and asset checklist.
+
+## Browser checks
+
+`browser/*.test.ts` open the built extension in Playwright's Chromium and check what unit tests
+can't: the new tab page fits common laptop windows without scrolling, nothing scrolls sideways at
+200% or 400% zoom, Tab reaches every control with a visible focus ring, the skip link, "/" and the
+match dialogs work from the keyboard, the theme setting and every background show in light and dark,
+text keeps WCAG AA contrast, and no page logs an error. `scripts/extensionHarness.ts` loads the
+extension and fills its storage; the store screenshots use it too.
+
+They run in the Store assets workflow on PRs that touch the apps, and save a picture of each layout
+they check to `.output/browser-checks` (the `browser-checks-<sha>` artifact). To run them locally,
+set up as for the screenshots in [STORE.md](STORE.md), then
+`SAMPLE_API_KEY=local pnpm test:browser`.
 
 ## API host
 
