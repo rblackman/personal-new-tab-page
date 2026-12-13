@@ -1,6 +1,5 @@
 import { targetIconSize } from "./candidates";
-
-const webpDataUrlPrefix = "data:image/webp;base64,";
+import { webpIconPrefix } from "./syncedIcons";
 
 /** How hard the shared copy is compressed. At 64 px this keeps an icon at about 1 to 2 KB. */
 const webpQuality = 0.85;
@@ -32,7 +31,7 @@ function toBase64(buffer: ArrayBuffer): string {
  * Returns undefined when the icon can't be redrawn as WebP; the icon then stays on this computer.
  */
 export async function encodeForSync(dataUrl: string): Promise<string | undefined> {
-	if (dataUrl.startsWith(webpDataUrlPrefix)) {
+	if (dataUrl.startsWith(webpIconPrefix)) {
 		return dataUrl;
 	}
 	try {
@@ -48,7 +47,7 @@ export async function encodeForSync(dataUrl: string): Promise<string | undefined
 			if (blob.type !== "image/webp") {
 				return undefined;
 			}
-			return webpDataUrlPrefix + toBase64(await blob.arrayBuffer());
+			return webpIconPrefix + toBase64(await blob.arrayBuffer());
 		} finally {
 			bitmap.close();
 		}

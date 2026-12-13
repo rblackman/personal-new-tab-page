@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import type { Icons } from "../storage/icons";
 import {
 	iconChanges,
+	isStaleSharedCopy,
 	planSyncedIcons,
 	readSyncedIcons,
 	syncedIconBytes,
@@ -171,6 +172,20 @@ describe("iconChanges", () => {
 		const before: Icons = { a: png("A"), b: png("B"), c: png("C") };
 		const after: Icons = { a: png("A"), b: webp("B"), d: png("D") };
 		assert.deepEqual(iconChanges(before, after), { changed: ["b", "d"], removed: ["c"] });
+	});
+});
+
+describe("isStaleSharedCopy", () => {
+	const synced = { aaaaaaaa: webp("A2") };
+
+	it("spots an older shared copy of an icon another computer replaced", () => {
+		assert.equal(isStaleSharedCopy("aaaaaaaa", webp("A1"), synced), true);
+	});
+
+	it("lets icons drawn here, the current copy and copies for new addresses through", () => {
+		assert.equal(isStaleSharedCopy("aaaaaaaa", png("A3"), synced), false);
+		assert.equal(isStaleSharedCopy("aaaaaaaa", webp("A2"), synced), false);
+		assert.equal(isStaleSharedCopy("bbbbbbbb", webp("A1"), synced), false);
 	});
 });
 

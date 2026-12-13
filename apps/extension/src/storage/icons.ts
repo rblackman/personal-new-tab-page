@@ -4,6 +4,7 @@ import { encodeForSync } from "../icons/encodeForSync";
 import { iconIdFor, isIconDataUrl, pruneIcons, readIcons } from "../icons/iconIds";
 import {
 	iconChanges,
+	isStaleSharedCopy,
 	isSyncedIcon,
 	planSyncedIcons,
 	readSyncedIcons,
@@ -74,18 +75,28 @@ function usedIds(settings: Settings | undefined): Set<string> | undefined {
  * Returns what's stored afterward. Runs under the icons lock.
  */
 async function writeAndShare(before: Icons, after: Icons, settings: Settings | undefined): Promise<Icons> {
+	const synced = await loadSyncedIcons();
 	const { changed, removed } = iconChanges(before, after);
 	const uploads: Icons = {};
+	const current: Icons = {};
 	for (const id of changed) {
 		const src = after[id];
-		const copy = src === undefined ? undefined : await encodeForSync(src);
+		if (src === undefined) {
+			continue;
+		}
+		const shared = synced[id];
+		if (shared !== undefined && isStaleSharedCopy(id, src, synced)) {
+			// A page's older copy of an icon another computer has since replaced: keep the newer one.
+			current[id] = shared;
+			continue;
+		}
+		const copy = await encodeForSync(src);
 		if (copy !== undefined && isSyncedIcon(id, copy)) {
 			uploads[id] = copy;
 		}
 	}
-	const synced = await loadSyncedIcons();
 	const plan = planSyncedIcons({ synced, uploads, removed, used: usedIds(settings) });
-	const kept = { ...after, ...plan.set };
+	const kept = { ...after, ...current, ...plan.set };
 	await writeIcons(kept);
 	try {
 		if (plan.remove.length > 0) {
@@ -109,16 +120,23 @@ async function latestSettings(): Promise<Settings | undefined> {
 }
 
 /**
- * Stores an icon for an address unless this browser has one for it already, which may be an
- * upload or a shared icon, so it's kept. The links aren't touched.
+ * Stores an icon for an address unless this browser or sync storage has one for it already, which
+ * may be an upload, so it's kept. The links aren't touched.
  */
 export async function storeIconIfMissing(href: string, dataUrl: string): Promise<void> {
 	await withIconsLock(async () => {
 		const icons = await loadIcons();
 		const id = iconIdFor(href);
-		if (!icons[id]) {
-			await writeAndShare(icons, { ...icons, [id]: dataUrl }, await latestSettings());
+		if (icons[id]) {
+			return;
 		}
+		// Another computer may have shared one that hasn't been copied in yet; it wins.
+		const shared = (await loadSyncedIcons())[id];
+		if (shared !== undefined) {
+			await writeIcons({ ...icons, [id]: shared });
+			return;
+		}
+		await writeAndShare(icons, { ...icons, [id]: dataUrl }, await latestSettings());
 	});
 }
 

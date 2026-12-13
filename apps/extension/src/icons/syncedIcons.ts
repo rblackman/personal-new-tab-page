@@ -12,6 +12,9 @@ import { isIconDataUrl } from "./iconIds.ts";
 
 export const syncedIconKeyPrefix = "icon.";
 
+/** What a shared copy starts with; see icons/encodeForSync.ts. */
+export const webpIconPrefix = "data:image/webp;base64,";
+
 /**
  * Room for icons in sync storage, counted the way the browser does. With the links (at most 8 KB)
  * and the theme, background and search settings, it stays well under the 100 KB the browser allows.
@@ -135,6 +138,16 @@ export function planSyncedIcons({ synced, uploads, removed, used }: SyncedIconsC
 		total += size - current;
 	}
 	return { set, remove: [...remove], skipped };
+}
+
+/**
+ * Whether a changed icon is only an older shared copy, which a page may still hold after another
+ * computer replaced it. Icons drawn on this computer are PNGs; WebP icons came from sync storage,
+ * so one that differs from what's shared now is out of date and mustn't replace it.
+ */
+export function isStaleSharedCopy(id: string, src: string, synced: Icons): boolean {
+	const current = synced[id];
+	return src.startsWith(webpIconPrefix) && current !== undefined && current !== src;
 }
 
 /** Ids whose icon differs between two versions of the icons: changed or added, and removed. */
