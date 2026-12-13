@@ -131,14 +131,53 @@ flash) and follow it when it changes in another tab.
 
 ### Link icons
 
-Each browser keeps its own link icons in `storage.local` under `linkIcons`, a map of id to a 64 px
-PNG data URL. They stay local because they don't fit the sync quota, so another browser profile
-shows a link's first letter until its icons are found there once.
+Each browser keeps the link icons it shows in `storage.local` under `linkIcons`, a map of id to a
+64 px image data URL: a PNG it drew, or the WebP copy of one another computer shared.
 
 The id comes from the link's address (`src/icons/iconIds.ts`, an 8 digit hash), and a link shows
 this browser's icon for its address and nothing else. The synced settings have no say: finding,
-uploading or removing an icon changes only this browser's `linkIcons`, never the settings, so it
-can't change what another computer shows. A link's `icon` in the settings is a leftover from older
+uploading or removing an icon never writes the settings.
+
+#### Shared icons
+
+Icons are also shared through `storage.sync`, one item per address id (`icon.<id>`), so a new
+computer shows them without Find icons. The PNGs measured 3.5 to 5 KB each (some over the 8 KB item
+cap), so only about 20 would fit the 100 KB sync quota. The same 64 px image as WebP at quality 0.85
+takes about 1 to 2 KB, so the copy shared is WebP, redrawn with `OffscreenCanvas`
+(`src/icons/encodeForSync.ts`). Shared icons get an 80 KB budget (`src/icons/syncedIcons.ts`),
+which leaves room for the links' item (at most 8 KB) and the small theme, background and search
+items.
+
+- A shared icon wins over a browser's own. The background worker copies each shared icon into
+  `linkIcons` as it arrives (`storage.onChanged`) and drops a browser's icon when the shared one is
+  removed, so changing or removing an icon on one computer does the same everywhere. It skips a
+  change that sync storage no longer holds once it gets the icons lock, since a save on this
+  computer replaced it meanwhile. On startup and update it copies in any it missed.
+- Only a save that changed an icon writes the shared items (`writeAndShare` in
+  `src/storage/icons.ts`): new icons go in and icons removed on purpose come out. A save shares only
+  the icons it meant to set (found, uploaded or moved on that page, compared with the icons as the
+  page loaded them; see `settleSavedIcons`). The rest of an options page's copy may be older than
+  what another computer shared since it loaded, so an icon gone here since then follows sync instead
+  of coming back. Shared icons no link uses come out only when links are saved, because the links
+  and the icon items sync separately and an icon can arrive before its link. The
+  browser that saves keeps the WebP copy too, so every computer shows the same image. Nothing that
+  runs on its own writes them, because with no record of removals, a computer that was off would
+  put back an icon another computer removed.
+- The one exception is the first catch-up on each browser, which shares the icons it had before
+  icons synced, for addresses nobody has shared yet, then sets `linkIconsShared` in
+  `storage.local` once sharing worked, so it doesn't run again. It waits until the links have synced
+  in, so it knows which icons they use. It only fills gaps and takes nothing out: sync storage is
+  read again after the icons are redrawn, and where another computer shared an icon for the address
+  first, that one wins. The popup's single icon save works the same way.
+- Pruning skips empty or unreadable links, so a computer the links haven't reached yet can't remove
+  every shared icon.
+- New icons go in while they fit; nothing shared is pushed out to make room. A new icon that
+  doesn't fit (or is over 4 KB) stays on its computer, and its address's old shared icon comes out
+  so it doesn't replace the new one. A removed shared icon drops a browser's icon only when that
+  icon is the removed copy or another shared (WebP) copy, so a new PNG drawn here stays. If sync storage can't be read or
+  written, the icon is still saved on this computer. If sharing fails, the icon is already saved locally, so the page falls back
+  to this browser's icon or the letter.
+- Builds before shared icons ignore the `icon.` items and keep their own icons. A link's `icon` in the settings is a leftover from older
 versions. It isn't read, because it can name another computer's icon, or another site's once the
 link's address was edited, and it's left as it is for older builds still running elsewhere.
 Editing a link's address clears it.
@@ -218,7 +257,8 @@ back when the lookup ends or the page closes.
   lookups is optional, asked for one site at a time and given back afterward. Extension pages allow
   only their own scripts (`script-src 'self'`).
 - Link addresses must be http or https, so a setting can't put a `javascript:` link on the page.
-- Icons are stored only as PNG data URLs that the page drew itself, never as remote URLs.
+- Icons are stored only as PNG or WebP data URLs that the extension drew itself, never as remote
+  URLs. Shared icons read from sync storage must be image data URLs under 4 KB or they're ignored.
 - The `X-ApiKey` value ships inside the extension, so anyone with the package can read it. It keeps
   casual traffic off the API; it does not protect anything secret. It comes from `WXT_API_KEY` at
   build time, not the source, and the API accepts more than one key so it can be rotated (see the

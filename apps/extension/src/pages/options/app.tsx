@@ -4,6 +4,7 @@ import { Button, Label, Meter } from "react-aria-components";
 import Layout from "../../components/layout/layout";
 import SkeletonCard from "../../components/skeleton/skeletonCard";
 import { iconFor, iconIdFor, iconsToSave, pruneIcons } from "../../icons/iconIds";
+import { syncedIconsBudgetBytes, syncedIconsBytes, withSyncedIcons } from "../../icons/syncedIcons";
 import {
 	type BackgroundId,
 	enabledBackgrounds,
@@ -11,7 +12,7 @@ import {
 	loadHiddenBackgrounds,
 	saveHiddenBackgrounds,
 } from "../../storage/backgrounds";
-import { type Icons, loadIcons, saveIconsOnly, saveSettingsWithIcons } from "../../storage/icons";
+import { type Icons, loadIcons, loadSyncedIcons, saveIconsOnly, saveSettingsWithIcons } from "../../storage/icons";
 import { loadShowSearch, saveShowSearch } from "../../storage/search";
 import {
 	loadStoredSettings,
@@ -52,6 +53,8 @@ interface Stored {
 	/** The synced settings exactly as stored, which may not be text. */
 	raw: unknown;
 	icons: Icons;
+	/** Icons shared through sync storage; see storage/icons.ts. */
+	shared: Icons;
 	hiddenBackgrounds: BackgroundId[];
 	theme: Theme;
 	showSearch: boolean;
@@ -67,6 +70,31 @@ interface Saved {
 
 type Status = { kind: "idle" } | { kind: "info"; text: string } | { kind: "error"; text: string };
 
+/** "1 icon is" or "3 icons are". */
+function iconsAre(count: number): string {
+	return count === 1 ? "1 icon is" : `${count} icons are`;
+}
+
+/**
+ * How many of the links' saved icons other computers get, and how many stay on this one because
+ * they didn't fit the sync budget or were saved before icons started syncing.
+ */
+function describeSharing(columns: DraftColumn[], icons: Icons, shared: Icons): string {
+	const ids = new Set(columns.flatMap((column) => column.links).map((link) => iconIdFor(link.href)));
+	const sharedCount = [...ids].filter((id) => shared[id] !== undefined).length;
+	const localOnly = [...ids].filter((id) => shared[id] === undefined && icons[id] !== undefined).length;
+	if (sharedCount === 0 && localOnly === 0) {
+		return "";
+	}
+	const kilobytes = Math.ceil(syncedIconsBytes(shared) / 1024);
+	const budget = syncedIconsBudgetBytes / 1024;
+	const sharing = `${iconsAre(sharedCount)} shared with your other computers, using ${kilobytes} of ${budget} KB.`;
+	if (localOnly === 0) {
+		return sharing;
+	}
+	return `${sharing} ${iconsAre(localOnly)} only on this computer.`;
+}
+
 /** Same icons, ignoring the order they were added in. */
 function sameIcons(a: Icons, b: Icons): boolean {
 	const keys = Object.keys(a);
@@ -76,9 +104,12 @@ function sameIcons(a: Icons, b: Icons): boolean {
 function Editor({ stored }: { stored: Promise<Stored> }) {
 	const initial = use(stored);
 	const [loaded] = useState(() => parseSettings(initial.raw));
+	// Shared icons win over this browser's own; the background worker copies them in as they arrive,
+	// and this covers any that landed just before the page opened.
+	const [startIcons] = useState(() => withSyncedIcons(initial.icons, initial.shared));
 	const [saved, setSaved] = useState<Saved>(() => ({
 		settings: normalizeSettings(loaded.settings),
-		icons: pruneIcons(initial.icons, loaded.settings),
+		icons: pruneIcons(startIcons, loaded.settings),
 		backgrounds: enabledBackgrounds(initial.hiddenBackgrounds),
 		theme: initial.theme,
 		showSearch: initial.showSearch,
@@ -87,7 +118,13 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [theme, setTheme] = useState<Theme>(saved.theme);
 	const [showSearch, setShowSearch] = useState(saved.showSearch);
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
-	const [icons, setIcons] = useState<Icons>(initial.icons);
+	const [icons, setIcons] = useState<Icons>(startIcons);
+	const [shared, setShared] = useState<Icons>(initial.shared);
+	/**
+	 * The icons as loaded or last saved, unpruned, so an icon that arrived before its link isn't
+	 * taken for one changed here.
+	 */
+	const [baseIcons, setBaseIcons] = useState<Icons>(startIcons);
 	/** Ids whose icon was removed here since the last save; see iconsToSave. */
 	const [removedIcons, setRemovedIcons] = useState<string[]>([]);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
@@ -188,12 +225,22 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			// written only when changed here, so a page opened before another computer changed them
 			// doesn't put the old ones back.
 			const linksChanged = brokenSaved || stringifySettings(settings) !== stringifySettings(saved.settings);
+			// Only icons found, uploaded or moved on this page are shared; the rest of the page's copy
+			// may be older than what another computer shared since it loaded.
+			const intended = Object.keys(icons).filter((id) => icons[id] !== baseIcons[id]);
+			const removed = removedIcons.filter((id) => icons[id] === undefined);
 			const keptIcons = linksChanged
-				? ((await saveSettingsWithIcons(async (current) => ({
-						icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
-						settings,
-					}))) ?? {})
-				: await saveIconsOnly((current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest));
+				? ((await saveSettingsWithIcons(
+						async (current) => ({
+							icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
+							settings,
+						}),
+						{ intended, removed },
+					)) ?? {})
+				: await saveIconsOnly((current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest), {
+						intended,
+						removed,
+					});
 			if (backgrounds.join() !== saved.backgrounds.join()) {
 				await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
 			}
@@ -205,6 +252,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			}
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
+			setBaseIcons(keptIcons);
+			// Saved already, so a failed read only leaves the sharing count as it was.
+			loadSyncedIcons().then(setShared, (error: unknown) => {
+				console.warn("Couldn't read the shared icons", error);
+			});
 			setRemovedIcons([]);
 			setBrokenSaved(false);
 			setStatus({ kind: "info", text: "Saved. Open a new tab to see the changes." });
@@ -260,6 +312,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 				<p className={clsx(styles.hint)} role="status">
 					{describeFinder(finder.state, 2)}
 				</p>
+				<p className={clsx(styles.hint)}>{describeSharing(columns, saved.icons, shared)}</p>
 			</div>
 
 			{extraColumns && (
@@ -377,14 +430,15 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 }
 
 async function loadStored(): Promise<Stored> {
-	const [raw, icons, hiddenBackgrounds, theme, showSearch] = await Promise.all([
+	const [raw, icons, shared, hiddenBackgrounds, theme, showSearch] = await Promise.all([
 		loadStoredSettings(),
 		loadIcons(),
+		loadSyncedIcons(),
 		loadHiddenBackgrounds(),
 		loadTheme(),
 		loadShowSearch(),
 	]);
-	return { raw, icons, hiddenBackgrounds, theme, showSearch };
+	return { raw, icons, shared, hiddenBackgrounds, theme, showSearch };
 }
 
 export default function App() {

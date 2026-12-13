@@ -2,29 +2,34 @@ import type { Icons } from "../storage/icons";
 import type { Settings } from "../storage/settings";
 
 /**
- * Which stored icon a link shows. Each browser keeps its own icons, under an id that comes from the
- * link's address, so a link's icon depends only on its address and on what this browser found. The
- * synced settings carry no say in it: an `icon` there is a leftover from older versions, which
- * older builds on other computers still read, so it's left as it is. Nothing here touches storage,
- * so it can be tested on its own.
+ * Which stored icon a link shows. Each browser keeps its icons under an id that comes from the
+ * link's address, so a link's icon depends only on its address: the icon shared through sync
+ * storage for that address (see syncedIcons.ts), or else what this browser found. The synced
+ * settings carry no say in it: an `icon` there is a leftover from older versions, which older
+ * builds on other computers still read, so it's left as it is. Nothing here touches storage, so it
+ * can be tested on its own.
  */
 
-/** What every stored icon starts with; see storage/icons.ts. Kept here so tests run without it. */
-const pngDataUrlPrefix = "data:image/png;base64,";
+/**
+ * What every stored icon starts with: a PNG drawn on this computer, or the WebP copy shared through
+ * sync storage (see syncedIcons.ts). Kept here, not in storage/icons.ts, so tests run without it.
+ */
+export const iconDataUrlPrefixes = ["data:image/png;base64,", "data:image/webp;base64,"] as const;
+
+/** Whether a stored value is an icon this extension drew: a PNG or WebP data URL. */
+export function isIconDataUrl(value: unknown): value is string {
+	return typeof value === "string" && iconDataUrlPrefixes.some((prefix) => value.startsWith(prefix));
+}
 
 /**
- * The stored icons, skipping any entry that isn't a PNG data URL. One bad entry used to make the
- * whole map read as empty, and the next save then wrote that empty map back over every icon.
+ * The stored icons, skipping any entry that isn't a PNG or WebP data URL. One bad entry used to
+ * make the whole map read as empty, and the next save then wrote that empty map back over every icon.
  */
 export function readIcons(raw: unknown): Icons {
 	if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
 		return {};
 	}
-	return Object.fromEntries(
-		Object.entries(raw).filter(
-			(entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith(pngDataUrlPrefix),
-		),
-	);
+	return Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, string] => isIconDataUrl(entry[1])));
 }
 
 /** The address as the browser writes it, so case and default parts don't change the id. */

@@ -124,6 +124,11 @@ describe("readIcons", () => {
 		assert.deepEqual(readIcons({ a: redditPng, b: "data:,", c: 4 }), { a: redditPng });
 	});
 
+	it("keeps the WebP copies shared through sync storage", () => {
+		const webp = "data:image/webp;base64,AA";
+		assert.deepEqual(readIcons({ a: webp, b: "data:image/gif;base64,AA" }), { a: webp });
+	});
+
 	it("reads anything that isn't a map as no icons", () => {
 		assert.deepEqual(readIcons(undefined), {});
 		assert.deepEqual(readIcons("x"), {});
