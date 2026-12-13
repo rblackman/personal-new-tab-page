@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import "server-only";
 import { readValue, writeValue } from "./cache";
 import { appendCall, type CallSummary, summarizeCalls, type UpstreamCall } from "./callLog";
@@ -34,46 +35,54 @@ function endpointOf(url: string): string {
 	}
 }
 
-/** Saves the daily quota headers from an upstream response, if it sent them. */
-async function recordQuota(headers: Headers): Promise<number | null> {
+/** The daily quota headers from an upstream response, if it sent them. */
+function quotaOf(headers: Headers): Quota | null {
 	const remaining = parseHeader(headers, "x-ratelimit-requests-remaining");
 	if (remaining === null) {
 		return null;
 	}
-
-	const quota: Quota = {
+	return {
 		remaining,
 		limit: parseHeader(headers, "x-ratelimit-requests-limit"),
 		at: new Date().toISOString(),
 	};
+}
 
-	if (remaining <= lowQuotaWarning) {
-		console.warn("Upstream quota is running low", quota);
+async function persist(quota: Quota | null, call: UpstreamCall): Promise<void> {
+	if (quota) {
+		await writeValue(key, quota, keepSeconds);
 	}
-
-	await writeValue(key, quota, keepSeconds);
-	return remaining;
+	const log = (await readValue<UpstreamCall[]>(callsKey)) ?? [];
+	await writeValue(callsKey, appendCall(Array.isArray(log) ? log : [], call), keepSeconds);
 }
 
 /**
- * Records one upstream request: the quota it reported, a log line, and an entry in the call log
- * that /api/health summarizes. Pass no response when the request failed before one arrived.
+ * Records one upstream request: a log line now, then the quota it reported and an entry in the call
+ * log that /api/health summarizes. Pass no response when the request failed before one arrived.
  *
- * The call log is read, changed and written back, so two instances recording at the same moment
- * can drop one entry. It's for spotting where the quota goes, not for billing.
+ * Saving runs after the response with `waitUntil`, so a slow cache can't delay reading the body or
+ * the stale-data fallback. The call log is read, changed and written back, so two instances
+ * recording at the same moment can drop one entry. It's for spotting where the quota goes, not for
+ * billing; the log line is the full record.
  */
-export async function recordUpstreamCall(url: string, response: Response | null): Promise<void> {
-	const remaining = response ? await recordQuota(response.headers) : null;
+export function recordUpstreamCall(url: string, response: Response | null): void {
+	const quota = response ? quotaOf(response.headers) : null;
 	const call: UpstreamCall = {
 		at: new Date().toISOString(),
 		endpoint: endpointOf(url),
 		status: response?.status ?? 0,
-		remaining,
+		remaining: quota?.remaining ?? null,
 	};
 	console.info("Upstream call", call);
+	if (quota && quota.remaining <= lowQuotaWarning) {
+		console.warn("Upstream quota is running low", quota);
+	}
 
-	const log = (await readValue<UpstreamCall[]>(callsKey)) ?? [];
-	await writeValue(callsKey, appendCall(Array.isArray(log) ? log : [], call), keepSeconds);
+	waitUntil(
+		persist(quota, call).catch((error: unknown) => {
+			console.warn("Couldn't save the upstream call", { error });
+		}),
+	);
 }
 
 export function readQuota(): Promise<Quota | null> {

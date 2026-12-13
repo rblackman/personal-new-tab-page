@@ -193,6 +193,40 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 }
 
 /**
+ * Waits for another request's load of `key`, but only as long as this request's deadline allows.
+ * Past that, serves the cached copy if there is one (marked stale) and leaves the other load running.
+ */
+async function joinInFlight<T>(key: string, existing: Promise<Cached<T>>): Promise<Cached<T>> {
+	const waitMs = timeLeft(Number.POSITIVE_INFINITY);
+	if (waitMs === Number.POSITIVE_INFINITY) {
+		return existing;
+	}
+
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timedOut = new Promise<null>((done) => {
+		timer = setTimeout(() => done(null), waitMs);
+	});
+	try {
+		const result = await Promise.race([existing, timedOut]);
+		if (result) {
+			return result;
+		}
+	} finally {
+		clearTimeout(timer);
+	}
+
+	const entry = await readValue<Entry<T>>(key);
+	if (entry) {
+		const now = Date.now();
+		if (now < entry.freshUntil) {
+			return toCached(entry, false);
+		}
+		return toCached({ ...entry, retryAfter: entry.retryAfter ?? now + leaseSeconds * 1000 }, true);
+	}
+	return existing;
+}
+
+/**
  * Returns cached data while it's fresh. Once it isn't, calls `load` and caches the result
  * for `freshFor(result)` seconds. If `load` fails, serves the last good data and waits a
  * while before trying again, so an outage or a spent quota doesn't turn into a retry storm.
@@ -200,7 +234,7 @@ async function resolve<T>(key: string, load: () => Promise<T>, freshFor: (value:
 export function cachedLoad<T>(key: string, load: () => Promise<T>, freshFor: (value: T) => number): Promise<Cached<T>> {
 	const existing = inFlight.get(key);
 	if (existing) {
-		return existing as Promise<Cached<T>>;
+		return joinInFlight(key, existing as Promise<Cached<T>>);
 	}
 
 	const promise = resolve(key, load, freshFor).finally(() => {

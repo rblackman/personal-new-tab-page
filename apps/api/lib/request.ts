@@ -72,11 +72,11 @@ async function makeRequest<T>(url: string): Promise<ThirdPartyResponse<T>> {
 			signal: AbortSignal.timeout(timeout),
 		});
 	} catch (error) {
-		await recordUpstreamCall(url, null);
+		recordUpstreamCall(url, null);
 		throw new UpstreamError(`Request failed: ${String(error)}`, 502);
 	}
 
-	await recordUpstreamCall(url, response);
+	recordUpstreamCall(url, response);
 
 	if (!response.ok) {
 		throw new UpstreamError(`Upstream returned ${response.status} ${response.statusText}`, response.status);
