@@ -7,12 +7,12 @@ import {
 	isStaleSharedCopy,
 	planSyncedIcons,
 	readSyncedIcons,
+	settleSavedIcons,
 	syncedIconBytes,
 	syncedIconId,
 	syncedIconKey,
 	syncedIconMaxBytes,
 	syncedIconsBudgetBytes,
-	settleSavedIcons,
 	withSyncedIcons,
 } from "./syncedIcons.ts";
 
