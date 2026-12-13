@@ -32,7 +32,7 @@ secret, and skip packaging when it isn't there (fork and Dependabot PRs).
   worker.
 - `src/state`: Jotai atoms that mirror `chrome.storage` and suspend until it answers.
 - `src/storage`: Zod schemas for settings, link icons and stored match data, with safe fallbacks.
-- `src/icons`: finds a site's icon and redraws it as a 64 px PNG.
+- `src/icons`: finds a site's icon, redraws it as a 64 px PNG and plans what's shared through sync.
 - `src/pages/options`: the settings form; `editorState.ts` holds its draft logic.
 - `src/pages/popup`: the quick-add popup; `quickAdd.ts` holds its settings logic.
 - `public/`: the extension logo and backgrounds, copied as is.
@@ -60,10 +60,12 @@ link to change its name, address, sub-links and icon. Nothing is stored until yo
 
 For an icon, Find on the site asks the browser for access to that one site (and its subdomains), reads its web app
 manifest and icon tags, and keeps the best match as a small PNG. Upload uses an image you pick
-instead. Icons stay on this browser profile; links without one show their first letter. A browser
-signed in to the same account gets the links but not the icons, so find them there once; after that
-each browser keeps its own. Find icons
-for links without one does the lookup for every link at once.
+instead. Links without one show their first letter. Saved icons are shared with your other
+computers through browser sync as small WebP copies, so a browser signed in to the same account
+gets the icons along with the links, and changing or removing an icon on one computer does the same
+on the others. Sync space is limited, so once about 80 KB of icons are shared, newer ones stay on
+the computer where you saved them; Options says how many. Find icons for links without one does the
+lookup for every link at once.
 
 To add the page you're on, press the extension's toolbar button. Its popup takes the tab's title
 and address (through `activeTab`, only when clicked), lets you pick a column and adds the link at

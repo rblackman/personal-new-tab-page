@@ -4,8 +4,10 @@ import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { fetchMatchData } from "../api/api";
 import { badgeBackground, badgeForeground, kickoffBadge, toolbarTitle } from "../helpers/toolbarBadge";
+import { applySyncedIconChanges, catchUpSyncedIcons } from "../storage/icons";
 import { matchDataKey, parseMatchData, saveMatchData, saveMatchDataError } from "../storage/matchData";
 import { refreshMessageSchema } from "../storage/messages";
+import { settingsKey } from "../storage/settings";
 
 const alarmName = "updateAlarm";
 /** Never poll more often than this, even during a match. */
@@ -81,6 +83,13 @@ function updateData(): Promise<void> {
 	return inFlight;
 }
 
+/** Brings this browser's link icons in line with the ones shared through sync storage. */
+function catchUpIcons(): void {
+	catchUpSyncedIcons().catch((error: unknown) => {
+		console.warn("Couldn't bring in link icons from your other computers", error);
+	});
+}
+
 /** Makes sure an alarm exists after a browser restart or an update that cleared it. */
 async function ensureScheduled(): Promise<void> {
 	const alarm = await browser.alarms.get(alarmName);
@@ -102,11 +111,27 @@ export default defineBackground({
 
 		browser.runtime.onInstalled.addListener(() => {
 			void updateData();
+			catchUpIcons();
 		});
 
 		browser.runtime.onStartup.addListener(() => {
 			void refreshBadge();
 			void ensureScheduled();
+			catchUpIcons();
+		});
+
+		// Icons another computer shared or removed show here too (see storage/icons.ts). Links that
+		// sync in may be the ones a first catch-up was waiting for.
+		browser.storage.onChanged.addListener((changes, areaName) => {
+			if (areaName !== "sync") {
+				return;
+			}
+			applySyncedIconChanges(changes).catch((error: unknown) => {
+				console.warn("Couldn't bring in link icons from your other computers", error);
+			});
+			if (changes[settingsKey] !== undefined) {
+				catchUpIcons();
+			}
 		});
 
 		browser.runtime.onMessage.addListener((message, sender) => {

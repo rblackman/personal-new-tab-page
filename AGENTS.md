@@ -98,8 +98,12 @@ adds. Local development and CI use `USE_SAMPLE_DATA=true`.
 - Settings live in `storage.sync` under `jsonData`. Never rename that key or change the manifest
   `key` without migrating, or every user loses their links. Keep the stored JSON compact: a sync
   item is capped at 8 KB.
-- Link icons live in `storage.local` under `linkIcons` as 64 px PNG data URLs, keyed by the id in a
-  link's `icon`. Never store a remote icon URL; draw it through `src/icons/normalizeIcon.ts`.
+- Link icons live in `storage.local` under `linkIcons` as 64 px PNG or WebP data URLs, keyed by the
+  id from the link's address (`iconIdFor`). Never store a remote icon URL; draw it through
+  `src/icons/normalizeIcon.ts`. Each icon is also shared in `storage.sync` as its own `icon.<id>`
+  item, a WebP copy, within the budget in `src/icons/syncedIcons.ts` (80 KB, so the links' 8 KB
+  item still fits under the 100 KB total). Only a save that changed an icon writes those items;
+  never write them from anything that runs on its own, or one computer can undo another's change.
 - Switched-off backgrounds live in `storage.sync` under `hiddenBackgrounds`. A new background needs
   its SVG in `public/bg`, a class in `bg.module.css` and an entry in `src/storage/backgrounds.ts`;
   then run `pnpm --filter extension bg:dark` to write its dark version to `public/bg/dark`. A test
