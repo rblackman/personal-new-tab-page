@@ -195,12 +195,14 @@ export function settleSavedIcons({ before, after, intended, synced, seed = false
 				icons[id] = src;
 				share.push(id);
 			}
-		} else if (stored !== undefined) {
-			// Not part of the save, so what's stored stays, even if the page held an older copy.
-			icons[id] = stored;
-		} else if (shared !== undefined) {
-			// Gone from this browser since the page loaded, because it changed elsewhere: follow sync.
-			icons[id] = shared;
+		} else {
+			// Not part of the save, so the page's copy may be out of date: the shared icon wins as
+			// everywhere else, then what's stored here. One gone from both since the page loaded stays
+			// gone.
+			const kept = shared ?? stored;
+			if (kept !== undefined) {
+				icons[id] = kept;
+			}
 		}
 	}
 	const removed = Object.keys(before).filter((id) => icons[id] === undefined);

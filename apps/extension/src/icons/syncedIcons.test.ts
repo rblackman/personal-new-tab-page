@@ -268,6 +268,17 @@ describe("settleSavedIcons", () => {
 		assert.deepEqual(settled, { icons: { a: webp("A2"), b: png("B") }, share: ["b"], removed: [] });
 	});
 
+	it("puts in the shared icon over this browser's own on the first catch-up", () => {
+		const settled = settleSavedIcons({
+			before: { a: png("A"), b: png("B") },
+			after: { a: webp("A2"), b: png("B") },
+			intended: ["b"],
+			synced: { a: webp("A2") },
+			seed: true,
+		});
+		assert.deepEqual(settled, { icons: { a: webp("A2"), b: png("B") }, share: ["b"], removed: [] });
+	});
+
 	it("lists the icons the save took out", () => {
 		const settled = settleSavedIcons({
 			before: { a: png("A"), b: png("B") },
