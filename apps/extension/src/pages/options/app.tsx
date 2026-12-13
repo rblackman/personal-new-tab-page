@@ -120,6 +120,11 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 	const [columns, setColumns] = useState<DraftColumn[]>(() => toDraft(loaded.settings));
 	const [icons, setIcons] = useState<Icons>(startIcons);
 	const [shared, setShared] = useState<Icons>(initial.shared);
+	/**
+	 * The icons as loaded or last saved, unpruned, so an icon that arrived before its link isn't
+	 * taken for one changed here.
+	 */
+	const [baseIcons, setBaseIcons] = useState<Icons>(startIcons);
 	/** Ids whose icon was removed here since the last save; see iconsToSave. */
 	const [removedIcons, setRemovedIcons] = useState<string[]>([]);
 	const [editing, setEditing] = useState<{ columnKey: string; link: DraftLink; isNew: boolean } | undefined>();
@@ -222,18 +227,19 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			const linksChanged = brokenSaved || stringifySettings(settings) !== stringifySettings(saved.settings);
 			// Only icons found, uploaded or moved on this page are shared; the rest of the page's copy
 			// may be older than what another computer shared since it loaded.
-			const intended = Object.keys(icons).filter((id) => icons[id] !== saved.icons[id]);
+			const intended = Object.keys(icons).filter((id) => icons[id] !== baseIcons[id]);
+			const removed = removedIcons.filter((id) => icons[id] === undefined);
 			const keptIcons = linksChanged
 				? ((await saveSettingsWithIcons(
 						async (current) => ({
 							icons: iconsToSave(current, saved.icons, icons, removedIcons, settings),
 							settings,
 						}),
-						intended,
+						{ intended, removed },
 					)) ?? {})
 				: await saveIconsOnly(
 						(current, latest) => iconsToSave(current, saved.icons, icons, removedIcons, latest),
-						intended,
+						{ intended, removed },
 					);
 			if (backgrounds.join() !== saved.backgrounds.join()) {
 				await saveHiddenBackgrounds(hiddenFromEnabled(backgrounds));
@@ -246,6 +252,7 @@ function Editor({ stored }: { stored: Promise<Stored> }) {
 			}
 			setSaved({ settings, icons: keptIcons, backgrounds, theme, showSearch });
 			setIcons(keptIcons);
+			setBaseIcons(keptIcons);
 			setShared(await loadSyncedIcons());
 			setRemovedIcons([]);
 			setBrokenSaved(false);

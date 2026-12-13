@@ -67,39 +67,80 @@ function usedIds(settings: Settings | undefined): Set<string> | undefined {
 	return settings && new Set(settings.flatMap((column) => column.links).map((link) => iconIdFor(link.href)));
 }
 
-interface ShareOptions {
+/** What a save changed, from the page that made it. */
+export interface SavedChange {
 	/** Ids whose icon the save meant to set; only these are shared (see settleSavedIcons). */
 	intended: Iterable<string>;
-	/** The links the icons belong to, or undefined when they can't be read. */
+	/** Ids whose icon was removed on purpose, which come out of sync storage too. */
+	removed?: Iterable<string>;
+}
+
+interface ShareOptions extends SavedChange {
+	/** The links the icons belong to, or undefined when they can't be read; only their icons go up. */
 	settings: Settings | undefined;
-	/** Share only icons nobody has shared yet. */
+	/** Also take shared icons these links don't use out of sync storage. */
+	prune?: boolean;
+	/** Share only icons nobody has shared yet, and take nothing out. */
 	seed?: boolean;
 }
 
 /**
  * Writes this browser's icons for a save, then shares it: icons the save meant to set go to sync
  * storage as WebP copies, which this browser keeps too so every computer shows the same image, and
- * icons the save removed come out of it. Local storage is written first, so a failure to share
+ * icons removed on purpose come out of it. Local storage is written first, so a failure to share
  * leaves the icons here. Returns what's stored afterward and whether sharing worked. Runs under the
  * icons lock.
  */
 async function writeAndShare(
 	before: Icons,
 	after: Icons,
-	{ intended, settings, seed = false }: ShareOptions,
+	{ intended, removed = [], settings, prune = false, seed = false }: ShareOptions,
 ): Promise<{ icons: Icons; shared: boolean }> {
-	const synced = await loadSyncedIcons();
+	let synced: Icons;
+	try {
+		synced = await loadSyncedIcons();
+	} catch (error) {
+		console.warn("Couldn't read the icons your other computers shared", error);
+		await writeIcons(after);
+		return { icons: after, shared: false };
+	}
 	const settled = settleSavedIcons({ before, after, intended, synced, seed });
-	const uploads: Icons = {};
+	const used = usedIds(settings);
+	const encoded: Icons = {};
 	for (const id of settled.share) {
 		const src = settled.icons[id];
-		if (src !== undefined) {
+		if (src !== undefined && (used === undefined || used.size === 0 || used.has(id))) {
 			// An icon that can't be redrawn goes as it is; the plan leaves out one that's too large.
-			uploads[id] = (await encodeForSync(src)) ?? src;
+			encoded[id] = (await encodeForSync(src)) ?? src;
 		}
 	}
-	const plan = planSyncedIcons({ synced, uploads, removed: settled.removed, used: usedIds(settings) });
-	const kept = { ...settled.icons, ...plan.set };
+	// Read again, since another computer may have shared an icon while these were redrawn.
+	let latest: Icons;
+	try {
+		latest = await loadSyncedIcons();
+	} catch (error) {
+		console.warn("Couldn't read the icons your other computers shared", error);
+		await writeIcons(settled.icons);
+		return { icons: settled.icons, shared: false };
+	}
+	const icons = { ...settled.icons };
+	const uploads: Icons = {};
+	for (const [id, src] of Object.entries(encoded)) {
+		const shared = latest[id];
+		if (seed && shared !== undefined) {
+			icons[id] = shared;
+		} else {
+			uploads[id] = src;
+		}
+	}
+	const gone = [...removed].filter((id) => icons[id] === undefined);
+	const plan = planSyncedIcons({
+		synced: latest,
+		uploads,
+		removed: seed ? [] : gone,
+		used: prune && !seed ? used : undefined,
+	});
+	const kept = { ...icons, ...plan.set };
 	await writeIcons(kept);
 	try {
 		if (plan.remove.length > 0) {
@@ -150,14 +191,15 @@ export async function storeIconIfMissing(href: string, dataUrl: string): Promise
 /**
  * Saves icons without touching the synced links, for a save that changed only icons. `change` gets
  * the stored icons and the links as stored now, which another computer may have changed since the
- * page loaded, and returns the icons to store. `intended` names the icons the page found, uploaded
- * or moved; only those are shared. Icons those links don't use are dropped, unless the stored links
- * can't be read or name no address yet, as on a computer they haven't synced to. Returns what's
- * stored afterward.
+ * page loaded, and returns the icons to store. `saved` names the icons the page found, uploaded
+ * or moved, which are shared, and the ones it removed, which come out of sync storage. Icons those
+ * links don't use are dropped here, unless the stored links can't be read or name no address yet,
+ * as on a computer they haven't synced to; their shared copies stay, since the links may only be
+ * late arriving. Returns what's stored afterward.
  */
 export async function saveIconsOnly(
 	change: (icons: Icons, settings: Settings) => Icons,
-	intended: Iterable<string>,
+	saved: SavedChange,
 ): Promise<Icons> {
 	return withIconsLock(async () => {
 		const latest = parseSettings(await loadStoredSettings());
@@ -166,7 +208,7 @@ export async function saveIconsOnly(
 		const prune = latest.ok && hasLinks(latest.settings);
 		const kept = prune ? pruneIcons(next, latest.settings) : next;
 		const result = await writeAndShare(before, kept, {
-			intended,
+			...saved,
 			settings: latest.ok ? latest.settings : undefined,
 		});
 		return result.icons;
@@ -176,14 +218,14 @@ export async function saveIconsOnly(
 /**
  * Saves link settings and the icons they use as one step under the icons lock, so no other page's
  * save lands in between. `change` gets the stored icons and returns the icons to store and the
- * settings to save, or undefined to save nothing; `intended` names the icons the page found,
- * uploaded or moved. The icons are written first, so the settings never point at an icon that
- * isn't there yet; then icons those settings don't use are dropped and the changes are shared.
- * Returns what's stored afterward, or undefined when nothing was saved.
+ * settings to save, or undefined to save nothing; `saved` is as for saveIconsOnly. The icons are
+ * written first, so the settings never point at an icon that isn't there yet; then icons those
+ * settings don't use are dropped, here and in sync storage, and the changes are shared. Returns
+ * what's stored afterward, or undefined when nothing was saved.
  */
 export async function saveSettingsWithIcons(
 	change: (icons: Icons) => Promise<{ icons: Icons; settings: Settings } | undefined>,
-	intended: Iterable<string>,
+	saved: SavedChange,
 ): Promise<Icons | undefined> {
 	return withIconsLock(async () => {
 		const before = await loadIcons();
@@ -194,8 +236,9 @@ export async function saveSettingsWithIcons(
 		await writeIcons(next.icons);
 		await saveSettings(next.settings);
 		const result = await writeAndShare(before, pruneIcons(next.icons, next.settings), {
-			intended,
+			...saved,
 			settings: next.settings,
+			prune: true,
 		});
 		return result.icons;
 	});
@@ -205,8 +248,9 @@ export async function saveSettingsWithIcons(
  * Applies shared icons that changed in sync storage to this browser's icons, for the background
  * worker. `changes` holds each changed sync item's new and old values. A shared icon replaces this
  * browser's icon for the address. A removed one drops this browser's icon only while it's still
- * the copy that was removed, so an icon saved here that didn't fit the sync budget stays. Anything
- * unusable is ignored, so this browser keeps what it has.
+ * the copy that was removed, so an icon saved here that didn't fit the sync budget stays. A change
+ * that sync storage no longer holds by the time the lock is free is skipped, since a save here
+ * replaced it meanwhile. Anything unusable is ignored, so this browser keeps what it has.
  */
 export async function applySyncedIconChanges(
 	changes: Record<string, { newValue?: unknown; oldValue?: unknown }>,
@@ -227,9 +271,15 @@ export async function applySyncedIconChanges(
 		return;
 	}
 	await withIconsLock(async () => {
-		const icons = await loadIcons();
+		const [icons, current] = await Promise.all([
+			loadIcons(),
+			browser.storage.sync.get(updates.map(({ id }) => syncedIconKey(id))),
+		]);
 		const next = { ...icons };
 		for (const { id, src, old } of updates) {
+			if (current[syncedIconKey(id)] !== src) {
+				continue;
+			}
 			if (src !== undefined) {
 				next[id] = src;
 			} else if (old !== undefined && next[id] === old) {

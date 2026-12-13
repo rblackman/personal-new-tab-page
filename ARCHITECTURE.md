@@ -146,28 +146,32 @@ items.
 
 - A shared icon wins over a browser's own. The background worker copies each shared icon into
   `linkIcons` as it arrives (`storage.onChanged`) and drops a browser's icon when the shared one is
-  removed, so changing or removing an icon on one computer does the same everywhere. On startup and
-  update it copies in any it missed.
+  removed, so changing or removing an icon on one computer does the same everywhere. It skips a
+  change that sync storage no longer holds once it gets the icons lock, since a save on this
+  computer replaced it meanwhile. On startup and update it copies in any it missed.
 - Only a save that changed an icon writes the shared items (`writeAndShare` in
-  `src/storage/icons.ts`): new icons go in, removed ones and ones no link uses come out. A save
-  shares only the icons it meant to set (found, uploaded or moved on that page; see
-  `settleSavedIcons`). The rest of an options page's copy may be older than what another computer
-  shared since it loaded, so an icon gone here since then follows sync instead of coming back. The
+  `src/storage/icons.ts`): new icons go in and icons removed on purpose come out. A save shares only
+  the icons it meant to set (found, uploaded or moved on that page, compared with the icons as the
+  page loaded them; see `settleSavedIcons`). The rest of an options page's copy may be older than
+  what another computer shared since it loaded, so an icon gone here since then follows sync instead
+  of coming back. Shared icons no link uses come out only when links are saved, because the links
+  and the icon items sync separately and an icon can arrive before its link. The
   browser that saves keeps the WebP copy too, so every computer shows the same image. Nothing that
   runs on its own writes them, because with no record of removals, a computer that was off would
   put back an icon another computer removed.
 - The one exception is the first catch-up on each browser, which shares the icons it had before
   icons synced, for addresses nobody has shared yet, then sets `linkIconsShared` in
   `storage.local` once sharing worked, so it doesn't run again. It waits until the links have synced
-  in, so it knows which icons they use. It only fills gaps: where another computer shared an icon for
-  the address first, that one wins, even if it arrived while this one was sharing. The popup's
-  single icon save works the same way.
-- Pruning skips empty or unreadable links, locally and in sync, so a computer the links haven't
-  reached yet can't remove every shared icon.
+  in, so it knows which icons they use. It only fills gaps and takes nothing out: sync storage is
+  read again after the icons are redrawn, and where another computer shared an icon for the address
+  first, that one wins. The popup's single icon save works the same way.
+- Pruning skips empty or unreadable links, so a computer the links haven't reached yet can't remove
+  every shared icon.
 - New icons go in while they fit; nothing shared is pushed out to make room. A new icon that
   doesn't fit (or is over 4 KB) stays on its computer, and its address's old shared icon comes out
   so it doesn't replace the new one. A removed shared icon drops a browser's icon only while that
-  icon is still the copy that was removed, so the new one stays. If sharing fails, the icon is already saved locally, so the page falls back
+  icon is still the copy that was removed, so the new one stays. If sync storage can't be read or
+  written, the icon is still saved on this computer. If sharing fails, the icon is already saved locally, so the page falls back
   to this browser's icon or the letter.
 - Builds before shared icons ignore the `icon.` items and keep their own icons. A link's `icon` in the settings is a leftover from older
 versions. It isn't read, because it can name another computer's icon, or another site's once the
