@@ -20,8 +20,11 @@ export type ThirdPartyEvent = {
 	assist: PersonRef;
 	/** "Goal", "Card", "subst" or "Var". */
 	type: string;
-	/** For example "Normal Goal", "Own Goal", "Penalty", "Missed Penalty", "Yellow Card". */
-	detail: string;
+	/**
+	 * For example "Normal Goal", "Own Goal", "Penalty", "Missed Penalty", "Yellow Card". Null on the
+	 * odd VAR check with no outcome recorded.
+	 */
+	detail: string | null;
 	comments: string | null;
 };
 

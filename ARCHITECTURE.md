@@ -21,7 +21,8 @@ Core principle:
 │   │   ├── app/api/match/[id]/ GET: one match's details (result) or preview (upcoming), on demand
 │   │   ├── lib/                server code: upstream requests, cache, schedule, parsing
 │   │   ├── helpers/            API key check and small utilities
-│   │   └── sampleData/         saved upstream responses for local work and CI
+│   │   ├── sampleData/         saved upstream responses for local work and CI
+│   │   └── testData/           real upstream responses the parsing tests run against
 │   └── extension/              Chrome/Edge extension built with WXT
 │       ├── wxt.config.ts       the manifest (permissions, CSP, API host) and build settings
 │       └── src/
@@ -271,8 +272,9 @@ back when the lookup ends or the page closes.
 - `pnpm build` builds both apps. The extension lands in `apps/extension/.output/chrome-mv3`, and
   `pnpm --filter extension zip` makes the Chrome and Edge store zips. Zips build in WXT's `store`
   mode, which leaves the manifest `key` out because the Chrome Web Store refuses it.
-- `.github/workflows/store-assets.yml` takes the store screenshots and art on PRs that touch the
-  apps, from the API's sample data (see `apps/extension/STORE.md`).
+- `.github/workflows/store-assets.yml` runs the extension's browser checks (`apps/extension/browser`)
+  and takes the store screenshots and art on PRs that touch the apps, from the API's sample data (see
+  `apps/extension/README.md` and `apps/extension/STORE.md`).
 - CI (`.github/workflows/ci.yml`) runs Verify (Biome, type checks, unit tests), then Build with
   sample data, packages the extension and keeps the zips as a workflow artifact. Dependency review,
   actionlint, PR title checks and CodeQL run alongside.

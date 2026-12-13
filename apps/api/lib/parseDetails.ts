@@ -46,7 +46,7 @@ function sideOf(teamId: number, sides: Sides): Side | null {
 
 function eventKind(event: ThirdPartyEvent): MatchEventKind | null {
 	const type = event.type.toLowerCase();
-	const detail = event.detail.toLowerCase();
+	const detail = (event.detail ?? "").toLowerCase();
 
 	if (type === "goal") {
 		if (detail === "own goal") {
@@ -72,64 +72,117 @@ function eventKind(event: ThirdPartyEvent): MatchEventKind | null {
 	if (type === "subst") {
 		return "substitution";
 	}
-	if (type === "var") {
+	// A VAR check with no outcome recorded has nothing to show.
+	if (type === "var" && detail !== "") {
 		return "var";
 	}
 	return null;
 }
 
-type Squad = { starters: Set<string>; bench: Set<string> };
+type Person = { id: number | null; name: string | null };
 
-function playerKey(id: number | null, name: string | null): string | null {
-	if (id !== null) {
-		return `id:${id}`;
+/** By id when both have one, as upstream's events can leave it out; otherwise by name. */
+function samePerson(a: Person, b: Person): boolean {
+	if (a.id !== null && b.id !== null) {
+		return a.id === b.id;
 	}
-	return name === null ? null : `name:${name}`;
+	return a.name !== null && a.name === b.name;
 }
 
-function squadOf(lineup: ThirdPartyLineup | undefined): Squad {
-	const keys = (players: ThirdPartyLineupPlayer[]) =>
-		new Set(players.flatMap(({ player }) => playerKey(player.id, player.name) ?? []));
-	return { starters: keys(lineup?.startXI ?? []), bench: keys(lineup?.substitutes ?? []) };
+function sameTime(a: ThirdPartyEvent, b: ThirdPartyEvent): boolean {
+	return a.time.elapsed === b.time.elapsed && (a.time.extra ?? 0) === (b.time.extra ?? 0);
 }
 
 /**
- * Upstream doesn't say which of a substitution's two players came on, and its order has changed
- * over time. The lineup settles it: a starter can only go off, and a substitute's first move is on.
+ * Upstream sends a second booking as a yellow card and a red card at the same minute, with no
+ * "second yellow" of its own. Finds those pairs, so each is shown once as a second yellow: the
+ * red cards to relabel and the yellow cards to drop.
  */
-function cameOnFirst(event: ThirdPartyEvent, squad: Squad): boolean {
-	const player = playerKey(event.player.id, event.player.name);
-	const other = playerKey(event.assist.id, event.assist.name);
-	if (player !== null && squad.bench.has(player)) {
-		return true;
+function secondBookings(events: ThirdPartyEvent[]): { reds: Set<ThirdPartyEvent>; yellows: Set<ThirdPartyEvent> } {
+	const reds = new Set<ThirdPartyEvent>();
+	const yellows = new Set<ThirdPartyEvent>();
+	const cards = events.filter((event) => event.type.toLowerCase() === "card");
+
+	for (const red of cards) {
+		if (eventKind(red) !== "redCard") {
+			continue;
+		}
+		// Names stand in for missing ids and can repeat across teams, so only the same team counts.
+		const booked = cards.filter(
+			(card) => eventKind(card) === "yellowCard" && card.team.id === red.team.id && samePerson(card.player, red.player),
+		);
+		const second = booked.find((card) => sameTime(card, red));
+		if (second && booked.length >= 2) {
+			reds.add(red);
+			yellows.add(second);
+		}
 	}
-	if (other !== null && squad.starters.has(other)) {
-		return true;
+
+	return { reds, yellows };
+}
+
+/** Who is on the pitch for one team, and who on the bench hasn't come on yet. */
+type Squad = { pitch: Person[]; bench: Person[] };
+
+function startingSquads(lineups: ThirdPartyLineup[]): Map<number, Squad> {
+	const squads = new Map<number, Squad>();
+	const people = (players: ThirdPartyLineupPlayer[]) =>
+		players.map(({ player }) => ({ id: player.id, name: player.name }));
+	for (const { team, startXI, substitutes } of lineups) {
+		squads.set(team.id, { pitch: people(startXI), bench: people(substitutes) });
 	}
-	return false;
+	return squads;
+}
+
+function takeFrom(people: Person[], person: Person): Person | undefined {
+	const index = people.findIndex((other) => samePerson(other, person));
+	return index === -1 ? undefined : people.splice(index, 1)[0];
+}
+
+/**
+ * Upstream doesn't say which of a substitution's two players came on, and the order differs by
+ * league and season: Premier League data lists the player going off first, Bundesliga data the
+ * player coming on. Whoever is on the pitch is the one going off, so the pitch is tracked from the
+ * starting XI through each substitution. That also reads a substitute who is later taken off right.
+ * If the pitch doesn't settle it, a player still on the bench is the one coming on. Without a
+ * lineup, the Premier League order is assumed.
+ */
+function substitution(event: ThirdPartyEvent, squad: Squad | undefined): { off: string | null; on: string | null } {
+	const first: Person = event.player;
+	const second: Person = event.assist;
+	const onPitch = (person: Person) => squad?.pitch.some((other) => samePerson(other, person)) === true;
+	const onBench = (person: Person) => squad?.bench.some((other) => samePerson(other, person)) === true;
+	const cameOnFirst = onPitch(first) !== onPitch(second) ? onPitch(second) : onBench(first) && !onBench(second);
+	const [off, on] = cameOnFirst ? [second, first] : [first, second];
+
+	if (squad !== undefined) {
+		takeFrom(squad.pitch, off);
+		// The lineup's entry has the id the event may have left out.
+		squad.pitch.push(takeFrom(squad.bench, on) ?? on);
+	}
+	return { off: decodeName(off.name), on: decodeName(on.name) };
 }
 
 export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup[], sides: Sides): MatchEvent[] {
+	// A shootout is shown by the score, not as goals in the 120th minute.
+	const ordered = events
+		.filter((event) => !event.comments?.toLowerCase().includes("shootout"))
+		.sort((a, b) => a.time.elapsed - b.time.elapsed || (a.time.extra ?? 0) - (b.time.extra ?? 0));
+	const squads = startingSquads(lineups);
+	const bookings = secondBookings(ordered);
 	const parsed: MatchEvent[] = [];
 
-	for (const event of events) {
-		// A shootout is shown by the score, not as goals in the 120th minute.
-		if (event.comments?.toLowerCase().includes("shootout")) {
-			continue;
-		}
+	for (const event of ordered) {
 		const side = sideOf(event.team.id, sides);
-		const kind = eventKind(event);
-		if (side === null || kind === null) {
+		const kind = bookings.reds.has(event) ? "secondYellow" : eventKind(event);
+		if (side === null || kind === null || bookings.yellows.has(event)) {
 			continue;
 		}
 
 		let player = decodeName(event.player.name);
 		let other = decodeName(event.assist.name);
 		if (kind === "substitution") {
-			const squad = squadOf(lineups.find(({ team }) => team.id === event.team.id));
-			if (cameOnFirst(event, squad)) {
-				[player, other] = [other, player];
-			}
+			({ off: player, on: other } = substitution(event, squads.get(event.team.id)));
 		}
 
 		parsed.push({
@@ -139,11 +192,11 @@ export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup
 			kind,
 			player,
 			other,
-			detail: event.detail,
+			detail: event.detail ?? "",
 		});
 	}
 
-	return parsed.sort((a, b) => a.minute - b.minute || (a.extra ?? 0) - (b.extra ?? 0));
+	return parsed;
 }
 
 function numeric(value: number | string | null | undefined): number {
@@ -243,21 +296,36 @@ export function parseLineups(match: MatchWithDetails, sides: Sides): { home: Lin
 	return { home: forTeam(sides.home), away: forTeam(sides.away) };
 }
 
+/**
+ * Upstream can list the same player more than once for a match, so each player is kept once. If
+ * the rows disagree, "out" wins over "doubtful", as the firmer of the two.
+ */
 export function parseInjuries(rows: ThirdPartyInjury[], sides: Sides): Injury[] {
-	const injuries: Injury[] = [];
+	const injuries: { teamId: number; person: Person; injury: Injury }[] = [];
 	for (const { player, team } of rows) {
 		const side = sideOf(team.id, sides);
 		if (side === null) {
 			continue;
 		}
-		injuries.push({
+		const person: Person = { id: player.id, name: player.name };
+		const injury: Injury = {
 			side,
 			player: decodeEntities(player.name),
 			status: player.type.toLowerCase() === "questionable" ? "doubtful" : "out",
 			reason: player.reason ?? null,
-		});
+		};
+		const seen = injuries.find((entry) => entry.teamId === team.id && samePerson(entry.person, person));
+		if (!seen) {
+			injuries.push({ teamId: team.id, person, injury });
+			continue;
+		}
+		// A row without an id still matches later rows by the id another row gave.
+		seen.person.id ??= person.id;
+		if (seen.injury.status === "doubtful" && injury.status === "out") {
+			seen.injury = injury;
+		}
 	}
-	return injuries;
+	return injuries.map(({ injury }) => injury);
 }
 
 export function sidesOf(match: MatchWithDetails): Sides {
