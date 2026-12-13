@@ -89,10 +89,16 @@ export default function PreviewView({ details, fixture }: Props) {
 				<h3 id="match-news" className={styles.heading}>
 					Team news
 				</h3>
-				<div className={styles.columns}>
-					<TeamNews name={fixture.home.shortName} injuries={home} />
-					<TeamNews name={fixture.away.shortName} injuries={away} />
-				</div>
+				{details.injuries.length === 0 ? (
+					// Upstream's injury data leaves out some competitions, such as the domestic cups, so an
+					// empty list doesn't mean both squads are fit.
+					<p className={styles.muted}>No team news is available for this match.</p>
+				) : (
+					<div className={styles.columns}>
+						<TeamNews name={fixture.home.shortName} injuries={home} />
+						<TeamNews name={fixture.away.shortName} injuries={away} />
+					</div>
+				)}
 			</section>
 			{details.referee && <p className={styles.muted}>Referee: {details.referee}</p>}
 			<Updated details={details} />
