@@ -7,6 +7,7 @@ import "server-only";
 import { loadFixtures, scheduleNow } from "./api";
 import getSeason from "./buildUrl";
 import { type Cached, cachedLoad } from "./cache";
+import { requestBudgetMs, withDeadline } from "./deadline";
 import { parseEvents, parseInjuries, parseLineups, parseStats, sidesOf } from "./parseDetails";
 import { parsePreviousMatches } from "./parseMatches";
 import { getFixtureDetails, getHeadToHead, getInjuries } from "./request";
@@ -99,7 +100,11 @@ async function previewDetails(match: Match): Promise<MatchDetails> {
  * The details for one of the team's matches: what happened, once it has kicked off, or a preview
  * before then. Null when the id isn't one of the team's matches.
  */
-export async function getMatchDetails(id: number): Promise<MatchDetails | null> {
+export function getMatchDetails(id: number): Promise<MatchDetails | null> {
+	return withDeadline(requestBudgetMs, () => buildMatchDetails(id));
+}
+
+async function buildMatchDetails(id: number): Promise<MatchDetails | null> {
 	const match = await findMatch(id);
 	if (!match) {
 		return null;
