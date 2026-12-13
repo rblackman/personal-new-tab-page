@@ -213,12 +213,17 @@ export function focusStop(page: Page): Promise<FocusStop | null> {
 
 		// react-aria hides a radio or checkbox's real input and draws focus on its label instead.
 		const drawn = active.closest("[data-focus-visible]") ?? active;
-		const shows = (element: Element) => {
+		const outlined = (element: Element) => {
 			const style = getComputedStyle(element);
-			const outline = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 1;
-			return outline || style.boxShadow !== "none";
+			return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 1;
 		};
-		const indicator = shows(drawn) || shows(active);
+		// A field can leave the ring to the box around it (the search form uses :has()). Ancestors
+		// count for outlines only, since cards always have a box shadow.
+		const ancestors = [active.parentElement, active.parentElement?.parentElement].filter(
+			(element): element is HTMLElement => element instanceof HTMLElement,
+		);
+		const indicator =
+			outlined(drawn) || outlined(active) || getComputedStyle(active).boxShadow !== "none" || ancestors.some(outlined);
 
 		const box = drawn.getBoundingClientRect();
 		const x = box.left + box.width / 2;
