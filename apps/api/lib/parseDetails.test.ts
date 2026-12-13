@@ -87,6 +87,63 @@ describe("parseEvents", () => {
 		}
 	});
 
+	it("matches a player the event names without an id", () => {
+		const sub = event({
+			type: "subst",
+			detail: "Substitution 1",
+			player: { id: 2, name: "Bench" },
+			assist: { id: null, name: "Starter" },
+		});
+		const [parsed] = parseEvents([sub], [lineup], sides);
+		assert.equal(parsed?.player, "Starter");
+		assert.equal(parsed?.other, "Bench");
+	});
+
+	it("pairs a second booking only with the same team's yellow cards", () => {
+		const gabriel = { id: null, name: "Gabriel" };
+		const events = parseEvents(
+			[
+				event({ type: "Card", detail: "Yellow Card", player: gabriel, time: { elapsed: 10, extra: null } }),
+				event({
+					type: "Card",
+					detail: "Yellow Card",
+					player: gabriel,
+					team: team(42),
+					time: { elapsed: 20, extra: null },
+				}),
+				event({
+					type: "Card",
+					detail: "Red Card",
+					player: gabriel,
+					team: team(42),
+					time: { elapsed: 20, extra: null },
+				}),
+			],
+			[],
+			sides,
+		);
+		assert.deepEqual(
+			events.map(({ side, kind }) => `${side} ${kind}`),
+			["home yellowCard", "away yellowCard", "away redCard"],
+		);
+	});
+
+	it("shows a yellow and a red at the same minute after an earlier yellow as one second yellow", () => {
+		const events = parseEvents(
+			[
+				event({ type: "Card", detail: "Yellow Card", time: { elapsed: 10, extra: null } }),
+				event({ type: "Card", detail: "Yellow Card", time: { elapsed: 60, extra: null } }),
+				event({ type: "Card", detail: "Red Card", time: { elapsed: 60, extra: null } }),
+			],
+			[],
+			sides,
+		);
+		assert.deepEqual(
+			events.map(({ minute, kind }) => `${minute} ${kind}`),
+			["10 yellowCard", "60 secondYellow"],
+		);
+	});
+
 	it("sorts by minute, then stoppage time", () => {
 		const events = parseEvents(
 			[

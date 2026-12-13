@@ -105,8 +105,12 @@ function secondBookings(events: ThirdPartyEvent[]): { reds: Set<ThirdPartyEvent>
 		if (key === null || eventKind(red) !== "redCard") {
 			continue;
 		}
+		// Names stand in for missing ids and can repeat across teams, so only the same team counts.
 		const booked = cards.filter(
-			(card) => eventKind(card) === "yellowCard" && playerKey(card.player.id, card.player.name) === key,
+			(card) =>
+				eventKind(card) === "yellowCard" &&
+				card.team.id === red.team.id &&
+				playerKey(card.player.id, card.player.name) === key,
 		);
 		const second = booked.find((card) => sameTime(card, red));
 		if (second && booked.length >= 2) {
@@ -118,39 +122,56 @@ function secondBookings(events: ThirdPartyEvent[]): { reds: Set<ThirdPartyEvent>
 	return { reds, yellows };
 }
 
+type Person = { id: number | null; name: string | null };
+
+/** By id when both have one, as upstream's events can leave it out; otherwise by name. */
+function samePerson(a: Person, b: Person): boolean {
+	if (a.id !== null && b.id !== null) {
+		return a.id === b.id;
+	}
+	return a.name !== null && a.name === b.name;
+}
+
+/** Who is on the pitch for one team, and who on the bench hasn't come on yet. */
+type Squad = { pitch: Person[]; bench: Person[] };
+
+function startingSquads(lineups: ThirdPartyLineup[]): Map<number, Squad> {
+	const squads = new Map<number, Squad>();
+	const people = (players: ThirdPartyLineupPlayer[]) =>
+		players.map(({ player }) => ({ id: player.id, name: player.name }));
+	for (const { team, startXI, substitutes } of lineups) {
+		squads.set(team.id, { pitch: people(startXI), bench: people(substitutes) });
+	}
+	return squads;
+}
+
+function takeFrom(people: Person[], person: Person): Person | undefined {
+	const index = people.findIndex((other) => samePerson(other, person));
+	return index === -1 ? undefined : people.splice(index, 1)[0];
+}
+
 /**
  * Upstream doesn't say which of a substitution's two players came on, and the order differs by
  * league and season: Premier League data lists the player going off first, Bundesliga data the
  * player coming on. Whoever is on the pitch is the one going off, so the pitch is tracked from the
  * starting XI through each substitution. That also reads a substitute who is later taken off right.
- * Without a lineup, the Premier League order is assumed.
+ * If the pitch doesn't settle it, a player still on the bench is the one coming on. Without a
+ * lineup, the Premier League order is assumed.
  */
-function substitution(
-	event: ThirdPartyEvent,
-	pitch: Set<string> | undefined,
-): { off: string | null; on: string | null } {
-	const first = { key: playerKey(event.player.id, event.player.name), name: event.player.name };
-	const second = { key: playerKey(event.assist.id, event.assist.name), name: event.assist.name };
-	const onPitch = (key: string | null) => key !== null && pitch?.has(key) === true;
-	const [off, on] = onPitch(second.key) && !onPitch(first.key) ? [second, first] : [first, second];
+function substitution(event: ThirdPartyEvent, squad: Squad | undefined): { off: string | null; on: string | null } {
+	const first: Person = event.player;
+	const second: Person = event.assist;
+	const onPitch = (person: Person) => squad?.pitch.some((other) => samePerson(other, person)) === true;
+	const onBench = (person: Person) => squad?.bench.some((other) => samePerson(other, person)) === true;
+	const cameOnFirst = onPitch(first) !== onPitch(second) ? onPitch(second) : onBench(first) && !onBench(second);
+	const [off, on] = cameOnFirst ? [second, first] : [first, second];
 
-	if (pitch !== undefined) {
-		if (off.key !== null) {
-			pitch.delete(off.key);
-		}
-		if (on.key !== null) {
-			pitch.add(on.key);
-		}
+	if (squad !== undefined) {
+		takeFrom(squad.pitch, off);
+		// The lineup's entry has the id the event may have left out.
+		squad.pitch.push(takeFrom(squad.bench, on) ?? on);
 	}
 	return { off: decodeName(off.name), on: decodeName(on.name) };
-}
-
-function startingPitches(lineups: ThirdPartyLineup[]): Map<number, Set<string>> {
-	const pitches = new Map<number, Set<string>>();
-	for (const { team, startXI } of lineups) {
-		pitches.set(team.id, new Set(startXI.flatMap(({ player }) => playerKey(player.id, player.name) ?? [])));
-	}
-	return pitches;
 }
 
 export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup[], sides: Sides): MatchEvent[] {
@@ -158,7 +179,7 @@ export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup
 	const ordered = events
 		.filter((event) => !event.comments?.toLowerCase().includes("shootout"))
 		.sort((a, b) => a.time.elapsed - b.time.elapsed || (a.time.extra ?? 0) - (b.time.extra ?? 0));
-	const pitches = startingPitches(lineups);
+	const squads = startingSquads(lineups);
 	const bookings = secondBookings(ordered);
 	const parsed: MatchEvent[] = [];
 
@@ -172,7 +193,7 @@ export function parseEvents(events: ThirdPartyEvent[], lineups: ThirdPartyLineup
 		let player = decodeName(event.player.name);
 		let other = decodeName(event.assist.name);
 		if (kind === "substitution") {
-			({ off: player, on: other } = substitution(event, pitches.get(event.team.id)));
+			({ off: player, on: other } = substitution(event, squads.get(event.team.id)));
 		}
 
 		parsed.push({
