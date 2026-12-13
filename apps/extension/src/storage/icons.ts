@@ -167,16 +167,18 @@ export async function saveSettingsWithIcons(
  * unusable is ignored, so this browser keeps what it has.
  */
 export async function applySyncedIconChanges(changes: Record<string, { newValue?: unknown }>): Promise<void> {
-	const updates = Object.entries(changes).flatMap(([key, change]) => {
+	const updates: { id: string; src: string | undefined }[] = [];
+	for (const [key, change] of Object.entries(changes)) {
 		const id = syncedIconId(key);
 		if (id === undefined) {
-			return [];
+			continue;
 		}
 		if (change.newValue === undefined) {
-			return [{ id, src: undefined }];
+			updates.push({ id, src: undefined });
+		} else if (isSyncedIcon(id, change.newValue)) {
+			updates.push({ id, src: change.newValue });
 		}
-		return isSyncedIcon(id, change.newValue) ? [{ id, src: change.newValue }] : [];
-	});
+	}
 	if (updates.length === 0) {
 		return;
 	}
