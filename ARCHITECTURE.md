@@ -17,7 +17,7 @@ Core principle:
 ├── apps/
 │   ├── api/                    Next.js proxy in front of API-Football, deployed on Vercel
 │   │   ├── app/api/fixtures/   GET: fixtures, last results and the short table in one response
-│   │   ├── app/api/health/     GET: status and the last reported upstream quota, cache only
+│   │   ├── app/api/health/     GET: last reported quota and a day of upstream calls, cache only
 │   │   ├── app/api/match/[id]/ GET: one match's details (result) or preview (upcoming), on demand
 │   │   ├── lib/                server code: upstream requests, cache, schedule, parsing
 │   │   ├── helpers/            API key check and small utilities
@@ -50,13 +50,16 @@ API-Football ──► apps/api (Runtime Cache) ──► background worker ─�
 2. **API cache.** Every upstream call goes through `cachedLoad` in `apps/api/lib/cache.ts`, backed
    by Vercel's Runtime Cache so all function instances share it. `lib/schedule.ts` decides how long
    data stays fresh from the match schedule: every 5 minutes during a match, every 30 for a few
-   hours after, otherwise until the next kick-off (capped by `REVALIDATE`). When upstream fails,
-   stale data is served and upstream is retried after 15 minutes.
+   hours after, otherwise until the next kick-off (capped by `REVALIDATE`). When data goes stale,
+   one instance claims a lease in the cache and refreshes it; the others wait briefly for its
+   result. When upstream fails, stale data is served and upstream is retried after 15 minutes.
+   Every upstream call is logged and kept in a short call log that `/api/health` summarizes.
 3. **Response.** `/api/fixtures` checks the `X-ApiKey` header and returns `ApiResponse`, including
    `refreshAfter`, the time the API expects newer data.
 4. **Background worker.** The only extension code that polls the API (`src/api/api.ts`). It
    validates the response against `apiResponseSchema`, saves it to `storage.local`, and sets an
-   alarm for one minute after `refreshAfter`, kept between 5 and 60 minutes. A failure saves the
+   alarm for one minute after `refreshAfter`, kept between 5 and 60 minutes, plus up to 2 minutes
+   at random so several browsers don't reach the API at the same moment. A failure saves the
    error message and retries after 15 minutes, leaving the last good data in place.
 5. **Pages.** The new tab page never fetches match data; only match details, below. It reads storage through Jotai atoms
    (`src/state/storageAtom.ts`), which suspend until storage answers and then follow
