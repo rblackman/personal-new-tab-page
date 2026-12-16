@@ -142,33 +142,31 @@ function readResults(path) {
 }
 
 /**
- * Gives each test its suite names. node:test reports a suite after the tests inside it, so a suite
- * claims the tests reported since its last sibling, which are the deeper ones at the end of the list.
+ * Gives each test and suite its outer suite names. node:test reports a suite after the items inside it,
+ * so a suite claims the items reported since its last sibling, which are the deeper ones at the end.
  * @param {Result[]} results
  */
-function testsWithPaths(results) {
+function withPaths(results) {
 	/** @type {{ result: Result; level: number; path: string[] }[]} */
-	const tests = [];
-	/** @type {{ result: Result; level: number; path: string[] }[]} */
-	const open = [];
+	const items = [];
 	for (const result of results) {
 		if (result.kind === "suite") {
-			// Tests stay on the stack after a suite claims them, so the suite around it claims them too.
-			for (let index = open.length - 1; index >= 0; index -= 1) {
-				const child = open[index];
+			// Items stay on the list after a suite claims them, so the suite around it claims them too.
+			for (let index = items.length - 1; index >= 0; index -= 1) {
+				const child = items[index];
 				if (!child || child.level <= result.nesting || child.result.file !== result.file) {
 					break;
 				}
 				child.path.unshift(result.name);
 				child.level = result.nesting;
 			}
-		} else {
-			const test = { result, level: result.nesting, path: [result.name] };
-			tests.push(test);
-			open.push(test);
 		}
+		items.push({ result, level: result.nesting, path: [result.name] });
 	}
-	return tests;
+	return {
+		tests: items.filter((item) => item.result.kind !== "suite"),
+		failedSuites: items.filter((item) => item.result.kind === "suite" && item.result.event === "fail"),
+	};
 }
 
 /** @param {string} text */
@@ -200,7 +198,7 @@ function writeBrowserChecks() {
 	}
 
 	const { results, counts } = readResults(resultsFile);
-	const tests = testsWithPaths(results);
+	const { tests, failedSuites } = withPaths(results);
 	const failed = tests.filter((test) => test.result.event === "fail");
 	const skipped = tests.filter((test) => test.result.skipped);
 	const passed = tests.length - failed.length - skipped.length;
@@ -217,16 +215,28 @@ function writeBrowserChecks() {
 	if (cancelled > 0) {
 		parts.push(`${cancelled} cancelled`);
 	}
-	const verdict = failedCount > 0 || cancelled > 0 ? "❌" : "✅";
+	// The reporter writes the counts only when the run finishes, so without them the results are partial.
+	const finished = counts !== undefined;
+	const verdict = failedCount > 0 || cancelled > 0 || failedSuites.length > 0 ? "❌" : finished ? "✅" : "⚠️";
 	lines.push(`${verdict} **${parts.join(", ")}** at \`${shortSha}\`, in Chromium against the API's sample data.`, "");
+	if (!finished) {
+		lines.push(
+			"The checks stopped before they finished, so these results are incomplete.",
+			`The [workflow run](${runUrl}) log says why.`,
+			"",
+		);
+	}
 
 	/** @param {{ result: Result; path: string[] }} test */
 	const label = (test) =>
 		[test.result.file ? basename(test.result.file) : undefined, ...test.path].filter(Boolean).join(" › ");
 
-	if (failed.length > 0) {
+	// A suite fails on its own when a hook throws, such as the browser failing to start. Its tests then
+	// only say they were cancelled, so the suite's message is the one worth reading.
+	const failures = [...failedSuites.filter((suite) => suite.result.message), ...failed];
+	if (failures.length > 0) {
 		lines.push("## Failed", "");
-		for (const test of failed) {
+		for (const test of failures) {
 			lines.push(`**${label(test)}**`, "");
 			if (test.result.message) {
 				lines.push(fenced(test.result.message), "");
