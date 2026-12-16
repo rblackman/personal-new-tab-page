@@ -9,6 +9,12 @@ name: Store assets
 # answered from the API running here on its sample data, so no upstream quota
 # is spent and nothing reaches production. Download the PNGs from the run's
 # artifacts: browser-checks has a picture of each layout the checks looked at.
+#
+# On a pull request from this repository, the publish job also posts two
+# reports to the PR's Artifacts tab (GitHub's pull request artifacts preview):
+# "Store screenshots" with the store images, and "Browser checks" with the
+# results. Fork and Dependabot PRs get a read-only token, so they skip it, and
+# a failed post only leaves a warning.
 
 on:
   workflow_dispatch:
@@ -18,6 +24,8 @@ on:
       - "apps/api/**"
       - "packages/**"
       - ".github/workflows/store-assets.yml"
+      - ".github/scripts/pr-artifacts.mjs"
+      - ".github/scripts/test-results-reporter.mjs"
 
 permissions:
   contents: read
@@ -76,8 +84,15 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter extension exec playwright install --with-deps chromium
 
+      # The second reporter writes the results as JSON lines for the PR's
+      # "Browser checks" report; spec keeps the log as it was.
       - name: Browser checks
         run: pnpm --filter extension test:browser
+        env:
+          NODE_OPTIONS: >-
+            --test-reporter=spec --test-reporter-destination=stdout
+            --test-reporter=${{ github.workspace }}/.github/scripts/test-results-reporter.mjs
+            --test-reporter-destination=${{ runner.temp }}/browser-checks.jsonl
 
       # Runs after failed checks too, so the screenshots still show what changed.
       - name: Take screenshots
@@ -105,6 +120,85 @@ jobs:
           include-hidden-files: true
           retention-days: 30
 
+      - name: Write PR artifact reports
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node .github/scripts/pr-artifacts.mjs
+        env:
+          RESULTS_FILE: ${{ runner.temp }}/browser-checks.jsonl
+          STORE_DIR: apps/extension/.output/store-assets
+          OUT_DIR: ${{ runner.temp }}/pr-artifacts
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Keep PR artifact reports for the publish job
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-artifacts-${{ github.sha }}
+          path: ${{ runner.temp }}/pr-artifacts
+          if-no-files-found: warn
+          retention-days: 1
+
       - name: API log
         if: failure()
         run: cat "$RUNNER_TEMP/api.log"
+
+  # Kept apart from the job above so the token that can write to the PR never
+  # runs the PR's code: this job only downloads the reports and posts them.
+  publish-pr-artifacts:
+    name: Post reports to the PR's Artifacts tab
+    needs: screenshots
+    if: >-
+      ${{ !cancelled()
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Download reports
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: pr-artifacts-${{ github.sha }}
+          path: pr-artifacts
+
+      # PUT creates the artifact or adds a new version of it, tied to the
+      # head commit. The store images are inside the HTML page as data URLs:
+      # Markdown with attached images would also need contents: write.
+      - name: Post to the Artifacts tab
+        if: ${{ steps.download.outcome == 'success' }}
+        continue-on-error: true
+        working-directory: pr-artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          failed=0
+          publish() {
+            local name="$1" type="$2" file="$3"
+            if [[ ! -s "$file" ]]; then
+              echo "::warning::$file is missing, so \"$name\" wasn't posted."
+              failed=1
+              return
+            fi
+            if gh api --method PUT \
+              "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts/${name// /%20}" \
+              -f type="$type" -f commit_oid="$HEAD_SHA" -F body=@"$file" --silent; then
+              echo "Posted \"$name\" ($(wc -c < "$file") bytes)"
+            else
+              failed=1
+            fi
+          }
+
+          publish "Store screenshots" embedded_html store-screenshots.html
+          publish "Browser checks" generic browser-checks.md
+
+          if [[ "$failed" == 1 ]]; then
+            echo "::warning::Posting to the PR's Artifacts tab failed; the zips have the same files."
+          fi
