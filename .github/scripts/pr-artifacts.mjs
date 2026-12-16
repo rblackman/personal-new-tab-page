@@ -127,7 +127,11 @@ function readResults(path) {
 	const results = [];
 	/** @type {Record<string, number> | undefined} */
 	let counts;
-	for (const line of readFileSync(path, "utf8").split("\n")) {
+	const lines = readFileSync(path, "utf8").split("\n");
+	// The reporter ends every record with a newline, so text after the last one is a record that a
+	// stopped run left half written. Dropping it keeps the finished checks and the incomplete warning.
+	lines.pop();
+	for (const line of lines) {
 		if (line.trim() === "") {
 			continue;
 		}
