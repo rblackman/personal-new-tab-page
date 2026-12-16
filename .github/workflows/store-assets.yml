@@ -14,7 +14,7 @@ name: Store assets
 # reports to the PR's Artifacts tab (GitHub's pull request artifacts preview):
 # "Store screenshots" with the store images, and "Browser checks" with the
 # results. Fork and Dependabot PRs get a read-only token, so they skip it, and
-# a failed publish only leaves a warning.
+# a failed post only leaves a warning.
 
 on:
   workflow_dispatch:
@@ -156,7 +156,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read
       pull-requests: write
 
     steps:
@@ -168,41 +167,38 @@ jobs:
           name: pr-artifacts-${{ github.sha }}
           path: pr-artifacts
 
-      # gh pr-artifact is GitHub's extension for the preview. In Actions it
-      # uploads the images through an upload grant for the PR, which plain
-      # gh api can't do. Pinned to a release; bump it by hand.
+      # PUT creates the artifact or adds a new version of it, tied to the
+      # head commit. The store images are inside the HTML page as data URLs:
+      # Markdown with attached images would also need contents: write.
       - name: Post to the Artifacts tab
         if: ${{ steps.download.outcome == 'success' }}
         continue-on-error: true
         working-directory: pr-artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_PROMPT_DISABLED: "1"
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          GH_PR_ARTIFACT_VERSION: v0.5.1
         run: |
-          if ! gh extension install github/gh-pr-artifact --pin "$GH_PR_ARTIFACT_VERSION"; then
-            echo "::warning::Couldn't install gh pr-artifact, so nothing was posted to the Artifacts tab."
-            exit 0
-          fi
-
-          attach=()
-          for file in store/*.png; do
-            if [[ -f "$file" ]]; then
-              attach+=(--attach "$file")
-            fi
-          done
-
           failed=0
-          if ! gh pr-artifact publish "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --commit "$HEAD_SHA" \
-            --name "Store screenshots" --body-file store-screenshots.md "${attach[@]}"; then
-            failed=1
-          fi
-          if ! gh pr-artifact publish "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --commit "$HEAD_SHA" \
-            --name "Browser checks" --body-file browser-checks.md; then
-            failed=1
-          fi
+          publish() {
+            local name="$1" type="$2" file="$3"
+            if [[ ! -s "$file" ]]; then
+              echo "::warning::$file is missing, so \"$name\" wasn't posted."
+              failed=1
+              return
+            fi
+            if gh api --method PUT \
+              "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts/${name// /%20}" \
+              -f type="$type" -f commit_oid="$HEAD_SHA" -F body=@"$file" --silent; then
+              echo "Posted \"$name\" ($(wc -c < "$file") bytes)"
+            else
+              failed=1
+            fi
+          }
+
+          publish "Store screenshots" embedded_html store-screenshots.html
+          publish "Browser checks" generic browser-checks.md
+
           if [[ "$failed" == 1 ]]; then
-            echo "::warning::Posting to the PR's Artifacts tab failed; the zips above have the same files."
+            echo "::warning::Posting to the PR's Artifacts tab failed; the zips have the same files."
           fi

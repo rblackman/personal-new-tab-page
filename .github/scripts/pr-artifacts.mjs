@@ -1,14 +1,14 @@
-// Writes the two Markdown reports that the Store assets workflow posts to a pull request's Artifacts
-// tab: "Store screenshots", with the store images attached, and "Browser checks", a summary of the
-// results that test-results-reporter.mjs wrote. The publish job uploads them with gh pr-artifact.
+// Writes the two reports that the Store assets workflow posts to a pull request's Artifacts tab:
+// "Store screenshots", an HTML page with the store images in it, and "Browser checks", a Markdown
+// summary of the results that test-results-reporter.mjs wrote. The publish job posts them.
 //
 // Reads from the environment:
 //   RESULTS_FILE  JSON lines from test-results-reporter.mjs (a missing file is reported as such)
 //   STORE_DIR     folder with the store PNGs from scripts/storeScreenshots.ts
-//   OUT_DIR       folder to write store-screenshots.md, browser-checks.md and store/*.png into
+//   OUT_DIR       folder to write store-screenshots.html and browser-checks.md into
 //   HEAD_SHA      the pull request's head commit, shown in both reports
 //   RUN_URL       this workflow run, where the zip downloads are
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 /** @param {string} name */
@@ -52,31 +52,61 @@ function titleFor(file) {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Copies the store PNGs next to the report and writes store-screenshots.md. */
+/** @param {string} text */
+function escapeHtml(text) {
+	return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+/**
+ * Writes store-screenshots.html, a page with the store PNGs inside it as data URLs. An HTML artifact
+ * needs nothing but pull-requests: write, where Markdown with attached images also needs
+ * contents: write.
+ */
 function writeStoreScreenshots() {
 	const shots = existsSync(storeDir) ? readdirSync(storeDir).filter((file) => file.endsWith(".png")) : [];
 	shots.sort();
-	mkdirSync(join(outDir, "store"), { recursive: true });
 
-	const lines = [
-		"# Store screenshots",
-		"",
-		`The Chrome Web Store and Edge Add-ons images at \`${shortSha}\`, taken from the API's sample data.`,
-		"",
-	];
-	if (shots.length === 0) {
-		lines.push(`No screenshots were taken. The [workflow run](${runUrl}) log says why.`, "");
-		writeFileSync(join(outDir, "store-screenshots.md"), lines.join("\n"));
-		return 0;
-	}
-	for (const file of shots) {
-		copyFileSync(join(storeDir, file), join(outDir, "store", file));
-		const size = pngSize(join(storeDir, file));
-		const title = titleFor(file);
-		lines.push(`## ${title}${size ? ` (${size.width}×${size.height})` : ""}`, "", `![${title}](store/${file})`, "");
-	}
-	lines.push(`The same PNGs are in the \`store-assets\` download on the [workflow run](${runUrl}).`, "");
-	writeFileSync(join(outDir, "store-screenshots.md"), lines.join("\n"));
+	const figures = shots.map((file) => {
+		const path = join(storeDir, file);
+		const size = pngSize(path);
+		const title = escapeHtml(titleFor(file));
+		const caption = size ? `${title} <span>${size.width}×${size.height}</span>` : title;
+		const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
+		const src = `data:image/png;base64,${readFileSync(path).toString("base64")}`;
+		const image = `<img src="${src}" alt="${title}"${dimensions}>`;
+		return `<figure><figcaption>${caption}</figcaption>${image}</figure>`;
+	});
+	const run = `<a href="${escapeHtml(runUrl)}">workflow run</a>`;
+	const body =
+		figures.length > 0
+			? [...figures, `<p>The same PNGs are in the <code>store-assets</code> download on the ${run}.</p>`].join("\n")
+			: `<p>No screenshots were taken. The ${run} log says why.</p>`;
+	const intro = `The Chrome Web Store and Edge Add-ons images at <code>${escapeHtml(shortSha)}</code>`;
+
+	const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store screenshots</title>
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0 auto; max-width: 1312px; padding: 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+figure { margin: 24px 0; }
+figcaption { font-weight: 600; margin-bottom: 8px; }
+figcaption span { font-weight: 400; opacity: 0.7; margin-left: 8px; }
+img { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); height: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<h1>Store screenshots</h1>
+<p>${intro}, taken from the API's sample data.</p>
+${body}
+</body>
+</html>
+`;
+	writeFileSync(join(outDir, "store-screenshots.html"), html);
 	return shots.length;
 }
 
