@@ -24,7 +24,9 @@ text keeps WCAG AA contrast, and no page logs an error. `scripts/extensionHarnes
 extension and fills its storage; the store screenshots use it too.
 
 They run in the Store assets workflow on PRs that touch the apps, and save a picture of each layout
-they check to `.output/browser-checks` (the `browser-checks-<sha>` artifact). To run them locally,
+they check to `.output/browser-checks` (the `browser-checks-<sha>` artifact). On a PR from this
+repository, a summary of the results and the store screenshots also show on the PR's Artifacts tab.
+To run them locally,
 set up as for the screenshots in [STORE.md](STORE.md), then
 `SAMPLE_API_KEY=local pnpm test:browser`.
 

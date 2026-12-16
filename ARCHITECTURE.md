@@ -274,7 +274,10 @@ back when the lookup ends or the page closes.
   mode, which leaves the manifest `key` out because the Chrome Web Store refuses it.
 - `.github/workflows/store-assets.yml` runs the extension's browser checks (`apps/extension/browser`)
   and takes the store screenshots and art on PRs that touch the apps, from the API's sample data (see
-  `apps/extension/README.md` and `apps/extension/STORE.md`).
+  `apps/extension/README.md` and `apps/extension/STORE.md`). On a PR from this repository its publish
+  job posts "Store screenshots" and "Browser checks" reports to the PR's Artifacts tab (GitHub's pull
+  request artifacts preview, via the `gh pr-artifact` extension); `.github/scripts/pr-artifacts.mjs`
+  writes them from the results `.github/scripts/test-results-reporter.mjs` records.
 - CI (`.github/workflows/ci.yml`) runs Verify (Biome, type checks, unit tests), then Build with
   sample data, packages the extension and keeps the zips as a workflow artifact. Dependency review,
   actionlint, PR title checks and CodeQL run alongside.
