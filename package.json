@@ -34,12 +34,12 @@
 		"test:browser": "pnpm --filter extension test:browser"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.10",
+		"@biomejs/biome": "2.6.11",
 		"@commitlint/cli": "^21.2.4",
 		"@commitlint/config-conventional": "^21.2.4",
 		"@types/node": "^26.6.12",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.7.0",
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	}
 }
